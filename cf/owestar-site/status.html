@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System status · Owestar</title><meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts/fonts.css">
+<style>body{margin:0;font:17px/1.6 Inter,system-ui,sans-serif;background:#f3f1ea;color:#0d100e}.w{max-width:680px;margin:0 auto;padding:60px 24px}a{color:#17583f}
+h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:46px;letter-spacing:-.03em;margin:0 0 24px}
+.card{background:#fffdf7;border-radius:20px;padding:24px;box-shadow:0 20px 40px -32px #0b2a1f88;margin-bottom:14px;display:flex;gap:16px;align-items:center}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:#8a918b}.ok .dot{background:#0f9d58;box-shadow:0 0 0 6px #0f9d5822}.warn .dot{background:#e8772e;box-shadow:0 0 0 6px #e8772e22}.bad .dot{background:#d9480f;box-shadow:0 0 0 6px #d9480f22}
+.card b{display:block;font-size:18px}.card span{color:#4b524d;font-size:15px}.muted{color:#8a918b;font-size:14px}</style></head>
+<body><div class="w"><p><a href="./">← Owestar</a></p><h1>System status</h1>
+<div class="card" id="svc"><i class="dot"></i><div><b id="t">Checking…</b><span id="m"></span></div></div>
+<div class="card"><i class="dot" style="background:#0f9d58"></i><div><b>Your expenses and balances</b><span>Stored on your devices, so they always work, even during an outage.</span></div></div>
+<p class="muted" id="when"></p></div>
+<script>
+// Set this to your deployed Owestar server (the same address the apps use).
+const SERVER = '';
+const svc = document.getElementById('svc'), T = document.getElementById('t'), M = document.getElementById('m');
+async function check() {
+  if (!SERVER) { T.textContent = 'Status not connected yet'; M.textContent = 'Set SERVER in status.html to your Owestar server address.'; return; }
+  try {
+    const r = await fetch(SERVER.replace(/\/$/, '') + '/meta', { cache: 'no-store' }); const m = await r.json();
+    const s = m.status === 'outage' ? ['bad', 'Messages and sync are down'] : m.status === 'degraded' ? ['warn', 'Messages and sync are slow'] : ['ok', 'Messages and sync are working'];
+    svc.className = 'card ' + s[0]; T.textContent = s[1]; M.textContent = m.message || 'Latest app version: ' + m.latest + '.';
+  } catch (e) { svc.className = 'card bad'; T.textContent = 'Can’t reach the Owestar server'; M.textContent = 'Messages and sync will catch up automatically once it’s back.'; }
+  document.getElementById('when').textContent = 'Checked ' + new Date().toLocaleTimeString() + '. Refreshes every minute.';
+}
+check(); setInterval(check, 60000);
+</script></body></html>

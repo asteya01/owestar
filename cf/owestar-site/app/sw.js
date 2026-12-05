@@ -1,0 +1,19 @@
+/* Owestar web app: works offline once opened. The app shell is cached on install; the receipt scanner's large
+   files are cached the first time you scan. Everything you enter stays on the device either way. */
+const VERSION = 'owestar-web-1796511371';
+const SHELL = ["./", "app.js", "app.webmanifest", "boot.js", "cats.js", "chat.js", "chatx.js", "claim.js", "config.js", "demo.js", "desktop.js", "extras.js", "features.js", "fonts/dmsans.woff2", "fonts/inter.woff2", "health.js", "icon-192.png", "icon-512.png", "icons.js", "index.html", "logic.js", "logo.png", "max.js", "mini.html", "motion.js", "notify.js", "pro.js", "quiet.css", "quiet.js", "report.js", "saver.js", "savers.js", "scanner.js", "styles.css", "sync.js", "undo.js", "vendor/qrcode.js", "vendor/tesseract.min.js", "vendor/worker.min.js", "voice.js", "wordmark.js"];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;           // chat and sync go straight to the network
+  if (e.request.mode === 'navigate') {
+    // pages: try the network first so updates arrive, fall back to the cached app when offline
+    e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./', copy)); return r; }).catch(() => caches.match('./', { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => {
+    if (r.ok && (u.pathname.includes('/vendor/') || u.pathname.includes('/fonts/'))) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+    return r;
+  })));
+});

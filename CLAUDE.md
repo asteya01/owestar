@@ -1,0 +1,254 @@
+# CLAUDE.md: Owestar, everything you need to know
+
+Read this whole file before doing anything. Then read `docs/design.md` before touching any screen.
+
+**Owestar** ("Everyone square, every time.") is a bill-splitting app the owner is publishing to make money:
+trips, rent, dinners and subscriptions, settled in the fewest payments. One plain HTML/CSS/JS app runs as the
+web app, the desktop app (Electron) and the iPhone/Android previews. A Cloudflare Worker runs chat, sync,
+sign-in and payments. The owner works on **Asahi Linux (ARM64)**.
+
+Earlier names (history only, do not use): EvenUp, then Splitbird. Everything is Owestar now.
+
+---
+
+## The owner's standing rules (always follow)
+
+1. **Never lose features.** Every change keeps everything that already works. Redesigns restyle; they don't remove.
+2. **Original designs only.** Don't copy competitors' designs (Splitwise, Venmo, Wise, Tab and so on). References
+   are for principles, rendered in Owestar's own ink and violet.
+3. **No ®** anywhere.
+4. **Polished, no bugs.** Test what you change: run the tests, take screenshots, check phone and desktop sizes,
+   and light and dark mode.
+5. **Stripe secrets never go in files.** They are stored as encrypted Cloudflare secrets by `owestar-server/deploy.sh`.
+6. **Deliver finished files**: the single-file HTML builds in `out/`, the website zip and the installers.
+7. The owner doesn't want to keep running terminal commands. Prefer things that work by drag and drop or a
+   single command, and explain any command in plain words.
+8. Keep everything original: no real brand logos drawn by hand (the Apple/Google sign-in buttons use generic icons;
+   official button assets can be dropped in later).
+
+## Folder map
+
+```
+desk/                     Electron desktop app + THE APP SOURCE
+  app/                    the app: index.html + one script per feature (see "App architecture")
+  main.js, preload.js     Electron main process (window, menus, tray, quick-add key, PDF saving, notifications)
+  web/build_web.py        copies desk/app -> cf/owestar-site/app (the web app at /app) + service worker
+  web/build_single.py     -> out/owestar-app.html (whole app in one file)
+  web/build_mobile.py     -> out/owestar-ios.html, out/owestar-android.html and desk/pub/{ios,android}/ (artifact files)
+  web/build_premium.py    -> out/owestar-premium.html and desk/pub/premium/ (opens on the Premium plans)
+  web/phone_notes.js      phone-preview extras: simulated notifications, downloads in the Claude viewer
+  tools/set_server.py     points every app at the deployed server: python3 desk/tools/set_server.py https://…
+  test/                   Playwright tests + mocks + dev-servers.sh (see "Testing")
+  build/                  icons for the installers
+cf/build/                 the marketing website source
+  template.html           the whole landing page (sections, CSS layers, scripts)
+  content.json            FAQ, comparison rows, tour captions (filled into %FAQ% %ROWS% %CAPS% …)
+  build.py                -> cf/owestar-site/index.html
+  build_single.py         -> out/owestar-website.html (one file)
+  pages.py, pages_extra.py   privacy, terms, changelog, download, status, pro, 404, DEPLOY.md …
+cf/owestar-site/          the BUILT website, ready for Cloudflare Pages (drag and drop the folder or its zip)
+owestar-server/           Cloudflare Worker (wrangler.toml, src/index.js, src/pro.js, src/auth.js …)
+  deploy.sh               one command: install, Cloudflare sign-in, deploy, then payments + Google/Apple setup
+  payments-setup.mjs      creates Stripe prices (Pro $15/yr, Max $24.99/yr), webhook, customer portal; stores secrets
+  auth-setup.mjs          stores Google / Apple sign-in IDs as secrets
+  GO-LIVE.md              plain-English go-live guide
+wordmark/                 the "owestar" wordmark (d.txt/vb.txt = SVG path data used by the builders)
+artifacts/                every deliverable made so far (HTML builds, prompts, logos, icons)
+docs/                     design language, launch checklist, history, artifact links
+out/                      build output (created by the builders)
+```
+
+All builders find the project from their own location, so they work from any folder. Override with
+`OWESTAR_ROOT=/path/to/owestar` and `OWESTAR_OUT=/path/to/out` if needed.
+
+## Build everything (after any app change)
+
+```bash
+python3 desk/web/build_web.py      # web app into the site (bumps the service-worker cache)
+python3 desk/web/build_single.py   # out/owestar-app.html
+python3 desk/web/build_mobile.py   # iPhone + Android previews
+python3 desk/web/build_premium.py  # Premium preview
+python3 cf/build/pages.py          # only if pages/legal/changelog changed
+python3 cf/build/build.py          # website index.html (always after template.html/content.json changes)
+python3 cf/build/build_single.py   # out/owestar-website.html
+(cd cf/owestar-site && zip -rq -X ../../out/owestar-site-cloudflare.zip . -x '*.DS_Store')
+cd desk && npm install && npx electron-builder --linux AppImage deb tar.gz --arm64   # desktop installers -> desk/dist
+```
+Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
+
+## App architecture (desk/app)
+
+- **Vanilla JS single-page app.** `render()` rebuilds `#app` innerHTML. Clicks are delegated by `data-a="action"`
+  (plus `data-*`). State lives in global `S`, saved to localStorage key `owestar.app.v1` by `save()`.
+  **Up to 3 automatic backups** (`owestar.app.v1.bak*`) restore data if the main key is missing or damaged, so
+  to truly reset you must remove every `owestar*` key (the phone previews' "Start over" button does this).
+- Globals used everywhere: `go(route)`, `route` (`route.v` = screen: home, group, owe, rent (bills and
+  subscriptions), total (Insights), chat, chats, settings, pro, welcome …), `say(msg, undo, opts)` toasts with
+  Undo, `modal`, `sheet` (`{title, head, opts}`), `form`, `toast`, `ms(icon, size)` icons (Material Symbols
+  in icons.js: add missing icons with `Object.assign(ICONS, {...})`), `esc()`, `formatMoney(cents, cur)`,
+  `LOGO(size)`, `wordmark(size)`, `haptic(kind)`, `uid()`.
+- **Script order matters** (see app/index.html). Later scripts extend earlier ones by **wrapping globals**,
+  e.g. `{ const _r = render; render = function () { … } }`. Same for go, say, save, proScreen, totalScreen,
+  rentScreen, chatClick, applyMeta, maybeAskNotifications. Function names must stay unique across files
+  (a clash with `setupCard` in chat.js once broke chat setup; the demo's is `ownSetupCard`).
+- Money is integer **cents**. `calcCents()` (logic.js) is a safe calculator parser; `form.amountRaw` keeps
+  what was typed.
+- Files, by feature:
+  - **app.js**: core screens.
+  - **logic.js**: splitting maths.
+  - **cats.js**: categories.
+  - **scanner.js**: receipt OCR (tesseract).
+  - **chat.js**: end-to-end encrypted group chat.
+  - **chatx.js**: emoji reactions, swipe left to reply, swipe right for times.
+  - **sync.js**: code sign-in and encrypted sync, plus Continue with Apple/Google.
+  - **health.js**, **report.js** (trip report PDF/CSV, Pro), **claim.js** (share links: friends tap their items).
+  - **savers.js**, **extras.js**: time savers and extras.
+  - **saver.js**: the night screen / screen saver with Owie.
+  - **quiet.js**: the Quiet design home.
+  - **motion.js**: transitions, haptics, FLIP sliders, sheets.
+  - **notify.js**: notifications and reminders. `checkReminders` skips the demo.
+  - **pro.js**: Pro and Max, paywalls, Premium screen, Year in review, Max themes.
+  - **undo.js**: Spotify-style undo/redo, Recently deleted (30 days; a year with Max), swipe and long-press
+    rows, pull to refresh, keyboard shortcuts.
+  - **max.js**: Max Family, monthly budgets, subscription check-up, pay in parts, yearly statement.
+  - **demo.js**: the one-minute demo, setup checklist, sample-data cleanup.
+  - **desktop.js**, **mini.html**: desktop extras.
+  - **voice.js**: copy bank.
+  - **config.js**: `OWESTAR_SERVER` (empty until deployed), `OWESTAR_HOME` = website address.
+- **Styles:** `styles.css` = base + the **Quiet layer**. The Quiet layer is GENERATED: edit `quiet.css`, then
+  regenerate:
+  ```python
+  t=open('desk/app/styles.css').read(); m='/* ===== QUIET LAYER (generated from quiet.css) ===== */'
+  i=t.index(m); open('desk/app/styles.css','w').write(t[:i+len(m)]+'\n'+open('desk/app/quiet.css').read())
+  ```
+  Use `light-dark()` tokens so things work in both modes. Platform classes `plat-ios` / `plat-android` exist.
+- **Design language:** `docs/design.md` (Quiet).
+  - Colours: background #FAFAF8 / #0E0E10, one accent violet #5E43C8, green #16794A for money coming to
+    you, rust #B4471B for money you owe.
+  - DM Sans, one radius (12), spring motion `cubic-bezier(.22,1.28,.36,1)`, 150–300 ms animations.
+  - Haptics only on real state changes.
+  - The signature moment is "the square" (the ✳ draws itself when a balance hits zero).
+  - Owie (lilac star mascot) only appears in moments.
+
+## Plans and prices (current)
+
+- **Free forever:** splitting, scanning, chat, sync, exports.
+- **Pro:** $15/year, shown as $1.25/month. Trip reports, automatic reminders, every theme. 7-day trial.
+- **Max:** $24.99/year, shown as $2.08/month.
+  - Everything in Pro.
+  - **Max Family** (share with up to 5 people, one-time `FAM-` codes).
+  - **Monthly budgets** (warning at 80%).
+  - **Subscription check-up.**
+  - **Pay in parts** (reminder schedule).
+  - **Yearly statement** (PDF + CSV).
+  - **Year in review.**
+  - **Max-only themes:** Gold, Aurora, Midnight (accent indexes 7–9).
+  - **A year of Recently deleted.**
+- Prices always show both ways (per month / per year toggle). Pro → Max upgrades the same Stripe subscription
+  (prorated). `isPro()` / `isMax()` / `needPro(feature)` / `needMax(feature)` in pro.js.
+- **Previews unlock Premium:** in the Claude artifact viewer (`PRO_PREVIEW`), Premium is unlocked for testing
+  and "buying" just unlocks (`S.settings.previewTier`).
+
+## Server (owestar-server)
+
+- `/pro/status|checkout|upgrade|portal|redeem|webhook|family/*`: the Stripe flows.
+  - Webhooks are signature-checked, applied once each, with a 7-day grace period when a payment fails.
+  - Entitlements live in the `Ledger` Durable Object; Max Family is in its `fam` table.
+- `/auth/google|apple/start|callback`, `/auth/result`, `/auth/claim`, `/auth/providers`: Continue with Google/Apple.
+  - The browser signs in and the app polls `/auth/result?state=`.
+  - The account key is sealed with `AUTH_SECRET` and filed under a hash of the provider ID, in the `Ids` Durable Object.
+  - Trade-off, disclosed in privacy §3a: the server could unlock data for people who choose Apple/Google sign-in.
+- Chat, sync, status and `/meta` are in `src/index.js`.
+- Secrets, all set by deploy.sh:
+  - `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_MAX`, `STRIPE_PORTAL_CONFIG`
+  - `AUTH_SECRET` (never change it, or every linked sign-in breaks)
+  - `GOOGLE_CLIENT_ID/SECRET`, `APPLE_CLIENT_ID/TEAM_ID/KEY_ID/PRIVATE_KEY`
+- **Deploy:** `cd owestar-server && bash deploy.sh` (asks for the Stripe test key `sk_test_…`; test card
+  4242 4242 4242 4242). Then `python3 desk/tools/set_server.py <server-url>` and rebuild everything.
+
+## Website (cf/build/template.html)
+
+- **Sections, in order:** scene (scroll hero), facts, uses ("Made for"), how (the chaos-cards animation:
+  TAXES shake, IOU web, spiral, reveal), steps, try (live splitter with the liquid-glass tip slider), tour,
+  fixed, pot, privacy, talk (Messages + the "React. Reply. Check the time." playground), compare, platforms,
+  pricing (Free / Pro / Max with the per month/per year toggle), faq, get (Open the web app / desktop app).
+  There is no waitlist anymore.
+- CSS is layered in `<style id="owestar-layer">`, `owestar-detail`, `owestar-how`, `owestar-uses`,
+  `owestar-get`, `owestar-tiers`, `owestar-chatplay`. Scroll animations are forward-only (`fwd()`).
+  Honour reduced motion. Animations are spread across sections, never three in a row.
+- **Hosting:** Cloudflare. Currently a Worker at **https://owestar.asteya.workers.dev** (older version).
+  The plan is a Cloudflare **Pages** project so updates are drag-and-drop ("Create deployment" → drop the zip).
+  When the Pages address exists, replace `https://owestar.asteya.workers.dev` across desk/app, cf/build,
+  owestar-server and desk/main.js, then rebuild.
+- `hello@owestar.app` is a placeholder email. Ask the owner for a real address.
+
+## Testing
+
+```bash
+desk/test/dev-servers.sh      # starts app :8765, site :8790, Stripe mock :8811, OAuth mock :8813, wrangler dev :8787
+cd desk/test && python3 demo_test.py   # etc.
+```
+Needs `pip install playwright && playwright install chromium`. Tests use Google Chrome if it's at
+/usr/bin/google-chrome, otherwise Playwright's Chromium (set `CHROME=/path` to override). Screenshots go to
+/tmp/t/.
+
+| Test | Covers | Last result |
+|---|---|---|
+| `demo_test.py` | demo, setup checklist, sample data | 28/28 |
+| `max_test.py` | Max Family, budgets, check-up, pay in parts, statement | 17/17 |
+| `pay_app.py` | Pro and Max in the app | 25/25 |
+| `pay_server.py` | Stripe server flows | 26/26 |
+| `social_test.py` | Continue with Google and Apple | 16/16 |
+| `chatx_test.py` | reactions and swipes | 12/12 |
+| `chat_extras.py` | chat extras | 13/13 |
+| `claim_test.py` | claim links | 7/7 |
+| `e2e_live.py` | two devices: sign-in, sync, chat | 11/11 |
+| `undo_test.py` | undo, redo, Recently deleted | 23/23 |
+| `features13.py` | features | 29/29 |
+| `resilience.py`, `offline_chat.py`, `sweep.py` | resilience, offline chat, styles × screens sweep | passing |
+| `landing_test.py` | the website | 16/16 |
+| `smoke2.js` | Electron smoke test: `xvfb-run -a npx electron --no-sandbox test/smoke2.js` | passing |
+
+Test hooks:
+- Under WebDriver the app still starts with the sample data, unless `window.__REAL_START = true`.
+- Tests click `[data-a=startempty]` to skip the demo.
+- `window.__PRO_PREVIEW = true` simulates the artifact preview.
+
+## Claude artifacts (live previews, owner's claude.ai account)
+
+| What | URL |
+|---|---|
+| Website | https://claude.ai/artifact/GMuAiSZfVymqauFcRgURHW |
+| iPhone preview | https://claude.ai/artifact/8NKEgZVMhhXqum8QMC9TES |
+| Android preview (public) | https://claude.ai/artifact/MraG4TXWfc7LJ1P5Eqxqoz |
+| Premium preview | https://claude.ai/artifact/Hi4553VH7SDUAxCD6iNPY2 |
+| Old app preview (Nov 30) | https://claude.ai/artifact/14qYXJLU3GP5MpH7s86y63 |
+| Launch and money plan (EvenUp era, prices outdated) | https://claude.ai/artifact/UaHkRDBoYyfY9hXJX7wnuc |
+
+Their current HTML is in `artifacts/` (owestar-website.html, owestar-ios.html, owestar-android.html,
+owestar-premium.html, owestar-app.html), and `desk/pub/` holds the artifact form (index.html + app.html).
+
+## Open items (what's left before launch)
+
+1. **Deploy the server** (`bash deploy.sh`) → run `set_server.py <url>` → rebuild everything.
+2. **Website on Cloudflare Pages** (drag-and-drop updates) → replace the site address everywhere → rebuild.
+3. **GitHub:** the owner wants everything pushed to a **public** repo `asteya01/owestar`.
+   ```bash
+   gh repo create asteya01/owestar --public --source . --push
+   ```
+   or create the repo at github.com/new, then `git remote add origin … && git push -u origin main`.
+   Never commit .dev.vars, .p8 or keys.
+4. **Real contact email** instead of hello@owestar.app.
+5. **Google sign-in:** Google Cloud OAuth client. **Apple sign-in:** paid Apple Developer account. Both are set up
+   through deploy.sh. Swap in the official sign-in button art.
+6. **Stripe live mode** once the business is verified (run deploy.sh again with `sk_live_…`).
+7. **Store apps** later (Capacitor wrap; App Store / Play need their own in-app purchase for subscriptions).
+   Code-sign Windows, notarize macOS. Have a lawyer read privacy.html and terms.html.
+
+## How to work on this project
+
+- Before editing, read the files you'll touch. Keep changes in the right feature file, extend via wrappers.
+- After any app change: build everything (above) → run the related tests → screenshot desktop (1280×860) and
+  phone (390×844), light and dark → check the website if touched (`landing_test.py`).
+- Write user-facing copy in Owestar's voice: short, warm, specific. Sentence case, no jargon.
+- Tell the owner plainly what changed and what (if anything) they need to do.

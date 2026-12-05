@@ -1,0 +1,156 @@
+{
+ "faq": [
+  [
+   "Is it really free with no limits?",
+   "Yes. Groups, expenses, every split type, receipt scanning, other currencies, share links, settle up, rent and bills are all free with no daily cap. Pro only adds extras like automatic reminders and trip reports."
+  ],
+  [
+   "How fast is adding an expense?",
+   "Type one sentence, like \"Uber 32 paid by Alex\", and press Enter. Or snap the receipt and Owestar reads each item, the tax and the tip. No forms."
+  ],
+  [
+   "Do I need an account or a password?",
+   "No. Just open Owestar and start. If you want it on a second device, your first device shows a one-time code to type on the new one. No email, no password, and your data is end-to-end encrypted between your devices."
+  ],
+  [
+   "Can I use it on my phone?",
+   "Yes, today. Open the web app on your phone and add it to your home screen. It works offline and feels like an app. Store versions for iPhone and Android are on the way."
+  ],
+  [
+   "We paid in different currencies on our trip. Does that work?",
+   "Yes, and it is free. Enter each expense in the currency you paid, and Owestar converts it at that day's rate. Everyone settles up in one currency, so nobody does the maths."
+  ],
+  [
+   "Will it remind me about bills and money owed?",
+   "If you turn on notifications, yes. Owestar tells you about new messages, the day before rent or a subscription is due, and once a week about money that is still owed. You can also set your own reminders. Nothing arrives between 10pm and 8am unless you change it."
+  ],
+  [
+   "Do my friends need the app?",
+   "No. Send them one link. It opens in any web browser and shows every expense, who owes whom, and exactly how each balance was worked out. No app, no account, no invite to accept."
+  ],
+  [
+   "Does Owestar move money or need my bank login?",
+   "Neither. Tap Pay and Owestar opens Venmo, PayPal, Cash App, Revolut, Monzo or UPI with the amount already filled in, then records the payment when you come back. Cash and bank transfers work too."
+  ],
+  [
+   "Can I bring my groups from Splitwise?",
+   "Yes. In Splitwise, export the group as a spreadsheet (CSV), then choose Import CSV in Owestar settings. Every balance comes across to the cent."
+  ],
+  [
+   "What if I'm offline, or something breaks?",
+   "Everything you enter is saved on your device first, so it works with no signal. Messages and sync catch up on their own when you're back. Owestar also keeps hourly backups and repairs damaged data automatically."
+  ],
+  [
+   "Can we talk about money inside the app?",
+   "Yes. Every group gets an end-to-end encrypted chat with the tally pinned on top. New expenses post themselves, requests come with a Pay button, and you get replies, polls, voice notes, photos, pins and @mentions too."
+  ]
+ ],
+ "fixed": [
+  [
+   "The daily limit",
+   "\"Come back tomorrow.\" Mid-dinner, on day three.",
+   "No caps, no timers, no ads. Add 400 expenses on day three if you want.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12h8M12 8v8\"/></svg>"
+  ],
+  [
+   "Typing it all in",
+   "Every expense is a little form.",
+   "Type it like a text: \"Dinner 84 paid by Sam\". Owestar fills in the rest.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h10M4 18h7\"/><path d=\"m17 15 3 3-3 3\"/></svg>"
+  ],
+  [
+   "The paywall",
+   "Receipt scanning behind a paywall.",
+   "Snap the bill. It reads every item, tax and tip, and splits it. Free.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/></svg>"
+  ],
+  [
+   "Onboarding the group",
+   "Everyone has to install the app first.",
+   "Send one link. Friends see their share in any browser. No app, no account, no invite.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>"
+  ],
+  [
+   "The mystery math",
+   "Nobody can see why their number is what it is.",
+   "Tap \"Why this number?\" and see every expense: what you paid, your share, the effect.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2\"/></svg>"
+  ],
+  [
+   "Trip archaeology",
+   "The trip plan and the expenses live apart.",
+   "Mark a group as a trip and expenses line up by day: Day 1, Day 2, with a total for each.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11h18M8 3v4M16 3v4\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/></svg>"
+  ],
+  [
+   "Settling up",
+   "It works out the debt, then leaves you to it.",
+   "Tap Pay. Venmo, PayPal or Cash App opens with the amount filled in, and it is recorded when you are back.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7h18v10H3z\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/></svg>"
+  ],
+  [
+   "Currency confusion",
+   "Paid in euros, settling in dollars.",
+   "Enter what you paid in any currency. Everyone settles in one, at that day's rate.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17 7a6 6 0 1 0 0 10\"/><path d=\"M4 10h9M4 14h9\"/></svg>"
+  ],
+  [
+   "Weird limits",
+   "Removed members still count toward a limit.",
+   "No member limit at all. Remove anyone who is not on an expense, any time.",
+   "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><path d=\"M17 8h5\"/></svg>"
+  ]
+ ],
+ "rows": [
+  [
+   "New expenses per day",
+   "Unlimited",
+   "4"
+  ],
+  [
+   "Ads and waiting timers",
+   "None",
+   "Yes"
+  ],
+  [
+   "Friends need an account to join",
+   "No, just a link",
+   "Yes"
+  ],
+  [
+   "Receipt scanning",
+   "Free",
+   "Pro only"
+  ],
+  [
+   "Other currencies",
+   "Free, settles in one",
+   "Pro only"
+  ],
+  [
+   "Add an expense by typing a sentence",
+   "Yes",
+   "Not built in"
+  ],
+  [
+   "See how each balance is worked out",
+   "Line by line",
+   "Not built in"
+  ],
+  [
+   "Expenses grouped by trip day",
+   "Yes",
+   "Not built in"
+  ],
+  [
+   "Member limit",
+   "None",
+   "Yes"
+  ],
+  [
+   "Premium, per year",
+   "$15 Pro, $24.99 Max",
+   "$39.99"
+  ]
+ ]
+}

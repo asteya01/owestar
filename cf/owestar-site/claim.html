@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pick what you had · owestar</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8c6bb1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"DM Sans";src:url(fonts/dmsans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--bg:#faf9fc;--s1:#fff;--s2:#f3f0f8;--lav:#ede5f7;--line:#eae7ee;--t1:#2b2638;--t2:#776c85;--t3:#a39aae;--p:#8c6bb1;--pink:#70518e;--pos:#4f765a}
+@media(prefers-color-scheme:dark){:root{--bg:#15121b;--s1:#1d1925;--s2:#26212f;--lav:#2a2236;--line:#2c2635;--t1:#f1edf7;--t2:#ab9fbb;--t3:#7f7491;--pink:#c9b2ea;--pos:#8cc49a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased}
+.w{max-width:560px;margin:0 auto;padding:22px 18px 140px}
+.logo{display:inline-flex;align-items:center;gap:.26em;font-weight:700;letter-spacing:-.048em;font-size:22px}
+.logo i{font-style:normal;font-weight:400;font-size:1.36em;line-height:.75;color:#8867ba}
+h1{font-size:28px;letter-spacing:-.035em;line-height:1.15;margin:22px 0 4px}
+.sub{color:var(--t2);margin:0 0 20px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who button,.item{font:inherit;color:inherit;cursor:pointer}
+.who button{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--s1);font-weight:600;font-size:15px}
+.who button[aria-pressed=true]{border-color:var(--p);background:var(--lav)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--s1);text-align:left;transition:border-color .15s,background .15s}
+.item[aria-pressed=true]{border-color:var(--p);background:var(--lav)}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--t3);display:grid;place-items:center;flex:none}
+.item[aria-pressed=true] .box{background:var(--p);border-color:var(--p)}
+.item[aria-pressed=true] .box::after{content:"";width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.grow{flex:1;min-width:0}.nm{font-weight:600}.others{display:flex;gap:3px;margin-top:4px}.others .av{width:20px;height:20px;font-size:9px}
+.price{font-weight:700;font-variant-numeric:tabular-nums}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.foot .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.tot{flex:1}.tot small{display:block;color:var(--t2);font-size:12.5px}.tot b{font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.btn{border:0;border-radius:14px;padding:15px 22px;font:inherit;font-weight:700;background:var(--p);color:#fff;cursor:pointer;box-shadow:0 10px 24px -10px #8c6bb1}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{text-align:center;padding:40px 10px;color:var(--t2)}
+.ok{background:color-mix(in srgb,var(--pos) 14%,var(--s1));border-color:color-mix(in srgb,var(--pos) 35%,transparent);color:var(--t1)}
+.small{font-size:13px;color:var(--t2)}
+input.name{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--s1);color:var(--t1);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="w">
+  <a class="logo" href="./" aria-label="owestar" style="text-decoration:none;color:inherit"><i aria-hidden="true">✳</i><span aria-hidden="true">owestar</span></a>
+  <div id="app"><p class="msg">Opening the bill…</p></div>
+</div>
+<div class="foot" id="foot" hidden><div class="in"><div class="tot"><small id="totlab">Your items</small><b id="tot">$0.00</b></div><button class="btn" id="send" disabled>Send my picks</button></div></div>
+<script>
+(() => {
+const $ = id => document.getElementById(id), app = $('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const b64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
+const tob64u = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const sha = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const COLORS = ['#2F7BFF', '#E8772E', '#A64DF0', '#1FAF6A', '#E5476F', '#1AA6C9', '#5E5CE6', '#C08A00', '#0F8F7A'];
+const color = n => COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const av = n => `<span class="av" style="background:${color(n)}">${esc((n || '?').trim()[0] || '?').toUpperCase()}</span>`;
+let D, key, ws, setup = null, me = localStorage.getItem('owestar.claim.name') || '', mine = new Set(), picks = {}, sent = false;
+const dev = localStorage.getItem('owestar.claim.dev') || (() => { const d = 'w' + Math.random().toString(36).slice(2, 12); localStorage.setItem('owestar.claim.dev', d); return d; })();
+const money = c => { const sym = setup && setup.cur && !/^[A-Z]{3}$/.test(setup.cur) ? setup.cur : '$'; return sym + (Math.abs(c) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+
+try { D = JSON.parse(new TextDecoder().decode(b64u(location.hash.slice(1)))); if (!D.s || !D.k) throw 0; }
+catch (e) { app.innerHTML = '<p class="msg">This link looks incomplete. Ask whoever sent it to copy it again.</p>'; return; }
+
+async function seal(obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))); return { iv: tob64u(iv), c: tob64u(new Uint8Array(ct)) }; }
+async function open_(r) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u(r.iv) }, key, b64u(r.c)); return JSON.parse(new TextDecoder().decode(pt)); }
+
+// Each person's share of the extras (tax, tip, fees, discount) follows the share of items they had.
+function myTotal() {
+  if (!setup) return 0;
+  let sub = 0, mineSub = 0;
+  setup.items.forEach(it => { sub += it.p; if (mine.has(it.i)) mineSub += it.p / (whoHas(it.i).size + 1); });
+  const extras = (setup.tax || 0) + (setup.tip || 0) + (setup.fees || 0) - (setup.discount || 0);
+  return Math.round(mineSub + (sub ? extras * mineSub / sub : 0));
+}
+function whoHas(i) { const s = new Set(); Object.entries(picks).forEach(([k, p]) => { if (k !== me.toLowerCase() && p.picks.includes(i)) s.add(k); }); return s; }
+
+function draw() {
+  if (!setup) { app.innerHTML = '<p class="msg">Waiting for the bill… If this takes a while, the link may have expired.</p>'; return; }
+  const people = setup.people || [];
+  app.innerHTML = `<h1>What did you have at ${esc(setup.merchant)}?</h1><p class="sub">${esc(setup.from)} split this bill with Owestar. Tap your items and send. Tax, tip and fees are shared fairly.</p>
+    <div class="card"><b>Who are you?</b><div class="who" style="margin-top:10px">${people.map(n => `<button data-me="${esc(n)}" aria-pressed="${me.toLowerCase() === n.toLowerCase()}">${av(n)}${esc(n)}</button>`).join('')}</div>
+      ${people.some(n => n.toLowerCase() === me.toLowerCase()) || !me ? '' : ''}<input class="name" id="nm" placeholder="Not listed? Type your name" value="${esc(people.some(n => n.toLowerCase() === me.toLowerCase()) ? '' : me)}"></div>
+    ${sent ? `<div class="card ok"><b>Sent. Thanks${me ? ', ' + esc(me.split(' ')[0]) : ''}!</b><div class="small">You can change your picks and send again any time.</div></div>` : ''}
+    <div class="items">${setup.items.map(it => { const others = [...whoHas(it.i)].map(k => picks[k].name); const on = mine.has(it.i);
+      return `<button class="item" data-i="${it.i}" aria-pressed="${on}"><span class="box"></span><span class="grow"><span class="nm">${esc(it.n)}</span>${others.length ? `<span class="others" title="${esc(others.join(', '))} had this too">${others.map(av).join('')}</span>` : ''}</span><span class="price">${money(it.p)}</span></button>`; }).join('')}</div>
+    <p class="small" style="margin-top:14px">Shared something? Tick it too. It's split between everyone who ticks it.</p>`;
+  $('foot').hidden = false;
+  $('tot').textContent = money(myTotal());
+  $('totlab').textContent = me ? `${me.split(' ')[0]}'s items, with tax and tip` : 'Your items, with tax and tip';
+  $('send').disabled = !me || !mine.size;
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.me) { me = b.dataset.me; localStorage.setItem('owestar.claim.name', me); const p = picks[me.toLowerCase()]; if (p && !mine.size) mine = new Set(p.picks); draw(); }
+  else if (b.dataset.i != null) { const i = +b.dataset.i; mine.has(i) ? mine.delete(i) : mine.add(i); sent = false; draw(); }
+});
+app.addEventListener('input', e => { if (e.target.id === 'nm') { me = e.target.value.trim(); localStorage.setItem('owestar.claim.name', me); $('send').disabled = !me || !mine.size; $('totlab').textContent = me ? `${me.split(' ')[0]}'s items, with tax and tip` : 'Your items, with tax and tip'; document.querySelectorAll('[data-me]').forEach(x => x.setAttribute('aria-pressed', x.dataset.me.toLowerCase() === me.toLowerCase())); } });
+$('send').addEventListener('click', async () => {
+  if (!me || !mine.size) return;
+  const sealed = await seal({ k: 'claimpick', name: me, picks: [...mine] });
+  try { ws.send(JSON.stringify({ t: 'msg', id: dev + Date.now().toString(36), ttl: 3 * 864e5, ...sealed })); sent = true; picks[me.toLowerCase()] = { name: me, picks: [...mine], ts: Date.now() }; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  catch (e) { alert('Not connected yet. Try again in a moment.'); }
+});
+
+async function handle(r) {
+  let p; try { p = await open_(r); } catch (e) { return; }
+  if (p.k === 'claimset' && (!setup || r.ts >= (setup._ts || 0))) { setup = p; setup._ts = r.ts; }
+  else if (p.k === 'claimpick' && p.name) { const k = String(p.name).toLowerCase(); if (!picks[k] || picks[k].ts <= r.ts) picks[k] = { name: p.name, picks: (p.picks || []).map(Number), ts: r.ts }; }
+}
+(async () => {
+  key = await crypto.subtle.importKey('raw', await sha('owestar-key:' + D.k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const room = hex(await sha('owestar-room:' + D.k)).slice(0, 32);
+  const connect = () => {
+    ws = new WebSocket(D.s.replace(/\/+$/, '').replace(/^http/, 'ws') + `/r/${room}/ws`);
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', dev, since: 0 }));
+    ws.onmessage = async e => { const m = JSON.parse(e.data); if (m.t === 'hist') { for (const r of m.msgs) await handle(r); const p = picks[me.toLowerCase()]; if (p && !mine.size) mine = new Set(p.picks); draw(); } else if (m.t === 'msg') { await handle(m); draw(); } };
+    ws.onclose = () => setTimeout(connect, 2500);
+  };
+  connect();
+  setTimeout(() => { if (!setup) draw(); }, 6000);
+})();
+})();
+</script>
+</body>
+</html>

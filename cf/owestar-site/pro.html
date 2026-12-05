@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owestar Pro</title><meta name="robots" content="noindex"><meta name="theme-color" content="#FAFAF8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:grid;place-items:center;background:#FAFAF8;color:#141317;font:16px/1.55 "DM Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:24px}
+.c{max-width:420px;text-align:center}
+svg{width:96px;height:96px;margin-bottom:20px}
+svg path{fill:none;stroke:#5E43C8;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30;animation:d .5s cubic-bezier(.22,1.28,.36,1) forwards}
+svg path:nth-child(2){animation-delay:.12s}svg path:nth-child(3){animation-delay:.24s}
+@keyframes d{to{stroke-dashoffset:0}}
+h1{font-size:32px;font-weight:600;letter-spacing:-.035em;margin:0 0 8px;opacity:0;animation:u .6s cubic-bezier(.2,.9,.25,1) .45s forwards}
+p{color:#5D5A62;margin:0 0 8px;opacity:0;animation:u .6s cubic-bezier(.2,.9,.25,1) .6s forwards}
+.b{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:12px;background:#141317;color:#FAFAF8;text-decoration:none;font-weight:600;opacity:0;animation:u .6s cubic-bezier(.2,.9,.25,1) .75s forwards}
+.f{margin-top:28px;font-size:13px;color:#97949B}
+@keyframes u{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-color-scheme:dark){body{background:#0E0E10;color:#F3F2EF}p{color:#A4A1A9}.b{background:#F3F2EF;color:#0E0E10}svg path{stroke:#A58CF5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
+</style></head><body><div class="c">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" pathLength="30"/><path d="M4.2 7.5l15.6 9" pathLength="30"/><path d="M4.2 16.5l15.6-9" pathLength="30"/></svg>
+<h1 id="t">You’re Pro.</h1>
+<p id="s">Go back to Owestar. Pro switches on there within a few seconds, on every device signed in to your account.</p>
+<a class="b" id="go" href="./app/">Open Owestar</a>
+<div class="f">Payments by Stripe. Manage or cancel any time from Owestar › Pro.</div>
+</div>
+<script>
+if (/cancelled=1/.test(location.search)) {
+  document.getElementById('t').textContent = 'No charge made.';
+  document.getElementById('s').textContent = 'You closed checkout before paying. Pro is there whenever you want it, and splitting stays free either way.';
+  document.title = 'Owestar';
+}
+</script></body></html>

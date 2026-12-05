@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owestar Quick add</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:">
+<style>
+@font-face{font-family:"DM Sans";src:url(fonts/dmsans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--ink:#141317;--ink2:#5c5966;--ink3:#8a8794;--bg:#ffffffee;--line:#14131714;--p:#5E43C8;--pos:#16794A;--chip:#14131709;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--ink:#F3F2EF;--ink2:#C9C5CE;--ink3:#8f8b97;--bg:#1b1920f0;--line:#ffffff14;--p:#9B85F2;--pos:#5FCF94;--chip:#ffffff0d}}
+html,body{margin:0;height:100%;background:transparent;font:15px/1.4 "DM Sans",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;overflow:hidden}
+.box{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;-webkit-app-region:drag}
+.row{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
+.star{font-size:26px;line-height:1;color:var(--p);flex:none;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.ok .star{transform:rotate(180deg) scale(1.15);color:var(--pos)}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-weight:500;font-size:22px;line-height:1.2;letter-spacing:-.01em;-webkit-app-region:no-drag;-webkit-user-select:text;user-select:text}
+input::placeholder{color:var(--ink3)}
+kbd{font-family:inherit;font-weight:600;font-size:11.5px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--chip);color:var(--ink3);box-shadow:inset 0 0 0 1px var(--line)}
+.prev{margin:0 18px;padding:10px 12px;border-radius:12px;background:var(--chip);min-height:22px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);transition:background .2s}
+.prev b{color:var(--ink);font-weight:700}.prev .amt{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.prev.ready{background:color-mix(in srgb,var(--p) 10%,transparent)}
+.prev.err{color:#B4471B}
+.groups{display:flex;gap:6px;padding:10px 18px 14px;overflow-x:auto;scrollbar-width:none;-webkit-app-region:no-drag}
+.groups::-webkit-scrollbar{display:none}
+.groups button{flex:none;border:0;border-radius:9999px;padding:6px 12px;background:var(--chip);color:var(--ink2);font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .15s,color .15s}
+.groups button[aria-pressed=true]{background:var(--p);color:#fff;box-shadow:none}
+.foot{margin-top:auto;display:flex;gap:14px;align-items:center;padding:8px 18px 12px;font-size:12px;color:var(--ink3);border-top:1px solid var(--line)}
+.foot span{display:flex;gap:6px;align-items:center}.foot .grow{flex:1}
+.foot a{color:var(--ink3);text-decoration:none;cursor:pointer;-webkit-app-region:no-drag}.foot a:hover{color:var(--ink)}
+.box{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:scale(.98) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.box{animation:none}.star{transition:none}}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="row"><span class="star" aria-hidden="true">✳</span><input id="q" placeholder="Dinner 84 paid by Sam" autocomplete="off" spellcheck="false" aria-label="Describe an expense"><kbd>↵</kbd></div>
+  <div class="prev" id="prev" aria-live="polite">Type what it was and how much. Add “paid by” or “split with” if it wasn’t you or everyone.</div>
+  <div class="groups" id="groups" role="group" aria-label="Group"></div>
+  <div class="foot"><span><kbd>↵</kbd> Add</span><span><kbd>Tab</kbd> Next group</span><span><kbd>esc</kbd> Close</span><span class="grow"></span><a id="open">Open Owestar</a></div>
+</div>
+<script>
+const D = window.owestarDesktop, $ = id => document.getElementById(id), q = $('q'), prev = $('prev'), gl = $('groups');
+let groups = [], gid = '', seq = 0, busy = false;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function drawGroups() {
+  gl.innerHTML = groups.map(g => `<button data-g="${esc(g.id)}" aria-pressed="${g.id === gid}">${esc(g.name)}</button>`).join('');
+}
+async function load(list) {
+  groups = list || (D ? await D.miniGroups() : []);
+  if (!groups.find(g => g.id === gid)) gid = (groups[0] || {}).id || '';
+  drawGroups();
+  if (!groups.length) { prev.className = 'prev err'; prev.textContent = 'Make a group in Owestar first, then add from anywhere.'; }
+}
+async function preview() {
+  const my = ++seq, text = q.value;
+  if (!text.trim()) { prev.className = 'prev'; prev.textContent = groups.length ? 'Type what it was and how much. Add “paid by” or “split with” if it wasn’t you or everyone.' : 'Make a group in Owestar first.'; return; }
+  const r = D ? await D.miniAsk('preview', { text, g: gid }) : {};
+  if (my !== seq) return;
+  if (r.error) { prev.className = 'prev err'; prev.textContent = r.error; return; }
+  if (!r.ready) { prev.className = 'prev'; prev.innerHTML = `Into <b>${esc(r.group)}</b>. Now add an amount.`; return; }
+  prev.className = 'prev ready';
+  prev.innerHTML = `<span><b>${esc(r.desc)}</b> · ${r.payer === 'you' ? 'you paid' : esc(r.payer) + ' paid'} · ${r.split} way${r.split === 1 ? '' : 's'}${r.monthly ? ' · every month' : ''} · <b>${esc(r.group)}</b></span><span class="amt">${esc(r.amount)}</span>`;
+}
+async function add() {
+  if (busy || !q.value.trim()) return; busy = true;
+  const r = D ? await D.miniAsk('add', { text: q.value, g: gid }) : { error: 'Open in Owestar' };
+  busy = false;
+  if (r.error) { prev.className = 'prev err'; prev.textContent = r.error; return; }
+  $('box').classList.add('ok'); prev.className = 'prev ready'; prev.textContent = r.msg + '. Undo it in Owestar if that’s wrong.';
+  q.value = ''; setTimeout(() => { $('box').classList.remove('ok'); D && D.miniHide(); preview(); }, 900);
+}
+q.addEventListener('input', preview);
+q.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); add(); }
+  else if (e.key === 'Escape') { e.preventDefault(); D && D.miniHide(); }
+  else if (e.key === 'Tab' && groups.length) { e.preventDefault(); const i = groups.findIndex(g => g.id === gid); gid = groups[(i + (e.shiftKey ? -1 + groups.length : 1)) % groups.length].id; drawGroups(); preview(); }
+});
+gl.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; gid = b.dataset.g; drawGroups(); preview(); q.focus(); });
+$('open').addEventListener('click', () => D && D.miniOpenApp(''));
+if (D) { D.onMiniOpen(() => { load(); q.focus(); q.select(); preview(); }); D.onMiniGroups(list => load(list)); }
+load(); q.focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared group · Owestar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32">
+
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:#0B0D17;background:#F4F6FB;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;max-width:980px;margin:0 auto;padding:20px 24px}
+header a.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+header .cta{margin-left:auto;background:#0B0D17;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:999px;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:8px 24px 80px}
+h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1.05;margin:10px 0 6px}
+.sub{color:#5B6178;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#E8EEFF;color:#2F5BFF;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px}
+.grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:26px}
+@media(min-width:860px){.grid{grid-template-columns:1.5fr 1fr}}
+.card{background:#fff;border:1px solid #E4E8F2;border-radius:22px;overflow:hidden}
+.card h2{font-size:15px;margin:0;padding:16px 20px 8px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid #EEF1F7}
+.row:first-of-type{border-top:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.grow{flex:1;min-width:0}
+.t{font-weight:600}.s{font-size:12.5px;color:#5B6178}
+.pos{color:#0F9D58}.neg{color:#D9480F}
+.r{text-align:right}.lab{font-size:11.5px;color:#8A94A6}
+.amt{font-weight:700;white-space:nowrap}
+button.why{border:0;background:#F1F3F8;color:#2F5BFF;font:600 12.5px Inter,sans-serif;border-radius:999px;padding:6px 12px;cursor:pointer}
+button.why:hover{background:#E8EEFF}
+.explain{display:none;background:#FAFBFD;border-top:1px solid #EEF1F7;padding:6px 0 10px}
+.explain.open{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;color:#8A94A6;font-weight:650;padding:8px 20px 6px}
+td{padding:7px 20px;border-top:1px solid #EEF1F7}td:first-child{white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:grid;gap:2px;padding:10px 20px 8px;font-size:13.5px;color:#4A5068}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{color:#0B0D17;font-weight:700;border-top:1px solid #E4E8F2;padding-top:6px;margin-top:4px}
+.mh{display:flex;padding:14px 20px 4px;font-size:12px;font-weight:700;color:#8A94A6;text-transform:uppercase;letter-spacing:.04em}
+.mh span{margin-left:auto;text-transform:none;letter-spacing:0}
+.note{margin-top:28px;background:linear-gradient(135deg,#2F5BFF,#7B48F0);color:#fff;border-radius:24px;padding:28px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.note b{font-family:Fraunces,Georgia,serif;font-size:22px;letter-spacing:-.02em}
+.note a{margin-left:auto;background:#fff;color:#2F5BFF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px}
+.err{background:#fff;border:1px solid #E4E8F2;border-radius:22px;padding:40px;text-align:center;margin-top:30px}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.who button{border:1px solid #D0D5DD;background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font:600 13.5px Inter,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer}
+.who button[aria-pressed=true]{border-color:#2F5BFF;background:#E8EEFF;color:#2F5BFF}
+.who .av{width:26px;height:26px;font-size:11px}
+.foot{color:#8A94A6;font-size:12.5px;text-align:center;margin-top:24px}
+</style></head><body>
+<header><a class="brand" href="./"><img src="icon-192.png" width="34" height="34" alt="" style="border-radius:8px"><svg viewBox="8 -752 3830 1051" height="32" role="img" aria-label="Owestar"><defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset=".45" stop-color="#2F5BFF"/><stop offset="1" stop-color="#7B48F0"/></linearGradient></defs><path d="M321 32Q247 32 191 10Q135 -11 104 -59Q73 -107 73 -187Q73 -267 100 -344Q126 -420 173 -486Q220 -552 284 -602Q347 -652 421 -680Q495 -708 575 -708Q664 -708 720 -678Q776 -648 802 -596Q829 -545 829 -481Q829 -396 788 -303Q746 -208 678 -132Q610 -56 520 -12Q429 32 321 32ZM412 -21Q471 -37 528 -80Q585 -123 631 -183Q677 -243 704 -309Q746 -410 746 -499Q746 -513 744 -526Q743 -539 741 -551Q730 -612 690 -637Q650 -662 600 -662Q548 -662 494 -642Q440 -621 401 -591Q353 -553 312 -504Q271 -455 243 -400Q219 -352 204 -296Q190 -239 190 -186Q190 -138 204 -98Q218 -58 250 -34Q282 -9 335 -9Q369 -9 412 -21ZM863 6Q837 6 820 -20Q802 -45 806 -91Q808 -120 821 -165Q834 -210 854 -256Q873 -303 893 -335Q919 -376 951 -388Q983 -400 1033 -400Q1036 -400 1036 -397Q1036 -392 1030 -386Q1016 -374 998 -344Q981 -315 965 -279Q949 -243 937 -210Q935 -203 928 -183Q921 -163 915 -140Q909 -116 909 -96Q909 -80 915 -70Q921 -59 935 -59Q954 -60 976 -82Q998 -105 1020 -140Q1042 -175 1062 -212Q1082 -248 1098 -278Q1113 -307 1120 -319Q1135 -343 1152 -360Q1169 -378 1191 -378Q1199 -378 1215 -378Q1231 -377 1246 -377Q1260 -377 1265 -378Q1261 -376 1253 -370Q1245 -363 1241 -355Q1225 -324 1209 -290Q1193 -256 1177 -210Q1175 -203 1168 -183Q1160 -163 1154 -140Q1148 -116 1148 -96Q1148 -72 1156 -62Q1165 -52 1178 -52Q1196 -52 1218 -66Q1241 -81 1259 -102Q1290 -138 1308 -178Q1327 -217 1334 -237Q1332 -248 1330 -261Q1329 -274 1329 -287Q1329 -305 1332 -324Q1336 -343 1343 -361Q1356 -393 1380 -400Q1384 -401 1388 -402Q1391 -402 1395 -402Q1414 -402 1420 -389Q1427 -376 1427 -358Q1427 -340 1423 -322Q1419 -305 1415 -295Q1408 -276 1399 -258Q1390 -241 1382 -224Q1382 -218 1385 -207Q1396 -159 1434 -159Q1457 -159 1482 -181Q1496 -193 1508 -212Q1519 -230 1528 -246Q1533 -254 1534 -250Q1536 -246 1536 -237Q1536 -227 1534 -214Q1532 -201 1527 -193Q1512 -167 1496 -154Q1480 -140 1460 -132Q1452 -129 1443 -127Q1434 -125 1426 -125Q1402 -125 1382 -138Q1363 -152 1354 -181L1351 -191Q1341 -174 1328 -152Q1315 -130 1304 -112Q1292 -94 1286 -86Q1252 -43 1212 -18Q1173 7 1129 7Q1124 7 1119 7Q1114 7 1109 6Q1071 1 1058 -28Q1045 -58 1045 -88Q1045 -99 1046 -110Q1048 -120 1049 -127Q1034 -106 1018 -88Q1001 -70 984 -52Q946 -14 916 -4Q886 6 863 6ZM1727 -14Q1681 10 1630 10Q1587 10 1550 -11Q1513 -32 1500 -78Q1494 -99 1494 -122Q1494 -160 1508 -200Q1521 -241 1543 -275Q1577 -328 1629 -363Q1681 -398 1744 -398Q1791 -398 1817 -374Q1843 -350 1843 -318Q1843 -280 1818 -252Q1792 -223 1751 -208Q1731 -201 1708 -198Q1686 -194 1666 -194Q1625 -194 1603 -205Q1584 -156 1584 -115Q1584 -78 1601 -54Q1618 -31 1655 -31Q1686 -31 1716 -48Q1747 -65 1774 -90Q1800 -115 1818 -138Q1832 -155 1842 -170Q1852 -185 1863 -204Q1874 -224 1889 -253Q1893 -260 1896 -260Q1902 -260 1902 -244Q1902 -235 1900 -224Q1897 -214 1891 -203Q1877 -178 1858 -148Q1838 -119 1818 -92Q1800 -68 1777 -48Q1754 -28 1727 -14ZM1636 -227Q1641 -224 1647 -223Q1653 -222 1659 -222Q1679 -222 1699 -232Q1719 -241 1733 -251Q1756 -267 1772 -289Q1788 -311 1790 -339Q1791 -351 1784 -360Q1778 -368 1762 -368Q1754 -368 1742 -365Q1726 -361 1710 -350Q1694 -339 1679 -324Q1674 -319 1662 -304Q1649 -290 1638 -272Q1627 -255 1627 -242Q1627 -231 1636 -227ZM1958 20Q1924 20 1894 11Q1864 2 1845 -17Q1826 -36 1826 -65Q1826 -87 1840 -108Q1853 -129 1878 -129Q1889 -129 1898 -124Q1907 -119 1910 -111Q1909 -110 1905 -104Q1901 -99 1900 -97Q1891 -79 1891 -64Q1891 -43 1906 -30Q1922 -17 1947 -17Q1980 -18 2004 -40Q2029 -63 2029 -94Q2029 -112 2021 -128Q2008 -155 1986 -174Q1965 -194 1946 -214Q1926 -234 1917 -262Q1913 -275 1913 -294Q1913 -313 1918 -332Q1923 -350 1933 -363Q1947 -382 1975 -398Q2010 -417 2057 -417Q2088 -417 2112 -409Q2130 -403 2144 -390Q2157 -376 2157 -354Q2157 -329 2142 -306Q2126 -284 2097 -279Q2079 -277 2065 -286Q2051 -294 2055 -318Q2082 -324 2094 -340Q2100 -349 2100 -358Q2100 -375 2086 -382Q2073 -388 2061 -388Q2046 -388 2032 -384Q2019 -381 2008 -373Q1986 -354 1986 -329Q1986 -325 1988 -320Q1989 -315 1990 -310Q1995 -297 2005 -286Q2015 -275 2025 -267Q2050 -249 2076 -228Q2103 -207 2116 -177Q2126 -156 2126 -134Q2126 -104 2111 -80Q2096 -55 2077 -41Q2110 -55 2142 -90Q2173 -126 2196 -161Q2211 -184 2224 -204Q2236 -225 2249 -250Q2253 -257 2256 -257Q2262 -257 2262 -240Q2262 -233 2260 -223Q2257 -213 2252 -203Q2234 -173 2218 -148Q2202 -122 2179 -92Q2133 -31 2081 -6Q2029 20 1958 20ZM2294 6Q2265 6 2250 -17Q2243 -28 2240 -43Q2237 -58 2237 -74Q2237 -90 2239 -106Q2241 -123 2244 -139Q2249 -165 2256 -186Q2262 -208 2269 -228V-229Q2261 -214 2249 -196Q2237 -179 2232 -171Q2225 -160 2221 -160Q2217 -160 2217 -169Q2217 -189 2229 -213Q2237 -229 2251 -254Q2265 -280 2280 -310Q2295 -340 2306 -368H2239Q2234 -368 2237 -376Q2240 -384 2246 -392Q2252 -399 2255 -399H2331Q2342 -425 2356 -455Q2371 -485 2390 -512Q2408 -538 2430 -555Q2452 -572 2477 -572Q2488 -572 2504 -572Q2521 -572 2525 -573Q2504 -559 2476 -518Q2448 -476 2415 -399H2516Q2519 -399 2514 -392Q2509 -384 2502 -376Q2494 -368 2487 -368H2401Q2388 -335 2372 -296Q2357 -257 2344 -220Q2332 -182 2326 -151Q2322 -132 2322 -116Q2322 -78 2346 -78Q2362 -78 2384 -94Q2406 -110 2428 -138Q2448 -164 2466 -194Q2485 -224 2498 -249Q2502 -256 2505 -256Q2511 -256 2511 -240Q2511 -232 2508 -222Q2506 -211 2500 -201Q2486 -177 2467 -148Q2448 -120 2428 -92Q2414 -74 2392 -51Q2369 -28 2344 -11Q2318 6 2294 6ZM2767 6Q2736 6 2724 -18Q2713 -42 2713 -77Q2713 -109 2719 -140Q2722 -154 2726 -168Q2729 -183 2734 -199Q2717 -168 2698 -139Q2680 -110 2661 -88Q2629 -49 2594 -23Q2558 3 2523 3Q2495 3 2476 -18Q2456 -38 2456 -89Q2456 -141 2474 -196Q2492 -251 2524 -298Q2557 -346 2602 -375Q2646 -404 2699 -404Q2716 -404 2736 -399Q2756 -394 2773 -380Q2790 -367 2796 -343Q2797 -345 2798 -346Q2800 -347 2801 -348Q2815 -370 2833 -385Q2851 -400 2873 -400Q2884 -400 2904 -399Q2924 -398 2933 -399Q2928 -395 2920 -383Q2911 -371 2904 -358Q2897 -346 2893 -339Q2866 -287 2844 -236Q2822 -185 2810 -138Q2807 -128 2806 -120Q2805 -111 2805 -103Q2805 -77 2822 -77Q2838 -77 2862 -97Q2897 -125 2924 -167Q2950 -209 2970 -248Q2974 -255 2977 -255Q2983 -255 2983 -238Q2983 -230 2980 -220Q2978 -210 2973 -201Q2959 -177 2936 -142Q2914 -107 2886 -74Q2858 -40 2828 -17Q2797 6 2767 6ZM2568 -81Q2571 -80 2577 -80Q2596 -80 2618 -96Q2640 -112 2662 -138Q2684 -163 2701 -189Q2745 -259 2766 -294Q2787 -329 2790 -334Q2785 -351 2772 -359Q2760 -367 2743 -367Q2721 -367 2696 -355Q2672 -343 2655 -326Q2629 -300 2606 -259Q2582 -218 2568 -178Q2553 -138 2553 -111Q2553 -86 2568 -81ZM3100 7Q3068 7 3054 -20Q3043 -44 3043 -77Q3043 -114 3054 -159Q3065 -204 3084 -251Q3091 -268 3102 -294Q3114 -320 3130 -345Q3116 -333 3097 -326Q3078 -318 3060 -318Q3046 -318 3037 -322Q3029 -306 3011 -270Q2993 -234 2963 -185Q2960 -180 2958 -186Q2955 -191 2955 -201Q2955 -209 2957 -218Q2959 -227 2963 -235Q2973 -254 2983 -274Q2993 -295 3001 -311Q3009 -327 3010 -331Q2992 -340 2983 -356Q2974 -373 2974 -389Q2974 -405 2982 -418Q2989 -431 3004 -438Q3013 -441 3021 -441Q3043 -441 3057 -427Q3056 -423 3056 -418Q3055 -414 3055 -409Q3055 -378 3080 -363Q3105 -348 3134 -352Q3148 -372 3166 -387Q3184 -402 3205 -402Q3216 -402 3236 -401Q3257 -400 3266 -401Q3260 -397 3252 -385Q3244 -373 3237 -360Q3230 -347 3226 -340Q3199 -288 3176 -236Q3153 -185 3141 -138Q3139 -129 3138 -122Q3136 -114 3136 -106Q3136 -76 3156 -76Q3170 -76 3196 -96Q3219 -115 3237 -138Q3257 -164 3275 -194Q3293 -224 3306 -249Q3311 -257 3313 -257Q3319 -257 3319 -239Q3319 -232 3317 -222Q3315 -212 3310 -203Q3295 -178 3276 -148Q3257 -119 3237 -91Q3224 -73 3200 -50Q3177 -27 3150 -10Q3124 7 3100 7Z M268,106 C1404,224 2702,180 3384,-116 C2702,258 1404,313 268,106Z M3530,-331 C3553,-227 3553,-227 3656,-205 C3553,-182 3553,-182 3530,-79 C3507,-182 3507,-182 3404,-205 C3507,-227 3507,-227 3530,-331Z M3725,-405 C3734,-362 3734,-362 3777,-353 C3734,-343 3734,-343 3725,-301 C3715,-343 3715,-343 3673,-353 C3715,-362 3715,-362 3725,-405Z" fill="url(#wg)"/></svg></a><a class="cta" href="./#get">Get Owestar</a></header>
+<main id="m"><div class="err">Opening the shared group…</div></main>
+<script src="logic.js"></script>
+<script>
+const AVC=['#2F7BFF','#A64DF0','#1FAF6A','#E8772E','#E5476F','#1AA6C9','#5E5CE6','#C08A00'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=5381;for(const c of String(s).toLowerCase())h=((h<<5)+h+c.charCodeAt(0))>>>0;return h};
+const col=n=>String(n).toLowerCase()==='you'?AVC[0]:AVC[1+hash(n)%(AVC.length-1)];
+const ini=n=>{const p=String(n).trim().split(/\s+/);return esc(((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase())};
+const av=(n,s)=>`<div class="av" style="background:color-mix(in srgb,${col(n)} 16%,#fff);color:${col(n)}">${ini(n)}</div>`;
+const sd=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+async function unpack(h){
+  const kind=h[0],b=h.slice(1).replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  if(kind==='z'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+let D,me=localStorage.getItem('owestar.view.me')||'';
+function render(){
+  const cur=D.c,members=D.m.map(([id,n])=>({id,name:n})),nm=id=>(members.find(m=>m.id===id)||{name:'Someone'}).name;
+  const ex=D.e.map(([desc,amount,payers,type,values,mins,cat,settle,method,orig])=>({desc,amount,payers,type,values,date:mins*6e4,cat,settle:!!settle,method,orig}));
+  const g={members,expenses:ex.map(e=>({...e,paidBy:Object.keys(e.payers)[0]}))};
+  const net=netBalances(g),tr=simplifyDebts(net);
+  const share=(e,id)=>{try{return splitAmount(e.amount,e.type,e.values)[id]||0}catch(x){return 0}};
+  const paid=(e,id)=>e.payers[id]||0;
+  const start=D.d?new Date(D.d+'T00:00'):null;
+  const lab=t=>{if(start){const d=new Date(t);d.setHours(0,0,0,0);const n=Math.round((d-start)/864e5)+1;if(n>=1)return 'Day '+n+' · '+d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}const d=new Date(t);return d.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+  const meName=me&&members.find(m=>m.id===me)?nm(me):null;
+  let mine='';
+  if(meName){const n=net[me]||0;mine=`<div class="pill" style="margin-top:14px;${n<0?'background:#FFF1E8;color:#D9480F':n>0?'background:#E7F7EE;color:#0F9D58':''}">${n<0?`You owe ${esc(formatMoney(-n,cur))}`:n>0?`You get back ${esc(formatMoney(n,cur))}`:"You're all square"}</div>`}
+  const balRows=members.map(m=>{const n=net[m.id]||0;let P=0,Sh=0,rows='';ex.slice().sort((a,b)=>a.date-b.date).forEach(e=>{const p=paid(e,m.id),s=share(e,m.id);if(!p&&!s)return;P+=e.settle?0:p;Sh+=e.settle?0:s;rows+=`<tr><td>${sd(e.date)}</td><td>${e.settle?(p?'Paid '+esc(nm(Object.keys(e.values)[0])):'From '+esc(nm(Object.keys(e.payers)[0]))):esc(e.desc)}</td><td class="n">${p?esc(formatMoney(p,cur)):'—'}</td><td class="n">${s?esc(formatMoney(s,cur)):'—'}</td><td class="n ${p-s>0?'pos':p-s<0?'neg':''}">${p-s>0?'+':p-s<0?'−':''}${esc(formatMoney(Math.abs(p-s),cur))}</td></tr>`});
+    return `<div class="row">${av(m.name)}<div class="grow"><div class="t">${esc(m.name)}${m.id===me?' <span class="s">(you)</span>':''}</div></div><div class="r"><div class="lab">${n>0?'gets back':n<0?'owes':'settled up'}</div><div class="amt ${n>0?'pos':n<0?'neg':''}">${n?esc(formatMoney(Math.abs(n),cur)):'—'}</div></div><button class="why" data-why="${esc(m.id)}">Why?</button></div>
+    <div class="explain" id="x-${esc(m.id)}"><div class="sum"><div><span>Paid for the group</span><b class="num">${esc(formatMoney(P,cur))}</b></div><div><span>Fair share of everything</span><b class="num">− ${esc(formatMoney(Sh,cur))}</b></div><div class="tot"><span>${n>0?'Gets back':n<0?'Owes':'Settled'}</span><b class="num ${n>0?'pos':n<0?'neg':''}">${esc(formatMoney(Math.abs(n),cur))}</b></div></div><table><thead><tr><th>Date</th><th>What</th><th class="n">Paid</th><th class="n">Share</th><th class="n">Effect</th></tr></thead><tbody>${rows||'<tr><td colspan="5" style="text-align:center;color:#8A94A6">Nothing yet</td></tr>'}</tbody></table></div>`}).join('');
+  let last='',list='';const tot={};ex.forEach(e=>{if(!e.settle)tot[lab(e.date)]=(tot[lab(e.date)]||0)+e.amount});
+  ex.slice().sort((a,b)=>b.date-a.date).forEach(e=>{const l=lab(e.date);if(l!==last){list+=`<div class="mh">${esc(l)}${tot[l]?`<span class="num">${esc(formatMoney(tot[l],cur))}</span>`:''}</div>`;last=l}
+    const ps=Object.keys(e.payers);const yourS=me?share(e,me):0,yourP=me?paid(e,me):0;
+    list+=`<div class="row"><div class="grow"><div class="t">${e.settle?esc(nm(ps[0]))+' paid '+esc(nm(Object.keys(e.values)[0])):esc(e.desc)}</div><div class="s">${e.settle?'Payment'+(e.method&&e.method!=='other'?' · '+esc(e.method):''):esc(nm(ps[0]))+(ps.length>1?' + '+(ps.length-1):'')+' paid '+esc(formatMoney(e.amount,cur))+(e.orig?' ('+esc(e.orig[0])+' '+(e.orig[1]/100).toFixed(2)+')':'')+' · '+esc(e.cat)} · ${sd(e.date)}</div></div>${me&&!e.settle&&(yourS||yourP)?`<div class="r"><div class="lab">your share</div><div class="amt">${esc(formatMoney(yourS,cur))}</div></div>`:''}</div>`});
+  document.getElementById('m').innerHTML=`<span class="pill">Shared with you · snapshot from ${new Date(D.t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span>
+  <h1>${esc(D.n)}</h1><div class="sub">${members.length} people · ${ex.filter(e=>!e.settle).length} expenses · ${esc(formatMoney(ex.filter(e=>!e.settle).reduce((a,e)=>a+e.amount,0),cur))} spent</div>
+  <div class="who"><span class="s" style="align-self:center">Which one are you?</span>${members.map(m=>`<button data-me="${esc(m.id)}" aria-pressed="${m.id===me}">${av(m.name)}${esc(m.name)}</button>`).join('')}</div>${mine}
+  <div class="grid"><div class="card"><h2>Expenses</h2>${list||'<div class="row s">No expenses yet.</div>'}</div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><h2>Balances</h2>${balRows}</div>
+  <div class="card"><h2>${tr.length?(tr.length===1?'1 payment':'Just '+tr.length+' payments')+' settle everyone':"Everyone's square"}</h2>${tr.map(t=>`<div class="row">${av(nm(t.from))}<span class="s">→</span>${av(nm(t.to))}<div class="grow"><div class="t">${esc(nm(t.from))} pays ${esc(nm(t.to))}</div></div><b class="num">${esc(formatMoney(t.amount,cur))}</b></div>`).join('')}</div></div></div>
+  <div class="note"><div><b>Seeing this without the app? That's the point.</b><div style="opacity:.85;margin-top:4px">No account, no install. Every number above shows exactly how it was worked out.</div></div><a href="./#get">Get Owestar free</a></div>
+  <div class="foot">This page reads the group from the link itself. Nothing is stored on a server.</div>`;
+}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-why]');if(w){document.getElementById('x-'+w.dataset.why).classList.toggle('open');return}
+  const m=e.target.closest('[data-me]');if(m){me=me===m.dataset.me?'':m.dataset.me;try{localStorage.setItem('owestar.view.me',me)}catch(x){}render()}});
+(async()=>{const h=location.hash.slice(1);if(!h){document.getElementById('m').innerHTML='<div class="err"><h1>No group here yet</h1><div class="sub">Open the share link someone sent you from Owestar.</div></div>';return}
+  try{D=await unpack(h);document.title=D.n+' · Owestar';render()}catch(e){document.getElementById('m').innerHTML='<div class="err"><h1>This link looks incomplete</h1><div class="sub">Ask whoever sent it to copy it again from Owestar.</div></div>'}})();
+</script></body></html>

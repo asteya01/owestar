@@ -1,0 +1,90 @@
+import asyncio, json
+from playwright.async_api import async_playwright
+R=[]
+def ok(c,m): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+m)
+CSV="Date,Description,Amount,Balance\n2026-11-28,TRADER JOES #123,-64.20,1000\n2026-11-29,PAYROLL,2500.00,3500\n2026-11-30,UBER TRIP,-23.10,3476\n2026-12-01,AIRBNB BALI,-480.00,2996\n"
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=(__import__('os').environ.get('CHROME') or ('/usr/bin/google-chrome' if __import__('os').path.exists('/usr/bin/google-chrome') else None)))
+    A=await b.new_page(viewport={'width':1280,'height':900}); errs=[]; A.on('pageerror',lambda e:errs.append(str(e)))
+    await A.goto('http://localhost:8765/index.html'); await A.evaluate("localStorage.clear()"); await A.reload(); await A.click('[data-a=startempty]')
+    await A.evaluate("S.settings.notify.asked=true;save()")
+    g=await A.evaluate("S.groups[0].id"); n=await A.evaluate("S.groups[0].members.length"); print('members',n)
+    # remainder split + coverage bar
+    await A.evaluate("openAdd(S.groups[0])"); await A.fill('#f-amount','84'); await A.fill('#f-desc','Dinner')
+    await A.click('[data-a=type][data-t=exact]')
+    ids=await A.evaluate("S.groups[0].members.map(m=>m.id)")
+    await A.fill(f'[data-v="{ids[0]}"]','40'); await A.wait_for_timeout(200)
+    ok(await A.locator('.cover .cbar i').count()>=2,'coverage bar shows typed + auto part')
+    txt=await A.text_content('.cover'); print(' cover:',txt)
+    ok('left, shared by' in txt,'blank people share what is left')
+    sh=await A.evaluate("formShares(G(),formAmt(G())).shares"); print(' shares',sh)
+    ok(sum(sh.values())==8400 and sh[ids[0]]==4000,'shares add up to the bill')
+    ok(await A.locator('.mrow.pcol').count()==n,'each person gets a colour')
+    await A.check('#f-def'); await A.screenshot(path='/tmp/t/add.png')
+    await A.click('[data-a=saveex]'); await A.wait_for_timeout(300)
+    ok(await A.evaluate("!!S.groups[0].defSplit && S.groups[0].expenses.length===7"),'saved, default split stored')
+    await A.evaluate("openAdd(S.groups[0])"); await A.wait_for_timeout(200)
+    ok(await A.evaluate("form.type==='exact' && form.usingDef"),'next expense starts with the default split')
+    ok(await A.locator('.defnote').count()==1,'default split note shown')
+    # percent with blanks
+    await A.click('[data-a=type][data-t=percent]'); await A.fill('#f-amount','100'); await A.fill('#f-desc','Groceries weekly')
+    for i in ids: await A.fill(f'[data-v="{i}"]','')
+    await A.fill(f'[data-v="{ids[0]}"]','50'); await A.wait_for_timeout(150)
+    sh=await A.evaluate("formShares(G(),formAmt(G())).shares"); ok(sh and sum(sh.values())==10000 and sh[ids[0]]==5000,'percent: blanks share the rest')
+    await A.select_option('#f-repeat','week'); await A.click('[data-a=saveex]'); await A.wait_for_timeout(300)
+    ok(await A.evaluate("(S.groups[0].repeats||[]).length===1"),'repeating expense created')
+    await A.evaluate("S.groups[0].repeats[0].next=Date.now()-1000; runRepeats()")
+    ok(await A.evaluate("S.groups[0].expenses.filter(e=>e.repeatOf).length===2"),'repeat ran and added the next one')
+    # simplify toggle
+    await A.evaluate("S.groups[0].noSimplify=true"); pw=await A.evaluate("settlePlan(S.groups[0]).length"); await A.evaluate("S.groups[0].noSimplify=false")
+    ok(pw>=1,'pairwise settle plan works')
+    # duplicate
+    await A.evaluate("openAdd(S.groups[0])"); await A.fill('#f-amount','84'); await A.fill('#f-desc','Dinner'); await A.click('[data-a=saveex]'); await A.wait_for_timeout(200)
+    ok(await A.locator('.sheet').count()==1,'duplicate warning appears'); await A.click('.sheet .cancel')
+    # budget
+    await A.evaluate(f"S.groups[0].budget=20000; go({{v:'group',g:'{g}'}})"); await A.wait_for_timeout(200)
+    ok(await A.locator('.budget .bbar').count()==1,'budget card on the group')
+    # history + comment
+    await A.evaluate("const e=S.groups[0].expenses[0]; openAdd(S.groups[0], e)"); await A.wait_for_timeout(200)
+    await A.fill('#f-comment','Did this include the tip?'); await A.wait_for_timeout(1500)
+    await A.click('[data-a=addcomment]'); await A.wait_for_timeout(200)
+    cm=await A.evaluate("JSON.stringify([S.groups[0].expenses[0].id, S.groups[0].expenses[0].comments, route, form && form.id, document.activeElement.id])"); ok("Did this include" in cm, "comment saved "+(cm if "Did this" not in cm else ""))
+    await A.fill('#f-amount','90'); await A.click('[data-a=saveex]'); await A.wait_for_timeout(200)
+    ok(await A.evaluate("S.groups[0].expenses[0].hist.some(h=>/Amount/.test(h.what))"),'edit history records the change')
+    # bank statement
+    await A.evaluate(f"go({{v:'group',g:'{g}'}})"); await A.wait_for_timeout(200)
+    open('/tmp/t/st.csv','w').write(CSV); await A.set_input_files('#stfile','/tmp/t/st.csv'); await A.wait_for_timeout(500)
+    rows=await A.locator('.strow').count(); ok(rows==3,f'statement: 3 spending rows found (got {rows}), income skipped')
+    await A.locator('.strow input').nth(0).check(); await A.locator('.strow input').nth(2).check(); await A.wait_for_timeout(100)
+    await A.screenshot(path='/tmp/t/stmt.png'); before=await A.evaluate("S.groups[0].expenses.length")
+    await A.click('[data-a=stadd]'); await A.wait_for_timeout(300)
+    ok(await A.evaluate("S.groups[0].expenses.length")==before+2,'statement rows added as expenses')
+    # currency modal
+    await A.evaluate("openAdd(S.groups[0])"); await A.wait_for_timeout(150); await A.click('[data-a=pickcur]'); await A.wait_for_timeout(200)
+    cnt=await A.locator('.currow').count(); ok(cnt>=150,f'{cnt} currencies offered')
+    await A.fill('#cur-q','baht'); vis=await A.locator('.currow:visible').count(); ok(vis>=1 and vis<5,'currency search works')
+    await A.screenshot(path='/tmp/t/cur.png')
+    await A.locator('.currow:visible').first.click(); await A.wait_for_timeout(200); ok(await A.evaluate("form.cur==='THB'"),'picked THB')
+    # group menu
+    await A.evaluate(f"go({{v:'group',g:'{g}'}})"); await A.wait_for_timeout(150); await A.click('[data-a=gmenu]'); await A.wait_for_timeout(150)
+    lab=await A.text_content('.sheet'); ok('Simplify debts' in lab and 'Repeating expenses' in lab and 'Copy a summary' in lab and 'bank statement' in lab,'group menu has the new options')
+    await A.click('.sheet .cancel')
+    # language
+    await A.evaluate("go({v:'settings'})"); await A.wait_for_timeout(200)
+    await A.select_option('#s-lang','es'); await A.wait_for_timeout(300)
+    ok('Mis grupos' in await A.text_content('body'),'Spanish applied'); await A.screenshot(path='/tmp/t/es.png')
+    await A.select_option('#s-lang','ar'); await A.wait_for_timeout(300)
+    ok(await A.evaluate("document.documentElement.dir")=='rtl' and 'مجموعاتي' in await A.text_content('body'),'Arabic is right-to-left'); await A.screenshot(path='/tmp/t/ar.png')
+    bad=await A.evaluate("Object.entries(I18N).filter(([k,v])=>v.split('|').length!==I18N_KEYS.length).map(([k])=>k)"); ok(not bad,f'all 25 dictionaries complete {bad}')
+    await A.select_option('#s-lang','en'); await A.wait_for_timeout(200)
+    # lock
+    await A.click('[data-a=lockon]'); await A.fill('#pin1','2468'); await A.fill('#pin2','2468'); await A.click('[data-a=pinsave]'); await A.wait_for_timeout(1200)
+    ok(await A.evaluate("!!S.settings.lock && !JSON.stringify(S.settings.lock).includes('2468')"),'PIN set, stored only as a hash')
+    await A.reload(); await A.wait_for_timeout(800); ok(await A.locator('#lockscr').count()==1,'locked on open'); await A.screenshot(path='/tmp/t/lock.png')
+    for k in '1111': await A.click(f'#lockscr [data-k="{k}"]')
+    await A.wait_for_timeout(1200); ok(await A.locator('#lockscr').count()==1,'wrong PIN stays locked')
+    await A.keyboard.type('2468'); await A.wait_for_timeout(1500); ok(await A.locator('#lockscr').count()==0,'right PIN unlocks')
+    ok(not errs, f'no page errors {errs[:3]}')
+    print(f'{sum(R)}/{len(R)} passed'); await b.close()
+asyncio.run(main())

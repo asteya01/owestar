@@ -1,0 +1,36 @@
+import asyncio
+from playwright.async_api import async_playwright
+R=[]
+def ok(c,m): R.append(c); print(('PASS ' if c else 'FAIL ')+m)
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=(__import__('os').environ.get('CHROME') or ('/usr/bin/google-chrome' if __import__('os').path.exists('/usr/bin/google-chrome') else None)))
+    A=await b.new_page(viewport={'width':1280,'height':900}); errs=[]; A.on('pageerror',lambda e:errs.append(str(e)))
+    await A.goto('http://localhost:8765/index.html'); await A.evaluate("localStorage.clear()"); await A.reload(); await A.click('[data-a=startempty]')
+    await A.evaluate("S.settings.notify.asked=true;S.me.name='Jamie';S.settings.chatServer='http://127.0.0.1:8787';S.settings.shareBase='http://localhost:8790/view';save()")
+    gid=await A.evaluate("S.groups[0].id"); names=await A.evaluate("S.groups[0].members.map(m=>m.name)"); print('members',names)
+    await A.evaluate(f"""route={{v:'scan'}}; SC={{step:'review',g:'{gid}',result:{{merchant:'La Brisa',kind:'receipt',items:[{{name:'Burger',price:1800,who:[]}},{{name:'Fish tacos',price:1600,who:[]}},{{name:'Nachos to share',price:1200,who:[]}},{{name:'Lemonade',price:500,who:[]}}],tax:400,tip:900,fees:0,discount:0,total:6400,subtotal:5100}}}}; SC.result.items.forEach(it=>it.who=S.groups[0].members.map(m=>m.id));""")
+    await A.evaluate('render()'); await A.wait_for_timeout(300)
+    await A.click('[data-a=scclaim]'); await A.wait_for_timeout(1500)
+    link=await A.evaluate("SC.claim.link"); ok(link.startswith('http://localhost:8790/claim#'), 'app makes a picking link'); link=link.replace('/claim#','/claim.html#')
+    await A.screenshot(path='/tmp/c-app1.png')
+    F=await b.new_page(viewport={'width':390,'height':844}); ferrs=[]; F.on('pageerror',lambda e:ferrs.append(str(e)))
+    await F.goto(link); await F.wait_for_timeout(2500)
+    ok(await F.locator('.item').count()==4, 'friend sees the 4 items')
+    sam=names[1]
+    await F.click(f'[data-me="{sam}"]'); await F.click('.item[data-i="0"]'); await F.click('.item[data-i="2"]'); await F.wait_for_timeout(200)
+    tot=await F.text_content('#tot'); await F.screenshot(path='/tmp/c-friend.png'); print('friend total shown', tot)
+    await F.click('#send'); await F.wait_for_timeout(1500)
+    ok('Sent' in await F.text_content('#app'), 'friend gets a confirmation')
+    G2=await b.new_page(viewport={'width':390,'height':844}); await G2.goto(link); await G2.wait_for_timeout(2500)
+    other=names[2]; await G2.click(f'[data-me="{other}"]'); await G2.click('.item[data-i="1"]'); await G2.click('.item[data-i="2"]')
+    ok(await G2.locator('.item[data-i="2"] .others .av').count()==1, 'second friend sees who else had the nachos')
+    await G2.click('#send'); await G2.wait_for_timeout(1800)
+    who=await A.evaluate("SC.result.items.map(it=>it.who.map(id=>S.groups[0].members.find(m=>m.id===id).name).join('+'))")
+    print('split now', who)
+    ok(who[0]==sam and who[1]==other and set(who[2].split('+'))=={sam,other}, 'the app split updates live from both friends')
+    ok('Lemonade' and len(who[3].split('+'))==len(names), 'unpicked items stay shared by everyone')
+    await A.evaluate("render()"); await A.screenshot(path='/tmp/c-app2.png')
+    ok(not errs and not ferrs, f'no errors {errs[:2]} {ferrs[:2]}')
+    print(f'{sum(R)}/{len(R)} passed'); await b.close()
+asyncio.run(main())

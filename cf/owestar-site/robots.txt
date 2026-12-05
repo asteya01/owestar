@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /view.html
+Disallow: /join
+Sitemap: https://owestar.asteya.workers.dev/sitemap.xml

@@ -1,0 +1,43 @@
+// Gives the Owestar page a small, safe set of desktop features.
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('owestarDesktop', {
+  platform: process.platform,
+  version: ipcRenderer.sendSync('version'),
+  cameraStatus: () => ipcRenderer.invoke('camera-status'),
+  askCamera: () => ipcRenderer.invoke('ask-camera'),
+  askMic: () => ipcRenderer.invoke('ask-mic'),
+  savePdf: (html, name) => ipcRenderer.invoke('save-pdf', { html, name }),
+  openCameraSettings: () => ipcRenderer.invoke('open-camera-settings'),
+  openExternal: url => ipcRenderer.invoke('open-external', url),
+  clearCache: () => ipcRenderer.invoke('clear-cache'),
+  fx: (from, to) => ipcRenderer.invoke('fx', from, to),
+  copy: text => ipcRenderer.invoke('copy', text),
+  saveFile: (name, text) => ipcRenderer.invoke('save-file', name, text),
+  claude: payload => ipcRenderer.invoke('claude', payload),
+  onMenu: fn => ipcRenderer.on('menu', (e, cmd) => fn(cmd)),
+  notify: opts => ipcRenderer.invoke('notify', opts),
+  onNotifyClick: fn => ipcRenderer.on('notify-click', (e, tag) => fn(tag)),
+  onOpenLink: fn => ipcRenderer.on('open-link', (e, url) => fn(url)),
+  badge: n => ipcRenderer.send('badge', n),
+  setBackground: on => ipcRenderer.send('set-background', on),
+  setLogin: on => ipcRenderer.send('set-login', on),
+  // menu bar / tray balance
+  summary: s => ipcRenderer.send('summary', s),
+  setMenubar: on => ipcRenderer.send('set-menubar', on),
+  // quick add from anywhere
+  setQuickKey: on => ipcRenderer.invoke('set-quickkey', on),
+  quickKey: () => ipcRenderer.invoke('quick-key'),
+  onMiniAsk: fn => ipcRenderer.on('mini-ask', (e, m) => fn(m)),
+  miniReply: (id, res) => ipcRenderer.send('mini-reply', id, res),
+  miniGroups: () => ipcRenderer.invoke('mini-groups'),
+  miniAsk: (kind, data) => ipcRenderer.invoke('mini-ask', kind, data),
+  miniHide: () => ipcRenderer.send('mini-hide'),
+  miniOpenApp: v => ipcRenderer.send('mini-open-app', v),
+  onMiniOpen: fn => ipcRenderer.on('mini-open', () => fn()),
+  onMiniGroups: fn => ipcRenderer.on('mini-groups', (e, g) => fn(g)),
+  // calendar, Touch ID, receipts dropped on the Dock
+  openIcs: (name, text) => ipcRenderer.invoke('open-ics', name, text),
+  touchIdCan: () => ipcRenderer.invoke('touchid-can'),
+  touchId: () => ipcRenderer.invoke('touchid'),
+  onScanImage: fn => ipcRenderer.on('scan-image', (e, url) => fn(url)),
+});
