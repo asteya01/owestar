@@ -81,3 +81,9 @@ Read this to understand why things are the way they are. Newest first.
 - Profile photos: `S.me.photo` (192px jpeg), sent to each chat as a silent `profile` message, stored by name in `S.pics`; `av()` shows them.
 - `OWESTAR_SERVER` set to https://owestar-chat.asteya.workers.dev. Tests use `desk/test/serve_app.py`, which blanks it.
 - `desk/store/` holds the Capacitor config and STORES.md for App Store / Google Play.
+
+## Dec 8 (evening) · Launch polish
+- Activity feed (`activity.js`): searchable, filter by group and by expenses/payments, reachable from the Activity tab and Home > See all.
+- Settle screen: "Mark all as paid" with Undo.
+- `desk/test/logic_fuzz.js`: 30,000 random cases proving splits sum to the cent and settle-up zeroes every balance. `desk/test/activity_test.py`: 15 checks.
+- Website: "Everything you'd expect. Done properly." feature grid (#basics) in the brand theme.
