@@ -79,7 +79,7 @@ function connect(c) {
   cur.opened = false;
   ws.onopen = () => {
     cur.state = 'open'; cur.retry = 0; cur.opened = true; cur.seen = Date.now(); serverOk();
-    ws.send(JSON.stringify({ t: 'hello', dev: S.devId, v: APP_VERSION, since: Math.max(0, c.since - 60000) })); flushOutbox(c); if (c.readQ && c.readQ.length) { const q = c.readQ; c.readQ = []; sendRead(c, q); } chatRefresh(c);
+    ws.send(JSON.stringify({ t: 'hello', dev: S.devId, v: APP_VERSION, since: Math.max(0, c.since - 60000) })); flushOutbox(c); sendProfile(c); if (c.readQ && c.readQ.length) { const q = c.readQ; c.readQ = []; sendRead(c, q); } chatRefresh(c);
     // Heartbeat: a connection can die silently (Wi-Fi to mobile data, sleeping laptop). No reply in 60 s = reconnect.
     clearInterval(cur.beat); cur.beat = setInterval(() => { if (Date.now() - cur.seen > 6e4) { try { ws.close(); } catch (e) {} return; } try { ws.send('{"t":"ping"}'); } catch (e) {} }, 25000);
   };
@@ -146,6 +146,7 @@ async function ingest(c, r, quiet) {
   if (p.n) c.devNames[r.dev] = String(p.n).slice(0, 40);
   const cur = CONN[c.id]; if (cur && cur.typing) delete cur.typing[r.dev];
   const mine = r.dev === S.devId || (S.myDevs || []).includes(r.dev);
+  if (p.k === 'profile') { c.seenIds[r.id] = r.ts; trimSeen(c); if (!mine) setPic(p.n, p.ph); return; }                // someone's profile photo
   if (META.includes(p.k)) { c.seenIds[r.id] = r.ts; trimSeen(c); applyMeta(c, r, p, quiet); return; }
   if ((p.k === 'snap' || p.k === 'photo' || p.k === 'voice') && p.img) { const key = p.k + '_' + r.id; await IDB.put(key, p.img); IMG.set(key, p.img); delete p.img; p.imgKey = key; }
   if (c.msgs.some(x => x.id === r.id)) return;
@@ -166,14 +167,14 @@ async function sendChat(c, p, ttl) {
   if (!c) return;
   p.n = myName() || 'Someone';
   const id = uid() + uid(), m = { id, ts: Date.now(), dev: S.devId, mine: true, p: { ...p }, state: 'sending' };
-  if (META.includes(p.k)) { c.seenIds = c.seenIds || {}; c.seenIds[id] = m.ts; }
+  if ((META.includes(p.k) || p.k === 'profile')) { c.seenIds = c.seenIds || {}; c.seenIds[id] = m.ts; }
   else {
     if ((p.k === 'snap' || p.k === 'photo' || p.k === 'voice') && p.img) { m.p.imgKey = p.k + '_' + id; await IDB.put(m.p.imgKey, p.img); IMG.set(m.p.imgKey, p.img); delete m.p.img; }
     c.msgs.push(m);
   }
   const sealed = await seal(c, p);
   c.outbox = c.outbox || []; c.outbox.push({ t: 'msg', id, ttl: ttl || 0, ...sealed });
-  save(); flushOutbox(c); chatRefresh(c, !META.includes(p.k));
+  save(); flushOutbox(c); chatRefresh(c, !(META.includes(p.k) || p.k === 'profile'));
   return m;
 }
 // Messages stay in the outbox until the server echoes them back, so nothing is lost if the connection drops mid-send.
@@ -546,6 +547,8 @@ function chatClick(a, t) {
   if (a === 'polladd') { modal.poll.opts.push(''); render(); setTimeout(() => document.querySelector(`[data-po="${modal.poll.opts.length - 1}"]`)?.focus()); return true; }
   if (a === 'polldel') { modal.poll.opts.splice(+t.dataset.i, 1); render(); return true; }
   if (a === 'pollsend') { const P = modal.poll, cc = chatById(route.c); modal = null; sendChat(cc, { k: 'poll', q: P.q.trim(), opts: P.opts.map(o => o.trim()).filter(Boolean).slice(0, 8) }); return true; }
+  if (a === 'myphoto') { document.getElementById('myphoto')?.click(); return true; }
+  if (a === 'myphotodel') { removeMyPhoto(); return true; }
   if (a === 'photopick') { document.getElementById('cphoto')?.click(); return true; }
   if (a === 'renamechat') { const cc = chatById(t.dataset.id), n = (document.getElementById('rn-name') || {}).value || ''; if (cc && n.trim()) { cc.name = n.trim().slice(0, 60); save(); } modal = null; render(); return true; }
   if (a === 'msgmenu') { if (!c) return true;
@@ -636,6 +639,7 @@ function chatInput(t) {
   return false;
 }
 async function chatChange(t) {
+  if (t.id === 'myphoto' && t.files[0]) { await setMyPhoto(t.files[0]); t.value = ''; return; }
   if (t.id === 'cphoto' && t.files.length) { const c = chatById(route.c); for (const f of [...t.files].slice(0, 10)) await sendPhoto(c, f); t.value = ''; return; }
   if (t.id === 'sn-file' && t.files[0]) { SNAP.img = await shrinkImage(t.files[0], 1080); SNAP.step = 'preview'; if (SNAP.stream) SNAP.stream.getTracks().forEach(x => x.stop()); SNAP.stream = null; render(); }
 }

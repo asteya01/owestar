@@ -74,3 +74,10 @@ Read this to understand why things are the way they are. Newest first.
 - **Splitting stays free forever.** Premium is extras only.
 - **Store builds later:** App Store and Play require their own in-app purchase for digital subscriptions bought in
   the app, so plan StoreKit/Play Billing (for example via RevenueCat) alongside Stripe on the web and desktop.
+
+## Dec 8 · New logo, new screen saver, profile photos
+- The logo is now the star + orbit + wordmark from the user's screenshot, traced to vectors (brand/). It replaces the ✳ everywhere: app, website, favicons (animated SVG), icons, installers, og image, print reports.
+- `saver.js` rewritten with `saverenv.js` (six environments), see CLAUDE.md. Tested portrait, landscape, tablet, desktop.
+- Profile photos: `S.me.photo` (192px jpeg), sent to each chat as a silent `profile` message, stored by name in `S.pics`; `av()` shows them.
+- `OWESTAR_SERVER` set to https://owestar-chat.asteya.workers.dev. Tests use `desk/test/serve_app.py`, which blanks it.
+- `desk/store/` holds the Capacitor config and STORES.md for App Store / Google Play.

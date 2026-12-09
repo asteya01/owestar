@@ -11,7 +11,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:46px;letter-spac
 <p class="muted" id="when"></p></div>
 <script>
 // Set this to your deployed Owestar server (the same address the apps use).
-const SERVER = '';
+const SERVER = 'https://owestar-chat.asteya.workers.dev';
 const svc = document.getElementById('svc'), T = document.getElementById('t'), M = document.getElementById('m');
 async function check() {
   if (!SERVER) { T.textContent = 'Status not connected yet'; M.textContent = 'Set SERVER in status.html to your Owestar server address.'; return; }

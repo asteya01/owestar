@@ -1,0 +1,10 @@
+{
+  "appId": "com.owestar.app",
+  "appName": "Owestar",
+  "webDir": "app",
+  "backgroundColor": "#050611",
+  "ios": { "contentInset": "always", "backgroundColor": "#050611" },
+  "android": { "backgroundColor": "#050611", "allowMixedContent": false },
+  "server": { "androidScheme": "https" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#050611", "showSpinner": false } }
+}

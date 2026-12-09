@@ -31,6 +31,7 @@ page('download.html', 'Download · Owestar', 'Get Owestar for Windows and Linux,
 
 cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <h2>1.3 · December 2026</h2><ul>
+<li><b>A new logo</b> everywhere: a star with its orbit, on the website, the app and every icon.</li><li><b>A far better screen saver</b> with six live environments (Galaxy, Aurora, Cyberpunk, Liquid Chrome, Dreamscape, Energy), a watch-face clock, New York, London and Tokyo times and a bill progress line. Works in landscape too.</li><li><b>Profile photos</b> in messages.</li><li><b>Activity</b>: one searchable feed of every expense and payment across all groups, and <b>Mark all as paid</b> with Undo.</li>
 <li><b>Undo anything.</b> Add, edit, delete or settle and a small bar says what happened, with Undo (and Edit). Ctrl/⌘+Z and Ctrl/⌘+Shift+Z work too.</li>
 <li><b>Recently deleted.</b> Deleted expenses wait 30 days in Settings, one tap from coming back.</li>
 <li><b>Sums in the amount box.</b> Type 84/3 or 24+18.50 and Owestar works it out.</li>
@@ -42,7 +43,7 @@ cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <li><b>Pro follows you.</b> Buy once and every device signed in to your account is Pro, or type your license key on any device.</li>
 <li><b>Haptics and motion.</b> Taps you can feel on phones, screens that slide like the platform you're on, and selections that glide.</li>
 <li><b>A new look: Quiet.</b> One calm background, one accent, one big number. Green always means money coming to you, rust always means money you owe.</li>
-<li><b>The square.</b> When a payment brings you and a friend to zero, the ✳ draws itself. Owie may make an appearance.</li>
+<li><b>The square.</b> When a payment brings you and a friend to zero, the star draws itself. Owie may make an appearance.</li>
 <li><b>Notifications with personality.</b> Specific, warm and rare, and they stop nudging when a nudge isn't landing.</li>
 <li><b>Night screen.</b> A big clock, your other time zones and a liquid bar of how much is settled, with Owie floating by.</li>
 <li><b>Fixed amounts or percentages of what's left.</b> Type an amount for anyone and everyone you leave blank shares the rest.</li>
@@ -57,7 +58,7 @@ cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <li><b>Simplify debts</b> can be turned off per group, so people settle directly.</li>
 <li><b>App lock</b> with a PIN and auto-lock. <b>Copy a summary</b> for the group chat.</li></ul>
 <h2>1.2 · December 2026</h2>
-<h3>A softer new look</h3><ul><li>A calm lilac, sage and peach design, with a new ✳ owestar logo set in DM Sans.</li><li>A top bar with search and tabs on bigger screens, a friendlier home with your balance at a glance, and group cards.</li><li>Light and dark, on desktop, web and phones. Prefer the old style? Settings → Style.</li></ul>
+<h3>A softer new look</h3><ul><li>A calm lilac, sage and peach design, with a new owestar logo.</li><li>A top bar with search and tabs on bigger screens, a friendlier home with your balance at a glance, and group cards.</li><li>Light and dark, on desktop, web and phones. Prefer the old style? Settings → Style.</li></ul>
 <h3>More in Messages</h3><ul><li>@mentions that reach people even in muted chats, pinned messages and voice notes.</li></ul>
 <h3>Trip reports</h3><ul><li>A one-page PDF of any group: totals, who owes whom, where the money went and every expense.</li></ul>
 <h2>1.1 · December 2026</h2>

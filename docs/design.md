@@ -7,12 +7,12 @@ Read this before building or changing any screen. Check the screen against it af
 
 What Splitwise and Venmo share: white backgrounds, one brand colour (mint or blue), green and orange for owed and owe, system sans type, flat lists with hairline dividers, avatars as the main visual, big amounts with small grey labels, pill buttons, almost no motion, and transactional copy ("You owe Gajah $21.00").
 
-**The gap we own:** settling up has no moment in any of them. Ours is **the square**: when a balance reaches zero, the ✳ draws itself and the screen goes quiet for a second.
+**The gap we own:** settling up has no moment in any of them. Ours is **the square**: when a balance reaches zero, the star draws itself and the screen goes quiet for a second.
 
 ## Colour
 - One background: light `#FAFAF8`, dark `#0E0E10`. Surfaces `#FFFFFF` / `#16161A`. Hairlines `#ECEAE6` / `#232328`.
 - Ink `#141317` / `#F3F2EF`. Secondary `#5D5A62` / `#A4A1A9`. Tertiary `#97949B` / `#6C6970`.
-- One accent: violet `#5E43C8` (dark `#A58CF5`). It only marks what matters now: the primary action, the current tab, the ✳.
+- One accent: violet `#5E43C8` (dark `#A58CF5`). It only marks what matters now: the primary action, the current tab, the star.
 - Meaning only: green `#16794A` = money coming to you; rust `#B4471B` = money you owe. Nothing else gets colour.
 - No gradients and no decorative blobs in the app (the marketing site and Max/Premium moments may use the violet gradient). Icons and avatars are ink on paper, never a rainbow.
 
@@ -39,7 +39,7 @@ What Splitwise and Venmo share: white backgrounds, one brand colour (mint or blu
 - Always honour reduced motion.
 
 ## Character
-**Owie**, the lilac star with a coin. Appears only in the moments: the square, the night screen and the notification voice. Never decoration on everyday screens.
+**The logo** is the gradient star with its orbit ring and the white lowercase "owestar" (brand/). Navy #050611, purple #8A55FC to blue #4DA8FE, white, nothing else. Owie is retired.
 
 ## Voice
 Short, warm, specific: a friend who's good with money, never a form.
@@ -53,7 +53,7 @@ Short, warm, specific: a friend who's good with money, never a form.
 - **Empty:** says what goes here and offers the one action.
 - **Error:** says what happened and what still works ("You're offline. Keep adding expenses as normal").
 - **Win:** the square, "You and Sam are square. $38.10 settled. Friendship intact."
-- **Night screen:** a big clock, other time zones, the liquid "bills dealt with" bar and Owie floating.
+- **Screen saver:** six live environments, a watch-face clock (light 200 weight numerals, hairline minute rule), New York / London / Tokyo from Intl, a 2px bill-progress line in the brand gradient. Controls fade after 3.6s idle. Restrained: no neon, no glow borders, no bounce.
 
 ## Cheap test (run before shipping)
 - One background, one accent.

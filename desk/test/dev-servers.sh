@@ -3,7 +3,7 @@
 # a fake Stripe on :8811, a fake Google/Apple token endpoint on :8813 and the real server (wrangler dev) on :8787.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); T=$ROOT/desk/test; mkdir -p /tmp/t /tmp/t/stripe
 up() { curl -s -o /dev/null --max-time 1 "$1" ; }
-up http://localhost:8765/index.html || (cd "$ROOT/desk/app" && nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+up http://localhost:8765/index.html || (nohup python3 "$T/serve_app.py" 8765 >/dev/null 2>&1 &)
 up http://localhost:8790/index.html || (cd "$ROOT/cf/owestar-site" && nohup python3 -m http.server 8790 >/dev/null 2>&1 &)
 pgrep -f mock_stripe.py >/dev/null || (cd /tmp/t/stripe && nohup python3 "$T/mock_stripe.py" >/dev/null 2>&1 &)
 pgrep -f mock_oauth.py >/dev/null || (nohup python3 "$T/mock_oauth.py" >/dev/null 2>&1 &)

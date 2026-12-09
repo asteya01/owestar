@@ -79,7 +79,7 @@ function demoPaint() {
   const n = DEMO_STEPS.length, i = DEMO.step, end = i >= n, s = DEMO_STEPS[i];
   DEMO.el.innerHTML = `<div class="demo-spot" aria-hidden="true"></div><div class="demo-pill">${ms('play_circle', 16)} Demo · made-up friends and money<button data-d="skip">${DEMO.first ? 'Skip' : 'Exit'}</button></div>
     <div class="demo-card ${end ? 'end' : ''}">${end ? `
-      <div class="demo-star">✳</div><h3>Now make it yours</h3>
+      <div class="demo-star">${owMark(64, true)}</div><h3>Now make it yours</h3>
       <p>The demo friends, groups and subscriptions go away. Next, a short checklist: your name, your first group, the people you split with, your rent and subscriptions, and when you want reminders.</p>
       <div class="demo-acts"><button class="gbtn" data-d="again">${ms('replay', 18)} Watch again</button><button class="gbtn pro" data-d="mine">Start mine ${ms('arrow_forward', 18)}</button></div>` : `
       <div class="demo-dots">${DEMO_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}<span>${i + 1} of ${n}</span></div>

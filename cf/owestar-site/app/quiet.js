@@ -1,5 +1,5 @@
 /* Quiet motion and the signature moment. Screens arrive and settle; the hero number rolls; and when a payment
-   brings someone to zero, the ✳ draws itself: you're square. */
+   brings someone to zero, the star draws itself: you're square. */
 
 // Screens arrive with a short settle, only when you move between them (never on every redraw).
 const _goQuiet = go;

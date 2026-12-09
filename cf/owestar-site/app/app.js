@@ -22,7 +22,7 @@ const GCOLORS = ['#2F7BFF', '#5E5CE6', '#1FAF6A', '#F08C00', '#A64DF0', '#F0436A
 const AVC = ['#2F7BFF', '#A64DF0', '#1FAF6A', '#E8772E', '#E5476F', '#1AA6C9', '#5E5CE6', '#C08A00'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const SUB_PRESETS = ['ChatGPT Plus', 'ChatGPT Pro', 'Claude Pro', 'Claude Max', 'Gemini', 'GitHub Copilot', 'Cursor Pro', 'Perplexity Pro', 'Midjourney', 'Netflix', 'Spotify Family', 'YouTube Premium', 'Disney+', 'Apple One', 'iCloud+', 'Google One', 'Microsoft 365', 'Adobe Creative Cloud', 'Xbox Game Pass', 'PlayStation Plus', 'Nintendo Switch Online', 'Amazon Prime', 'Costco membership', 'Gym membership'];
-const LOGO = s => `<span class="flogo" aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .3)}px"><svg viewBox="0 0 24 24" width="${Math.round(s * .62)}" height="${Math.round(s * .62)}"><path d="M12 3.2v17.6M4.38 7.6l15.24 8.8M4.38 16.4l15.24-8.8" fill="none" stroke="currentColor" stroke-width="${s < 32 ? 2.2 : 1.7}" stroke-linecap="round"/></svg></span>`;
+const LOGO = (s, live) => `<span class="flogo" aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .3)}px;background:#050611">${owMark(Math.round(s * .6), live !== false && s >= 48)}</span>`;
 
 // Payment methods. Owestar never holds money: it opens the payment app with the amount filled in, then records the payment.
 const enc = encodeURIComponent;
@@ -198,14 +198,14 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const hash = s => { let h = 5381; for (const c of String(s).toLowerCase()) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h; };
 const avColor = n => String(n).toLowerCase() === 'you' ? AVC[0] : AVC[1 + hash(n) % (AVC.length - 1)];
 const initials = n => { const p = String(n).trim().split(/\s+/); return esc(((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase()); };
-const av = (n, s, big) => `<div class="av ${s ? 's' : ''}" style="--c:${avColor(n)}${big ? `;width:${big}px;height:${big}px;font-size:${big * .38}px` : ''}">${initials(n)}</div>`;
+const av = (n, s, big) => { const pic = typeof picOf === 'function' ? picOf(n) : ''; return `<div class="av ${s ? 's' : ''} ${pic ? 'pic' : ''}" style="--c:${avColor(n)}${big ? `;width:${big}px;height:${big}px;font-size:${big * .38}px` : ''}${pic ? `;background-image:url(${pic})` : ''}">${pic ? '' : initials(n)}</div>`; };
 const avs = g => `<div class="avs">${g.members.slice(0, 5).map(m => av(m.name, 1)).join('')}</div>`;
 const tile = (cat, size, settle) => { const c = catOf(cat); const col = settle ? '#1FAF6A' : c.color;
   return `<div class="tile" style="--c:${col};width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px">${ms(settle ? 'handshake' : c.icon, Math.round(size * .52))}</div>`; };
 const badge = (g, size) => `<div class="badge" style="--c:${GCOLORS[g.color % GCOLORS.length]};width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px">${ms(GICONS[g.icon % GICONS.length], Math.round(size * .52))}</div>`;
 const balCell = (c, cur, you = true) => c === 0 ? `<div class="r"><div class="lab">settled up</div><div class="amt faint" style="font-size:14px">—</div></div>` :
   `<div class="r"><div class="lab">${c > 0 ? (you ? "you're owed" : 'gets back') : (you ? 'you owe' : 'owes')}</div><div class="amt ${c > 0 ? 'pos' : 'neg'}">${esc(formatMoney(Math.abs(c), cur))}</div></div>`;
-const TOP = ['home', 'groups', 'friends', 'chat', 'rent', 'owe', 'total'];
+const TOP = ['home', 'groups', 'friends', 'activity', 'chat', 'rent', 'owe', 'total'];
 const NAV = [['home', 'Home', 'home'], ['friends', 'Friends', 'group'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
 function bar(title, back, extra = '', always = false) {
   return `<div class="bar">${back ? `<button class="icon" data-a="back" aria-label="Back" title="Back (Esc)">${ms('arrow_back_ios_new', 18)}</button>` : '<span class="barpad"></span>'}<h3 class="${always ? 'always' : ''}">${esc(title)}</h3><div class="baracts">${extra}</div></div>`;
@@ -269,10 +269,10 @@ function home() {
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const quietGreet = `<section class="qhome"><div class="qtop"><div><div class="qdate">${esc(today)}</div><div class="qhi">${hi}${first ? ', ' + esc(first) : ''}.</div></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></div>
     <div class="qlabel">${netAll > 0 ? 'Overall, you’re owed' : netAll < 0 ? 'Overall, you owe' : 'You’re all square'}</div>
-    <div class="qhero num ${netAll > 0 ? 'pos' : netAll < 0 ? 'neg' : ''}" data-roll>${netAll ? heroAmt(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)])))) : '<span class="qsq">✳</span> Even'}</div>
+    <div class="qhero num ${netAll > 0 ? 'pos' : netAll < 0 ? 'neg' : ''}" data-roll>${netAll ? heroAmt(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)])))) : '<span class="qsq" style="display:inline-flex;vertical-align:middle;margin-right:.25em">${owMark(34)}</span>Even'}</div>
     <div class="qsplit"><button data-a="nav" data-v="owe"><i class="qd pos"></i><span>Owed to you</span><b class="num">${esc(totals(dt))}</b></button><button data-a="nav" data-v="owe"><i class="qd neg"></i><span>You owe</span><b class="num">${esc(totals(ot))}</b></button><span class="qnote">${netAll > 0 ? `Across ${plural(owedGroups || 1, 'group')}. Nothing you need to do.` : netAll < 0 ? 'One tap clears it. Nobody has to ask.' : 'Nothing open. Enjoy it.'}</span></div>
     <div class="qacts"><button class="qa" data-a="nav" data-v="owe">${ms('handshake', 18)} Settle up</button><button class="qa" data-a="scan">${ms('document_scanner', 18)} Scan a bill</button><button class="qa" data-a="addfriend">${ms('person_add', 18)} Add friend</button><button class="qa" data-a="nav" data-v="rent">${ms('apartment', 18)} Split rent</button><button class="qa" data-a="quick">${ms('bolt', 18)} Quick add</button></div></section>`;
-  const greet = isQuiet() ? quietGreet : soft ? `<section class="greet"><div><div class="geyebrow"><i></i>A little clarity, a lot less awkward</div><h1>Life’s better shared${first ? ', ' + esc(first) : ''} <span class="gstar" aria-hidden="true">✳</span></h1><p>${hi}. Here’s where you stand, with none of the guesswork.</p></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></section>
+  const greet = isQuiet() ? quietGreet : soft ? `<section class="greet"><div><div class="geyebrow"><i></i>A little clarity, a lot less awkward</div><h1>Life’s better shared${first ? ', ' + esc(first) : ''} <span class="gstar" aria-hidden="true" style="display:inline-flex;vertical-align:middle">${owMark(26)}</span></h1><p>${hi}. Here’s where you stand, with none of the guesswork.</p></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></section>
     <div class="trio"><div class="pc lil"><div class="pch"><span>Your total balance</span><i>${ms('account_balance_wallet', 18)}</i></div><b class="num">${sign}${esc(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)]))))}</b><p>${netAll > 0 ? 'A little peace of mind.' : netAll < 0 ? 'Nothing a quick settle-up can’t fix.' : 'Everyone’s square. Nice.'}</p></div>
       <div class="pc sage"><div class="pch"><span>You’re owed</span><i>${ms('north_east', 18)}</i></div><b class="num">${esc(totals(dt))}</b><p>${owedGroups ? `Across ${plural(owedGroups, 'group')} · good things coming` : 'Nobody owes you right now'}</p></div>
       <div class="pc peach"><div class="pch"><span>You owe</span><i>${ms('south_west', 18)}</i></div><b class="num">${esc(totals(ot))}</b><p>Clear the tab. Keep the good vibes. <button class="lnk" data-a="nav" data-v="owe">Settle up ↗</button></p></div></div>
@@ -289,7 +289,7 @@ function home() {
       <div class="card flush" ${soft && S.groups.length ? 'hidden' : ''}>${chead('Groups', `<button class="lnk" data-a="newgroup">${ms('add', 16)} New group</button>`)}
         ${S.groups.length ? S.groups.map(g => `<div class="lrow tap" data-a="open" data-id="${g.id}" tabindex="0" role="button">${badge(g, 40)}<div class="grow"><div class="t ell">${esc(g.name)}</div><div class="s row" style="gap:8px">${avs(g)}<span>${plural(g.expenses.filter(e => !e.settle).length, 'expense')}</span></div></div>${balCell(netBalances(g)[me(g)] || 0, g.cur)}</div>`).join('')
           : empty('groups', 'No groups yet', 'Make one for a trip, your flat or a night out.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} New group</button>`)}</div>
-      <div class="card flush">${chead('Recent activity')}
+      <div class="card flush">${chead('Recent activity', `<button class="lnk" data-a="nav" data-v="activity">See all</button>`)}
         ${recent.length ? recent.slice(0, 6).map(([g, e]) => { const f = effect(e, me(g));
           return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'Nothing yet', 'Expenses you add show up here.')}</div>
     </div>
@@ -481,6 +481,7 @@ function settleScreen() {
     <div class="card flush">${tr.map((t, i) => { const mine = t.from === me(g), theirs = t.to === me(g);
       return `<div class="lrow">${av(name(g, t.from), 1)}${ms('arrow_forward', 16)}${av(name(g, t.to), 1)}<div class="grow"><div class="t">${esc(name(g, t.from))} pays ${esc(name(g, t.to))}</div><div class="s num">${esc(formatMoney(t.amount, g.cur))}</div></div>
       ${mine ? `<button class="gbtn pro sm" data-a="paygroup" data-i="${i}">${ms('payments')} Pay</button>` : theirs ? `<button class="gbtn tonal sm" data-a="reqgroup" data-i="${i}">Request</button>` : ''}<button class="gbtn sm" data-a="paid" data-i="${i}">Mark paid</button></div>`; }).join('')}</div>
+    ${tr.length > 1 ? `<button class="gbtn tonal" data-a="paidall" style="width:100%;margin:12px 0 4px">${ms('check')} Mark all ${tr.length} as paid</button>` : ''}
     <div class="muted" style="padding:10px 4px">${BRAND} never holds your money. Pay through Venmo, PayPal, Cash App, your bank or cash, then it's recorded here.</div>`
     : `<div class="card">${empty('verified', "Everyone's square", 'Nothing to pay back in this group.')}</div>`), true);
 }
@@ -576,6 +577,7 @@ function settingsScreen() {
     ${notifySettings()}
     <div class="sec">Messages</div><div class="card setgroup">
       <div class="setrow"><div class="si" style="--c:#5E5CE6">${ms('forum')}</div><div class="grow"><div class="st">Chat server</div><div class="sd">${S.settings.chatServer ? esc(S.settings.chatServer) : 'Not set up yet'} · end-to-end encrypted</div></div><button class="gbtn sm" data-a="nav" data-v="chat">${S.settings.chatServer ? 'Open Messages' : 'Set up'}</button></div>
+      <div class="setrow"><div class="si" style="--c:#8A55FC">${ms('account_circle')}</div><div class="grow"><div class="st">Profile photo</div><div class="sd">Shown next to your messages. Friends in your chats see it too, end-to-end encrypted.</div></div>${av(S.me.name || 'You', 0, 44)}<button class="gbtn sm" data-a="myphoto">${S.me.photo ? 'Change' : 'Add photo'}</button>${S.me.photo ? '<button class="gbtn sm" data-a="myphotodel">Remove</button>' : ''}<input type="file" id="myphoto" accept="image/*" hidden></div>
       <div style="padding:0 18px 14px"><label class="flabel" for="s-myname">Your name in chats and shared links</label><input class="field" id="s-myname" placeholder="e.g. Jamie" value="${esc(myName())}" style="margin:0"></div></div>
     <div class="sec">Your payment details</div><div class="card setgroup">
       <div class="setrow"><div class="si" style="--c:#1FAF6A">${ms('account_balance_wallet')}</div><div class="grow"><div class="st">How friends pay you</div><div class="sd">Added to payment requests as links and a QR code. Stored only on this device.</div></div></div>
@@ -777,13 +779,13 @@ function topbar() {
   const active = k => v === k || (k === 'groups' && ['group', 'add', 'settle', 'newgroup'].includes(v)) || (k === 'friends' && ['friend', 'friendedit'].includes(v)) || (k === 'rent' && v === 'bill');
   const owe = S.friends.filter(f => friendBal(f).net).length, nm = (typeof myName === 'function' && myName()) || S.me.name || '';
   const ini = (nm && nm !== 'You' ? nm : 'Me').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
+  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
   return `<header class="thead"><button class="tbrand" data-a="nav" data-v="home" aria-label="${BRAND} home">${wordmark(26)}</button><span class="tsep" aria-hidden="true">/</span><span class="tcrumb ell">${esc(sec)}</span><span class="grow"></span>
     <button class="tsearch" data-a="quick">${ms('search', 18)}<span>Search or add anything…</span><kbd>${MODK}K</kbd></button>
     <button class="ticon" data-a="saverstart" title="Night screen" aria-label="Night screen">${ms('bedtime', 20)}</button>
     <button class="ticon" data-a="scan" title="Scan a bill" aria-label="Scan a bill">${ms('document_scanner', 20)}</button>
     <button class="ticon" data-a="nav" data-v="owe" title="Who owes what" aria-label="Who owes what${owe ? `, ${owe} open` : ''}">${ms('notifications', 20)}${owe ? '<i class="tdot"></i>' : ''}</button>
-    <span class="tdiv"></span><button class="tavatar" data-a="nav" data-v="settings" title="Settings and your account" aria-label="Settings">${esc(ini)}</button></header>
+    <span class="tdiv"></span><button class="tavatar" data-a="nav" data-v="settings" title="Settings and your account" aria-label="Settings">${S.me.photo ? `<img src="${S.me.photo}" alt="">` : esc(ini)}</button></header>
   <nav class="ttabs" aria-label="Sections">${tabs.map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-current="${active(k) ? 'page' : 'false'}">${ms(active(k) ? i : i + '_o', 19)}<span>${l}</span>${k === 'chat' && unreadTotal() ? `<span class="ubadge">${unreadTotal()}</span>` : k === 'owe' && owe ? `<span class="cnt">${owe}</span>` : ''}</button>`).join('')}<span class="grow"></span><button class="tpro" data-a="pro">${ms('workspace_premium', 16)} ${typeof isPro === 'function' && isPro() ? tierName() : 'Premium'}</button></nav>`;
 }
 // Group cards: a soft banner in the group's colour, its icon, who's in it and where you stand.
@@ -819,7 +821,7 @@ function render() {
   if (v === 'welcome') main = welcome();
   else if (v === 'scan') main = scanScreen();
   else if (v === 'chat') main = chatScreen();
-  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
+  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
   const showSide = wide() && v !== 'welcome';
   // On wide windows the main action sits in the toolbar instead of floating.
   if (showSide) { const m = main.match(/<button class="gbtn pro fab"([\s\S]*?)<\/button>$/); if (m) { main = main.slice(0, m.index); const btn = `<button class="gbtn pro tbprimary"${m[1]}</button>`; const at = main.indexOf('<div class="baracts">'); if (at >= 0) { const end = main.indexOf('</div></div>', at); main = main.slice(0, end) + btn + main.slice(end); } } }
@@ -1029,6 +1031,7 @@ app.addEventListener('click', ev => {
   if (scanClick(a, t, ev)) return;
   if (chatClick(a, t)) return;
   if (saversClick(a, t)) return;
+  if (activityClick(a, t)) return;
   if (healthClick(a, t)) return;
   if (syncClick(a, t)) return;
   if (notifyClick(a, t)) return;
@@ -1171,7 +1174,7 @@ function startBill(kind, bg) { form = { kind, label: '', amount: '', due: String
 app.addEventListener('input', ev => {
   const t = ev.target;
   if (scanInput(t)) return;
-  if (chatInput(t) || notifyInput(t)) return;
+  if (chatInput(t) || notifyInput(t) || activityInput(t)) return;
   if (t.id === 'f-desc') { form.desc = t.value; if (!form.picked) form.cat = guessCategory(t.value, S.customCats); }
   else if (t.id === 'f-amount') { form.amountRaw = t.value; form.amount = amountFromInput(t.value); }
   else if (t.id === 'f-rate') form.rate = t.value;

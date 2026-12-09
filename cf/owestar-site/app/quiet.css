@@ -607,3 +607,11 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 #cmsgs.swtimes .bub-swtime{opacity:1}
 #cmsgs{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){.rxbar,.rxbar button,.rxchip.pop{animation:none}}
+
+.av.pic{background-size:cover;background-position:center;background-repeat:no-repeat}.tavatar{overflow:hidden;padding:0}.tavatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+.actbar{margin:4px 0 12px}.achips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none;align-items:center}.achips::-webkit-scrollbar{display:none}
+.achip{flex:none;border:1px solid var(--line,#ECEAE6);background:var(--s1);color:var(--t2);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.achip:hover{border-color:var(--t3)}.achip.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}.achip:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.asep{flex:none;width:1px;height:20px;background:var(--line,#ECEAE6);margin:0 4px}
+.actday{padding:14px 18px 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}

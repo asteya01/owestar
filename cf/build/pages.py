@@ -5,25 +5,28 @@ import html
 S=ROOT + '/cf/owestar-site/'
 d=open(ROOT + '/wordmark/d.txt').read(); vb=open(ROOT + '/wordmark/vb.txt').read()
 SITE='https://owestar.asteya.workers.dev'; MAIL='hello@owestar.app'; UPDATED='November 30, 2026'
+import json as _j
+_P=_j.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'brand_paths.json')))
+SPRITE=('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="owg" gradientUnits="userSpaceOnUse" x1="510" y1="156" x2="1041" y2="555"><stop offset=".12" stop-color="#8A55FC"/><stop offset=".9" stop-color="#4DA8FE"/></linearGradient></defs><symbol id="ow-mark" viewBox="498 144 555 423"><g class="bs"><path fill="url(#owg)" d="'+_P['star']+'"/></g><g class="br"><path fill="url(#owg)" d="'+_P['ring']+'"/></g></symbol><symbol id="ow-word" viewBox="300 590 944 170"><path fill="currentColor" fill-rule="evenodd" d="'+_P['word']+'"/></symbol></svg>')
 def page(fn,title,desc,body,cls=''):
   open(S+fn,'w').write(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#0a2b1f">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#050611">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{{--g1:#0a2b1f;--mint:#c9f2df;--paper:#f3f1ea;--card:#fffdf7;--ink:#0d100e;--ink2:#4b524d;--ink3:#8a918b;--line:#d9d4c5}}
+:root{{--g1:#050611;--mint:#c9f2df;--paper:#f3f1ea;--card:#fffdf7;--ink:#0d100e;--ink2:#4b524d;--ink3:#8a918b;--line:#d9d4c5}}
 *{{box-sizing:border-box}}body{{margin:0;font:17px/1.65 Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}}
 a{{color:#17583f}}header{{background:var(--g1);color:#fff;padding:18px 0}}.w{{max-width:780px;margin:0 auto;padding:0 24px}}
-header .w{{display:flex;align-items:center;justify-content:space-between;gap:12px}}header a.b{{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}}header img{{width:34px;height:34px;border-radius:9px}}@font-face{{font-family:'DM Sans';src:url(fonts/dmsans.woff2) format('woff2');font-weight:100 1000}}.owm{{display:inline-flex;align-items:center;gap:.26em;font-family:'DM Sans',Inter,sans-serif;font-weight:700;letter-spacing:-.048em;font-size:22px;color:#fff;line-height:1}}.owm-s{{font-size:1.36em;font-weight:400;line-height:.75;color:#c9b2ea}}
+header .w{{display:flex;align-items:center;justify-content:space-between;gap:12px}}header a.b{{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}}header img{{width:34px;height:34px;border-radius:9px}}@font-face{{font-family:'DM Sans';src:url(fonts/dmsans.woff2) format('woff2');font-weight:100 1000}}.owm{{display:inline-flex;align-items:center;gap:.34em;font-size:21px;color:#fff;line-height:1}}.owm svg.m{{height:1.65em;width:2.17em;display:block;overflow:visible}}.owm svg.w{{height:.64em;width:3.55em;display:block}}.owlive .bs{{transform-box:view-box;transform-origin:775px 356px;animation:owbs 5s ease-in-out infinite}}.owlive .br{{transform-box:view-box;transform-origin:775px 356px;animation:owbr 9s ease-in-out infinite}}@keyframes owbs{{0%,100%{{transform:scale(1)}}50%{{transform:scale(1.045)}}}}@keyframes owbr{{0%,100%{{transform:rotate(-5deg)}}50%{{transform:rotate(7deg)}}}}@media(prefers-reduced-motion:reduce){{.owlive .bs,.owlive .br{{animation:none}}}}
 header nav a{{color:#cfe5da;text-decoration:none;font-size:14.5px;font-weight:600;margin-left:16px}}header nav a:hover{{color:#fff}}
 main{{padding:56px 0 80px}}h1{{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(38px,6vw,58px);letter-spacing:-.035em;line-height:1.02;margin:0 0 10px}}
 .up{{color:var(--ink3);font-size:14px;margin:0 0 30px}}.sum{{background:var(--card);border-radius:18px;padding:22px 24px;box-shadow:0 20px 40px -32px #0b2a1f88;margin:0 0 36px}}
 .sum ul{{margin:8px 0 0;padding-left:20px}}h2{{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:26px;letter-spacing:-.02em;margin:40px 0 8px;scroll-margin-top:20px}}
 h3{{font-size:17px;margin:22px 0 4px}}p,li{{color:#2a302c}}code{{background:#e8e4d8;padding:1px 6px;border-radius:5px;font-size:.9em}}ul{{padding-left:22px}}li{{margin:6px 0}}table{{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}}td,th{{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}}th{{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}}
 footer{{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color:var(--ink3)}}footer a{{margin-right:16px}}
-.nf{{min-height:72vh;display:grid;place-items:center;text-align:center}}.nf b{{display:block;font-family:Fraunces,serif;font-size:140px;font-weight:300;font-style:italic;line-height:1;background:linear-gradient(90deg,#3ce3ff,#5b6bff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.nf{{min-height:72vh;display:grid;place-items:center;text-align:center}}.nf b{{display:block;font-family:Fraunces,serif;font-size:140px;font-weight:300;font-style:italic;line-height:1;background:linear-gradient(90deg,#8A55FC,#4DA8FE);-webkit-background-clip:text;background-clip:text;color:transparent}}
 .btn{{display:inline-block;margin-top:22px;background:var(--ink);color:#fff;text-decoration:none;padding:14px 24px;border-radius:999px;font-weight:700}}
-</style></head><body class="{cls}">
-<header><div class="w"><a class="b" href="./"><span class="owm" role="img" aria-label="owestar"><span class="owm-s" aria-hidden="true">✳</span><span aria-hidden="true">owestar</span></span></a><nav><a href="./">Home</a><a href="app/">Web app</a><a href="download.html">Download</a></nav></div></header>
+</style></head><body class="{cls}">{SPRITE}
+<header><div class="w"><a class="b" href="./"><span class="owm" role="img" aria-label="owestar"><svg class="m owlive" aria-hidden="true"><use href="#ow-mark"/></svg><svg class="w" aria-hidden="true"><use href="#ow-word"/></svg></span></a><nav><a href="./">Home</a><a href="app/">Web app</a><a href="download.html">Download</a></nav></div></header>
 <main><div class="w">{body}</div></main>
 <footer><div class="w"><a href="./">Home</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="mailto:{MAIL}">Contact</a><p>© 2026 Owestar</p></div></footer></body></html>''')
 

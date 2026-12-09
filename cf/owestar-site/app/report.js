@@ -35,7 +35,7 @@ function reportHTML(g) {
   .sq{border:1px dashed #12b76a;color:#067647;border-radius:8px;padding:10px 12px}
   tr{page-break-inside:avoid}.foot{margin-top:26px;padding-top:10px;border-top:1px solid #e4e7ec;color:#98a2b3;font-size:10.5px;display:flex;justify-content:space-between}
   </style></head><body>
-  <div class="top"><div><h1>${esc(g.name)}</h1><div class="sub">${esc(span)}${span ? ' · ' : ''}${g.members.length} people · ${real.length} expense${real.length === 1 ? '' : 's'}</div></div><div class="brand"><b><span style="color:#8867ba">✳</span> owestar</b>Trip report · ${fmtD(Date.now())}</div></div>
+  <div class="top"><div><h1>${esc(g.name)}</h1><div class="sub">${esc(span)}${span ? ' · ' : ''}${g.members.length} people · ${real.length} expense${real.length === 1 ? '' : 's'}</div></div><div class="brand"><b><span style="display:inline-flex;vertical-align:middle;margin-right:6px">${owMark(20)}</span> owestar</b>Trip report · ${fmtD(Date.now())}</div></div>
   <div class="kpis"><div class="kpi"><small>Total spent</small><b>${M(total)}</b></div><div class="kpi"><small>Per person</small><b>${M(g.members.length ? Math.round(total / g.members.length) : 0)}</b></div><div class="kpi"><small>${days > 1 ? 'Per day' : 'Expenses'}</small><b>${days > 1 ? M(Math.round(total / days)) : real.length}</b></div><div class="kpi"><small>Biggest</small><b>${big ? M(big.amount) : '—'}</b>${big ? `<div class="muted" style="font-size:10.5px">${esc(big.desc)}</div>` : ''}</div></div>
   <h2>Who paid, and what they owe</h2>
   <table><thead><tr><th>Person</th><th class="r">Paid</th><th class="r">Their share</th><th class="r">Balance</th></tr></thead><tbody>

@@ -52,7 +52,7 @@ owestar-server/           Cloudflare Worker (wrangler.toml, src/index.js, src/pr
   payments-setup.mjs      creates Stripe prices (Pro $15/yr, Max $24.99/yr), webhook, customer portal; stores secrets
   auth-setup.mjs          stores Google / Apple sign-in IDs as secrets
   GO-LIVE.md              plain-English go-live guide
-wordmark/                 the "owestar" wordmark (d.txt/vb.txt = SVG path data used by the builders)
+brand/                     THE LOGO: logo.svg, mark.svg, mark-live.svg, word.svg, icon SVGs and PNGs, plus trace.py/gen.py that made them from the official screenshot (brand/src.png)
 artifacts/                every deliverable made so far (HTML builds, prompts, logos, icons)
 docs/                     design language, launch checklist, history, artifact links
 out/                      build output (created by the builders)
@@ -86,7 +86,7 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   subscriptions), total (Insights), chat, chats, settings, pro, welcome …), `say(msg, undo, opts)` toasts with
   Undo, `modal`, `sheet` (`{title, head, opts}`), `form`, `toast`, `ms(icon, size)` icons (Material Symbols
   in icons.js: add missing icons with `Object.assign(ICONS, {...})`), `esc()`, `formatMoney(cents, cur)`,
-  `LOGO(size)`, `wordmark(size)`, `haptic(kind)`, `uid()`.
+  `LOGO(size)`, `wordmark(size)`, `owMark(h, live)` (the star + orbit mark), `owWord(h)`, `haptic(kind)`, `uid()`.
 - **Script order matters** (see app/index.html). Later scripts extend earlier ones by **wrapping globals**,
   e.g. `{ const _r = render; render = function () { … } }`. Same for go, say, save, proScreen, totalScreen,
   rentScreen, chatClick, applyMeta, maybeAskNotifications. Function names must stay unique across files
@@ -103,7 +103,10 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   - **sync.js**: code sign-in and encrypted sync, plus Continue with Apple/Google.
   - **health.js**, **report.js** (trip report PDF/CSV, Pro), **claim.js** (share links: friends tap their items).
   - **savers.js**, **extras.js**: time savers and extras.
-  - **saver.js**: the night screen / screen saver with Owie.
+  - **saver.js** + **saverenv.js**: the screen saver. saverenv.js holds six canvas environments (Galaxy, Aurora, Cyberpunk, Liquid Chrome,
+    Dreamscape, Energy), each `{id,name,create(W,H)}` returning `{resize,frame(ctx,t,dt)}`. saver.js is the UI: random-not-repeat entry, Prev/Next/Shuffle,
+    auto-rotate, cross-fade, clock via Intl (real local zone, 12/24h), NY/London/Tokyo clocks, editable bill progress line, settings panel, adaptive quality.
+    Settings live in `S.settings.sv`. Entry points are unchanged: `startSaver()`, `stopSaver()`, `data-a="saverstart"`.
   - **quiet.js**: the Quiet design home.
   - **motion.js**: transitions, haptics, FLIP sliders, sheets.
   - **notify.js**: notifications and reminders. `checkReminders` skips the demo.
@@ -114,7 +117,7 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   - **demo.js**: the one-minute demo, setup checklist, sample-data cleanup.
   - **desktop.js**, **mini.html**: desktop extras.
   - **voice.js**: copy bank.
-  - **config.js**: `OWESTAR_SERVER` (empty until deployed), `OWESTAR_HOME` = website address.
+  - **config.js**: `OWESTAR_SERVER` (set to https://owestar-chat.asteya.workers.dev; tests blank it via desk/test/serve_app.py), `OWESTAR_HOME` = website address.
 - **Styles:** `styles.css` = base + the **Quiet layer**. The Quiet layer is GENERATED: edit `quiet.css`, then
   regenerate:
   ```python
@@ -127,8 +130,8 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
     you, rust #B4471B for money you owe.
   - DM Sans, one radius (12), spring motion `cubic-bezier(.22,1.28,.36,1)`, 150–300 ms animations.
   - Haptics only on real state changes.
-  - The signature moment is "the square" (the ✳ draws itself when a balance hits zero).
-  - Owie (lilac star mascot) only appears in moments.
+  - The signature moment is "the square" (the star mark draws itself when a balance hits zero).
+  - THE LOGO IS FIXED: the gradient star + orbit ring and white lowercase "owestar" from `brand/src.png`. Colours: navy #050611, purple #8A55FC to blue #4DA8FE, white. Never redraw it; use `owMark()`/`wordmark()`/brand files. The old ✳ and Owie are retired.
 
 ## Plans and prices (current)
 
@@ -230,7 +233,7 @@ owestar-premium.html, owestar-app.html), and `desk/pub/` holds the artifact form
 
 ## Open items (what's left before launch)
 
-1. **Deploy the server** (`bash deploy.sh`) → run `set_server.py <url>` → rebuild everything.
+1. **Redeploy the server** (`bash deploy.sh`) so the sign-in result page uses the new logo; confirm `/auth/providers` answers.
 2. **Website on Cloudflare Pages** (drag-and-drop updates) → replace the site address everywhere → rebuild.
 3. **GitHub:** the owner wants everything pushed to a **public** repo `asteya01/owestar`.
    ```bash
@@ -242,7 +245,7 @@ owestar-premium.html, owestar-app.html), and `desk/pub/` holds the artifact form
 5. **Google sign-in:** Google Cloud OAuth client. **Apple sign-in:** paid Apple Developer account. Both are set up
    through deploy.sh. Swap in the official sign-in button art.
 6. **Stripe live mode** once the business is verified (run deploy.sh again with `sk_live_…`).
-7. **Store apps** later (Capacitor wrap; App Store / Play need their own in-app purchase for subscriptions).
+7. **Store apps:** see `desk/store/STORES.md` (Capacitor config, listing copy, accounts; App Store / Play need their own in-app purchase for Pro/Max).
    Code-sign Windows, notarize macOS. Have a lawyer read privacy.html and terms.html.
 
 ## How to work on this project

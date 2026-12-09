@@ -140,3 +140,40 @@ function swEnd(e) {
 }
 document.addEventListener('pointerup', swEnd, true);
 document.addEventListener('pointercancel', swEnd, true);
+
+
+/* ---------- Profile photos ----------
+   Your photo is a small square picture kept on this device. Each chat you're in gets a copy, sealed like any message, so friends see it
+   next to your name. Photos from friends are stored by name in S.pics. */
+function picOf(n) {
+  const k = String(n || '').trim().toLowerCase(); if (!k) return '';
+  if (k === 'you' || (myName() && k === myName().toLowerCase())) return S.me.photo || '';
+  const f = typeof friendByName === 'function' && friendByName(n); if (f && f.photo) return f.photo;
+  return (S.pics && S.pics[k]) || '';
+}
+function setPic(name, ph) {
+  const k = String(name || '').trim().toLowerCase(); if (!k || typeof ph !== 'string') return;
+  S.pics = S.pics || {};
+  if (!ph) delete S.pics[k]; else if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(ph) && ph.length < 60000) S.pics[k] = ph; else return;
+  save(); if (route.v === 'chat') render();
+}
+async function squarePhoto(file, size) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight), cv = document.createElement('canvas'); cv.width = cv.height = size;
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    return cv.toDataURL('image/jpeg', .76);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function setMyPhoto(file) {
+  if (!file || !/^image\//.test(file.type || 'image/')) return say('That file isn\u2019t a picture.');
+  try { S.me.photo = await squarePhoto(file, 192); S.me.phv = Date.now(); save(); S.chats.forEach(c => { c.sentPh = 0; sendProfile(c); }); render(); say('Profile photo updated.'); }
+  catch (e) { say('Couldn\u2019t read that picture. Try another one.'); }
+}
+function removeMyPhoto() { S.me.photo = ''; S.me.phv = Date.now(); save(); S.chats.forEach(c => { c.sentPh = 0; sendProfile(c, true); }); render(); }
+function sendProfile(c, force) {
+  if (!c || (!S.me.photo && !force) || !myName()) return;                       // chat messages carry your name, so a photo needs one
+  if (c.sentPh === S.me.phv && !force) return; c.sentPh = S.me.phv || 1;
+  sendChat(c, { k: 'profile', ph: S.me.photo || '' });
+}
