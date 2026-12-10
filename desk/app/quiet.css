@@ -615,3 +615,20 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 .achip:hover{border-color:var(--t3)}.achip.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}.achip:focus-visible{outline:2px solid var(--p);outline-offset:2px}
 .asep{flex:none;width:1px;height:20px;background:var(--line,#ECEAE6);margin:0 4px}
 .actday{padding:14px 18px 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
+
+/* ===== Minimal pass (from the design-skills video): one anchor, one signature, flat tiles, calm accents ===== */
+.skip{position:fixed;left:12px;top:-60px;z-index:99999;background:var(--t1);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px;outline:2px solid var(--p);outline-offset:2px}
+/* signature: the balance line. Green is what's coming to you, rust is what you owe, drawn to scale. */
+.qbar{flex:1 0 100%;display:flex;gap:3px;height:6px;margin-bottom:12px}
+.qbar i{display:block;height:6px;min-width:6px;border-radius:3px;transform-origin:left;animation:qbarin .5s var(--spring) both}
+.qbar i.pos{background:light-dark(#16794A,#4CC38A)}.qbar i.neg{background:light-dark(#B4471B,#F0845A)}
+@keyframes qbarin{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* quick actions: flat tiles that line up instead of ragged pills */
+.quiet .qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.quiet .qacts .qa{height:auto;min-height:72px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;text-align:left;border-radius:12px;background:var(--s1)}
+.quiet .qacts .qa svg,.quiet .qacts .qa .ms{color:var(--p)}
+@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* the demo card is a quiet surface, not a dashed alert */
+.card.setup.sample{border:1px solid var(--line);background:var(--s1)}
+@media(prefers-reduced-motion:reduce){.qbar i{animation:none}}

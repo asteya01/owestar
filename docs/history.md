@@ -87,3 +87,6 @@ Read this to understand why things are the way they are. Newest first.
 - Settle screen: "Mark all as paid" with Undo.
 - `desk/test/logic_fuzz.js`: 30,000 random cases proving splits sum to the cent and settle-up zeroes every balance. `desk/test/activity_test.py`: 15 checks.
 - Website: "Everything you'd expect. Done properly." feature grid (#basics) in the brand theme.
+
+## Dec 9, 2026: minimal pass (from the "7 Claude skills that fix AI slop" video)
+One anchor (Quiet/minimalist), one signature (the balance line: owed vs owe drawn to scale on Home), flat tiled quick actions, a calmer sample-data card, a skip-to-content link. Nothing removed. Backup: tag `backup-before-video-redesign` (see BACKUP.md).

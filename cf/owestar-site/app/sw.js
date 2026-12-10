@@ -1,6 +1,6 @@
 /* Owestar web app: works offline once opened. The app shell is cached on install; the receipt scanner's large
    files are cached the first time you scan. Everything you enter stays on the device either way. */
-const VERSION = 'owestar-web-1796789545';
+const VERSION = 'owestar-web-1796868848';
 const SHELL = ["./", "activity.js", "app.js", "app.webmanifest", "boot.js", "cats.js", "chat.js", "chatx.js", "claim.js", "config.js", "demo.js", "desktop.js", "extras.js", "favicon.svg", "features.js", "fonts/dmsans.woff2", "fonts/inter.woff2", "health.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icons.js", "index.html", "logic.js", "logo.png", "max.js", "mini.html", "motion.js", "notify.js", "pro.js", "quiet.css", "quiet.js", "report.js", "saver.js", "saverenv.js", "savers.js", "scanner.js", "styles.css", "sync.js", "undo.js", "vendor/qrcode.js", "vendor/tesseract.min.js", "vendor/worker.min.js", "voice.js", "wordmark.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
