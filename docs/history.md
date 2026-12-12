@@ -90,3 +90,6 @@ Read this to understand why things are the way they are. Newest first.
 
 ## Dec 9, 2026: minimal pass (from the "7 Claude skills that fix AI slop" video)
 One anchor (Quiet/minimalist), one signature (the balance line: owed vs owe drawn to scale on Home), flat tiled quick actions, a calmer sample-data card, a skip-to-content link. Nothing removed. Backup: tag `backup-before-video-redesign` (see BACKUP.md).
+
+## Dec 11, 2026: Owestar Island and safe areas
+island.js (Dynamic Island pill, notch tab on Mac), safe-area insets for notch, home indicator and landscape, black-translucent status bar for the installed iPhone app, old asterisk logo removed from the phone-preview side panel. Backup tag: backup-before-island.

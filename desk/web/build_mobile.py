@@ -41,7 +41,17 @@ PLAT = {
    bar='Material 3 navigation bar'),
 }
 ICONS = '<span class="ic"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.3 6.8a6.6 6.6 0 0 1 9.4 0l-1.5 1.5a4.5 4.5 0 0 0-6.4 0zM1 4.5a9.9 9.9 0 0 1 14 0l-1.5 1.5a7.8 7.8 0 0 0-11 0z" fill="currentColor"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="17" height="8" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg></span>'
-STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+_mk = open(ROOT + '/brand/mark.svg').read() if 'ROOT' in globals() else open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'brand', 'mark.svg')).read()
+_wd = open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'brand', 'word.svg')).read().replace('fill="#fff"', 'fill="#141317"')
+_n = [0]
+def _star():
+    _n[0] += 1; k = 'ows%d' % _n[0]
+    return _mk.replace('id="g"', 'id="%s"' % k).replace('url(#g)', 'url(#%s)' % k).replace('<svg ', '<svg aria-hidden="true" ', 1)
+class _S:
+    def __format__(self, spec): return _star()
+    def __str__(self): return _star()
+STAR = _S()
+WORD = _wd.replace('<svg ', '<svg aria-hidden="true" class="bw" ', 1)
 CSS = '''
 @font-face{font-family:"DM Sans";src:url(%FONT%) format("woff2");font-weight:100 1000}
 *{box-sizing:border-box}
@@ -65,11 +75,11 @@ body{background:#FAFAF8}
  .dev-cap svg{width:15px;height:15px}
  .dev-side{display:flex;flex-direction:column;gap:16px;width:300px;color:var(--capc)}
  .dev-side .brand{display:flex;align-items:center;gap:8px;font:700 36px/1 "DM Sans";letter-spacing:-.05em;color:var(--sidet)}
- .dev-side .brand svg{width:34px;height:34px;color:#5E43C8}
+ .dev-side .brand svg{width:auto;height:40px}.dev-side .brand svg.bw{height:26px}
  .dev-side .tag{align-self:flex-start;padding:4px 10px;border-radius:12px;border:1px solid #E4E1DC;font:500 12px "DM Sans";color:#5D5A62}
  .dev-side p{margin:0;font-size:15px;line-height:1.55}
  .dev-side ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.4}
- .dev-side li{display:flex;gap:10px}.dev-side li svg{flex:none;width:14px;height:14px;margin-top:3px;color:#5E43C8}
+ .dev-side li{display:flex;gap:10px}.dev-side li svg{flex:none;width:18px;height:auto;margin-top:3px}
  .land .dev-screen{width:852px;height:393px}
  .land .sbar{display:none}
  .land #appframe{inset:0 0 0 var(--landl);width:calc(100% - var(--landl));height:100%;border-radius:0}
@@ -83,12 +93,12 @@ body{background:#FAFAF8}
 for k, P in PLAT.items():
     inner = app_html(k).replace('</script', '%%END_SCRIPT%%').replace('<!--', '%%LT_BANG%%')
     css = CSS.replace('%FONT%', b64('fonts/dmsans.woff2', 'font/woff2'))
-    side = (f'<div class="dev-side"><div class="brand">{STAR}owestar</div><span class="tag">{P["pill"]} · everything here works</span>'
+    side = (f'<div class="dev-side"><div class="brand">{STAR}{WORD}</div><span class="tag">{P["pill"]} · everything here works</span>'
             '<p>Everyone square, every time. Add an expense, scan, chat, settle up. This is the real app.</p><ul>'
             + ''.join(f'<li>{STAR}<span>{x}</span></li>' for x in [
                 f'Calm, structured design with a {P["bar"]}',
                 'Leave a box blank and it shares what’s left of the bill',
-                'Settle a debt and watch the ✳ square',
+                'Settle a debt and watch the square draw itself',
                 'Tap Simulate to see Owestar’s notifications',
                 'Night screen: Settings › Screen saver, or the moon on Home',
                 '26 languages, light and dark, and sideways too']) + '</ul></div>')

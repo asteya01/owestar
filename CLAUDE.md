@@ -107,6 +107,7 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
     Dreamscape, Energy), each `{id,name,create(W,H)}` returning `{resize,frame(ctx,t,dt)}`. saver.js is the UI: random-not-repeat entry, Prev/Next/Shuffle,
     auto-rotate, cross-fade, clock via Intl (real local zone, 12/24h), NY/London/Tokyo clocks, editable bill progress line, settings panel, adaptive quality.
     Settings live in `S.settings.sv`. Entry points are unchanged: `startSaver()`, `stopSaver()`, `data-a="saverstart"`.
+  - **island.js**: Owestar Island. A black pill that grows out of the iPhone Dynamic Island (overlays it), hangs under the notch on older iPhones, and is a notch tab at the top of the Mac window. Shows the balance, flashes toasts, expands to Add expense / Settle up / Scan. Setting `S.settings.island` auto|on|off. In the phone previews it draws on the shell's simulated island. Safe areas (`--sat/--sab/--sal/--sar`) live at the end of quiet.css.
   - **quiet.js**: the Quiet design home.
   - **motion.js**: transitions, haptics, FLIP sliders, sheets.
   - **notify.js**: notifications and reminders. `checkReminders` skips the demo.

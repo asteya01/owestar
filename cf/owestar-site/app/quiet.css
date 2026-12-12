@@ -632,3 +632,13 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 /* the demo card is a quiet surface, not a dashed alert */
 .card.setup.sample{border:1px solid var(--line);background:var(--s1)}
 @media(prefers-reduced-motion:reduce){.qbar i{animation:none}}
+
+/* ===== Safe areas: iPhone Dynamic Island and notch, landscape, home indicator ===== */
+.screen{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+.screen:not(.wide) .bar{padding-top:calc(10px + var(--sat))}
+.macwin:not(.wide) .bar{padding-top:32px}
+.screen:not(.macwin) .bar{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}
+.fab{right:calc(20px + var(--sar));bottom:calc(24px + var(--sab))}
+.screen .toast{bottom:calc(28px + var(--sab))}
+.plat-ios .quiet:not(.wide) .tabs{left:calc(16px + var(--sal));right:calc(16px + var(--sar));bottom:calc(10px + var(--sab))}
+@media(orientation:landscape){.screen{padding-left:var(--sal);padding-right:var(--sar)}}
