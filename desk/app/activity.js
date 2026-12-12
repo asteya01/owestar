@@ -21,7 +21,7 @@ function activityScreen() {
   return bar('Activity', false, '') + body(`${large('Activity')}
     <div class="actbar"><input class="field" id="act-q" placeholder="Search expenses, people or groups" value="${esc(ACT.q)}" aria-label="Search activity" autocomplete="off"></div>
     <div class="achips" role="group" aria-label="Filter">${chip(ACT.k === 'all', 'actk', 'all', 'Everything')}${chip(ACT.k === 'exp', 'actk', 'exp', 'Expenses')}${chip(ACT.k === 'pay', 'actk', 'pay', 'Payments')}<span class="asep"></span>${chip(ACT.g === 'all', 'actg', 'all', 'All groups')}${S.groups.map(g => chip(ACT.g === g.id, 'actg', g.id, g.name)).join('')}</div>
-    <div class="card flush">${rows || empty(q ? 'search_off' : 'receipt_long', q ? 'Nothing found' : 'Nothing yet', q ? 'Try a different word, or clear the filters.' : 'Expenses and payments you add show up here.')}</div>
+    <div class="card flush">${rows || empty(q ? 'search_off' : 'receipt_long', q ? 'Nothing found' : 'No activity yet', q ? 'Try a different word, or clear the filters.' : 'Every expense and payment shows up here, newest first.', q || !S.groups.length ? '' : `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>`)}</div>
     ${list.length > 200 ? `<div class="muted" style="padding:10px 4px">Showing the latest 200 of ${list.length}.</div>` : ''}`);
 }
 function activityClick(a, t) {

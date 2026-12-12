@@ -216,7 +216,7 @@ const large = t => `<h1 class="large">${esc(t)}</h1>`;
 const fab = (label, act, dis, icon = 'add') => `<button class="gbtn pro fab" data-a="${act}" ${dis ? 'disabled' : ''}>${ms(icon, 20)} ${esc(label)}</button>`;
 const body = (inner, narrow) => `<div class="body"><div class="content${narrow ? ' narrow' : ''}">${inner}</div></div>`;
 const chead = (title, act = '') => `<div class="chead"><h4>${esc(title)}</h4>${act}</div>`;
-const empty = (icon, title, text, btn = '') => `<div class="empty"><div class="eicon">${ms(icon)}</div><b>${esc(title)}</b><span>${esc(text)}</span>${btn}</div>`;
+const empty = (icon, title, text, btn = '') => `<div class="empty"><div class="eicon">${ms(icon)}</div><b>${esc(title)}</b><span>${esc(text)}</span>${btn ? `<div class="eact">${btn}</div>` : ''}</div>`;
 
 // ---------- balances ----------
 // Your simplified debts with one friend, per group. n > 0: they owe you.
@@ -292,10 +292,10 @@ function home() {
       ${soft && S.groups.length ? `<div class="shead"><h2>Your groups <span class="cntp">${S.groups.length}</span></h2><button class="lnk" data-a="nav" data-v="groups">View all groups ${ms('arrow_forward', 16)}</button></div>${groupCards(S.groups.slice(0, 4)).replace(/<button class="gcard gnew"[\s\S]*?<\/button><\/div>$/, '</div>')}` : ''}
       <div class="card flush" ${soft && S.groups.length ? 'hidden' : ''}>${chead('Groups', `<button class="lnk" data-a="newgroup">${ms('add', 16)} New group</button>`)}
         ${S.groups.length ? S.groups.map(g => `<div class="lrow tap" data-a="open" data-id="${g.id}" tabindex="0" role="button">${badge(g, 40)}<div class="grow"><div class="t ell">${esc(g.name)}</div><div class="s row" style="gap:8px">${avs(g)}<span>${plural(g.expenses.filter(e => !e.settle).length, 'expense')}</span></div></div>${balCell(netBalances(g)[me(g)] || 0, g.cur)}</div>`).join('')
-          : empty('groups', 'No groups yet', 'Make one for a trip, your flat or a night out.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} New group</button>`)}</div>
+          : empty('groups', 'Start with a group', 'A group keeps a trip, your flat or a night out in one place and works out who pays whom.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">${ms('play_circle')} See how it works</button>`)}</div>
       <div class="card flush">${chead('Recent activity', `<button class="lnk" data-a="nav" data-v="activity">See all</button>`)}
         ${recent.length ? recent.slice(0, 6).map(([g, e]) => { const f = effect(e, me(g));
-          return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'Nothing yet', 'Expenses you add show up here.')}</div>
+          return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'No activity yet', 'Add an expense and it lands here, with who paid and who owes.', S.groups.length ? `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>` : '')}</div>
     </div>
     <div class="col">
       ${S.chats.length ? `<div class="card flush">${chead('Messages', `<button class="lnk" data-a="nav" data-v="chat">Open</button>`)}${S.chats.slice().sort((a, b) => ((b.msgs[b.msgs.length - 1] || {}).ts || b.created) - ((a.msgs[a.msgs.length - 1] || {}).ts || a.created)).slice(0, 3).map(c => { const st = chatStatus(c); return `<div class="lrow tap" data-a="openchat" data-id="${c.id}">${chatAvatar(c, 36)}<div class="grow"><div class="t ell">${esc(c.name)}</div><div class="cst ${st.cls} ell" style="font-size:12.5px;color:var(--t2)">${esc(st.text)}</div></div>${c.unread ? `<span class="udot">${c.unread}</span>` : chatBalance(c)}</div>`; }).join('')}</div>` : ''}
@@ -305,7 +305,7 @@ function home() {
         <div style="padding:6px 12px 10px"><button class="gbtn ghost sm" data-a="addfriend" style="width:100%">${ms('person_add')} Add a friend</button></div></div>
       <div class="card flush">${chead('Coming up', `<button class="lnk" data-a="nav" data-v="rent">Manage</button>`)}
         ${soon.length ? soon.map(([b, d]) => { const g = S.groups.find(x => x.id === b.g); return `<div class="lrow tap" data-a="nav" data-v="rent">${tile(b.kind === 'sub' ? guessCategory(b.label) : /rent/i.test(b.label) ? 'rent' : 'utilities', 36)}<div class="grow"><div class="t ell">${esc(b.label)}</div><div class="s">${d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : 'In ' + d + ' days'} · ${esc(g ? g.name : '')}</div></div><div class="amt" style="font-size:14px">${esc(formatMoney(b.amount, g ? g.cur : '$'))}</div></div>`; }).join('')
-          : empty('event_repeat', 'No repeating bills', 'Add rent, internet or a shared subscription.')}</div>
+          : empty('event_repeat', 'No bills coming up', 'Add rent, internet or a subscription once. Owestar reminds you and splits it every month.', S.groups.length ? `<button class="gbtn sm tonal" data-a="newbill" data-k="bill">${ms('add')} Add a bill</button>` : '')}</div>
     </div></div>`) + fab('Add expense', 'quickadd', !S.groups.length);
 }
 
@@ -319,7 +319,7 @@ function friendsScreen() {
     <input class="field" id="fq" placeholder="Search friends" aria-label="Search friends" value="${esc(fquery)}">
     <div class="card flush">${list.length ? list.map(([f, b]) => { const gs = b.per.map(p => p.g.name); const methods = PAYKEYS.filter(k => f.pay && f.pay[k]);
       return `<div class="lrow tap" data-a="friend" data-id="${f.id}" tabindex="0" role="button">${av(f.name)}<div class="grow"><div class="t ell">${esc(f.name)}</div><div class="s ell">${gs.length ? esc(gs.join(', ')) : 'Not in a group yet'}${methods.length ? ' · ' + esc(methods.map(k => PAY[k].label).join(', ')) : ''}</div></div>${b.net ? `<div class="r"><div class="lab">${b.net > 0 ? 'owes you' : 'you owe'}</div><div class="amt ${b.net > 0 ? 'pos' : 'neg'}">${esc(totals(Object.fromEntries(Object.entries(b.tot).map(([c, v]) => [c, Math.abs(v)]))))}</div></div>` : '<div class="r"><div class="lab">settled up</div></div>'}${ms('chevron_right', 18)}</div>`; }).join('')
-      : empty('group', q ? 'No friends match' : 'No friends yet', q ? 'Try another name.' : 'Add the people you share costs with.', q ? '' : `<button class="gbtn pro sm" data-a="addfriend">${ms('person_add')} Add friend</button>`)}</div>
+      : empty('group', q ? 'No friends match' : 'No friends yet', q ? 'Try another name.' : 'Add the people you share costs with. They don’t need the app to be included.', q ? '' : `<button class="gbtn pro sm" data-a="addfriend">${ms('person_add')} Add friend</button>`)}</div>
   `) + fab('Add friend', 'addfriend', false, 'person_add');
 }
 
@@ -392,7 +392,7 @@ function group() {
     <div class="dash"><div class="col">
       ${quickBar(g)}
       ${searching ? `<input class="field" id="q" placeholder="Search expenses, people or categories" aria-label="Search" value="${esc(query)}" style="margin:0">` : ''}
-      <div class="card flush">${ex.length ? rows : empty(q ? 'search' : 'receipt_long', q ? 'No matches' : 'No expenses yet', q ? `Nothing matches “${q}”.` : 'Add the first expense or scan a bill.')}</div>
+      <div class="card flush">${ex.length ? rows : empty(q ? 'search' : 'receipt_long', q ? 'No matches' : 'No expenses yet', q ? `Nothing matches “${q}”.` : 'Type it like a text (“dinner 42”), snap the receipt, or add it by hand.', q ? '' : `<button class="gbtn pro sm" data-a="add">${ms('add')} Add expense</button><button class="gbtn ghost sm" data-a="scan">${ms('document_scanner')} Scan a bill</button>`)}</div>
     </div><div class="col aside">
       <div class="card flush">${chead('Balances', `<button class="lnk" data-a="explain" data-m="${m}" title="See exactly how your balance is worked out">${ms('calculate', 16)} Why this number?</button>`)}${g.members.map(x => `<div class="lrow tap" data-a="explain" data-m="${x.id}" title="See how ${esc(x.name)}'s balance is worked out">${av(x.name)}<div class="grow"><div class="t ell">${esc(x.name)}</div></div>${balCell(net[x.id] || 0, g.cur, x.id === m)}</div>`).join('')}
         <div style="padding:8px 14px 14px;display:flex;gap:8px"><button class="gbtn pro sm grow" data-a="settle" ${tr.length ? '' : 'disabled'}>${ms('handshake')} Settle up</button><button class="gbtn sm grow" data-a="remind">${ms('notifications_active')} Remind</button></div></div>
@@ -502,8 +502,8 @@ function rentScreen() {
   const bills = S.bills.filter(b => b.kind !== 'sub').map(card).join(''), subs = S.bills.filter(b => b.kind === 'sub').map(card).join('');
   return bar('Rent & subscriptions', false, (S.bills || []).length ? `<button class="gbtn sm" data-a="billsics" title="Add every bill to your calendar, repeating, with a reminder the day before">${ms('event', 18)} Add to calendar</button>` : '') + body(`${large('Rent & subs')}
     <div class="stats" style="margin-bottom:20px"><div class="stat"><div class="k">Your share each month</div><div class="stat-v">${esc(totals(mine))}</div></div><div class="stat"><div class="k">Monthly bills</div><div class="stat-v">${S.bills.filter(b => b.kind !== 'sub').length}</div></div><div class="stat"><div class="k">Subscriptions</div><div class="stat-v">${S.bills.filter(b => b.kind === 'sub').length}</div></div></div>
-    <div class="stack"><div class="card flush">${chead('Monthly bills', `<button class="lnk" data-a="newbill" data-k="bill">${ms('add', 16)} Add bill</button>`)}${bills || empty('home', 'No bills yet', 'Add rent, internet or any bill that repeats each month.')}</div>
-    <div class="card flush">${chead('Shared subscriptions', `<button class="lnk" data-a="newbill" data-k="sub">${ms('add', 16)} Add subscription</button>`)}${subs || empty('smart_toy', 'No subscriptions yet', 'Share AI tools, streaming, music, software or gym memberships.')}</div></div>
+    <div class="stack"><div class="card flush">${chead('Monthly bills', `<button class="lnk" data-a="newbill" data-k="bill">${ms('add', 16)} Add bill</button>`)}${bills || empty('home', 'No bills yet', 'Add rent, internet or any bill that repeats each month. Then split it in one tap.', `<button class="gbtn sm tonal" data-a="newbill" data-k="bill">${ms('add')} Add a bill</button>`)}</div>
+    <div class="card flush">${chead('Shared subscriptions', `<button class="lnk" data-a="newbill" data-k="sub">${ms('add', 16)} Add subscription</button>`)}${subs || empty('smart_toy', 'No subscriptions yet', 'Share AI tools, streaming, music, software or a gym membership and see what each person owes.', `<button class="gbtn sm tonal" data-a="newbill" data-k="sub">${ms('add')} Add a subscription</button>`)}</div></div>
   `) + fab('Add', 'newbill', !S.groups.length);
 }
 function billForm() {
@@ -536,14 +536,14 @@ function oweScreen() {
     <div class="stats" style="margin-bottom:20px"><div class="stat"><div class="k">You owe</div><div class="stat-v ${Object.values(ot).some(Boolean) ? 'neg' : ''}">${esc(totals(ot))}</div></div><div class="stat"><div class="k">You're owed</div><div class="stat-v ${Object.values(dt).some(Boolean) ? 'pos' : ''}">${esc(totals(dt))}</div></div><div class="stat"><div class="k">Payments recorded</div><div class="stat-v">${hist.length}</div></div></div>
     ${noMe && owed.length ? `<div class="card row" style="margin-bottom:20px;background:var(--p-soft);border-color:transparent">${ms('account_balance_wallet', 22)}<div class="grow"><b>Get paid faster</b><div class="muted">Add your Venmo, PayPal or bank details so requests include a pay link.</div></div><button class="gbtn pro sm" data-a="mypay">Add details</button></div>` : ''}
     <div class="dash even"><div class="col">
-      <div class="card flush">${chead('You owe')}${owe.length ? owe.map(x => row(x, true)).join('') : empty('verified', 'You owe nobody', 'Nice. Nothing to pay right now.')}</div>
+      <div class="card flush">${chead('You owe')}${owe.length ? owe.map(x => row(x, true)).join('') : empty('verified', 'You owe nobody', 'Nothing to pay right now. Enjoy it.')}</div>
     </div><div class="col">
-      <div class="card flush">${chead('Owed to you')}${owed.length ? owed.map(x => row(x, false)).join('') : empty('savings', 'Nobody owes you', 'When friends owe you, they show up here.')}</div>
+      <div class="card flush">${chead('Owed to you')}${owed.length ? owed.map(x => row(x, false)).join('') : empty('savings', 'Nobody owes you', 'When a friend owes you, they show up here with a one-tap reminder.')}</div>
     </div></div>
     <div class="sec">Payment history</div>
     <div class="card flush">${hist.length ? hist.slice(0, 40).map(([g, e]) => { const from = name(g, mainPayer(e)), to = name(g, Object.keys(e.values)[0]).replace(/^You$/, 'you'), m = me(g), out = mainPayer(e) === m, inn = Object.keys(e.values)[0] === m;
       return `<div class="lrow">${tile('general', 36, true)}<div class="grow"><div class="t ell">${esc(from)} paid ${esc(to)}${e.method ? `<span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}</div><div class="s ell">${esc(g.name)} · ${sdate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</div></div><div class="amt ${inn ? 'pos' : out ? 'neg' : ''}" style="font-size:14px">${inn ? '+' : out ? '−' : ''}${esc(formatMoney(e.amount, g.cur))}</div><button class="icon del" data-a="undopay" data-g="${g.id}" data-id="${e.id}" aria-label="Delete payment" title="Delete payment">${ms('close', 16)}</button></div>`; }).join('')
-      : empty('payments', 'No payments yet', 'Payments you make or receive are listed here.')}</div>
+      : empty('payments', 'No payments yet', 'When you pay a friend or get paid back, it’s logged here so the balance stays honest.')}</div>
   `);
 }
 
@@ -803,7 +803,7 @@ function groupCards(list) {
 }
 function groupsScreen() {
   return bar('My groups', false, `<button class="gbtn sm" data-a="newgroup">${ms('add')} New group</button>`) + body(`${large('My groups')}
-    ${S.groups.length ? groupCards(S.groups) : empty('groups', 'No groups yet', 'Make one for a trip, your flat or a night out.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} New group</button>`)}`);
+    ${S.groups.length ? groupCards(S.groups) : empty('groups', 'Start with a group', 'A group keeps a trip, your flat or a night out in one place and works out who pays whom.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">${ms('play_circle')} See how it works</button>`)}`);
 }
 function sidebar() {
   const v = route.v, active = k => v === k || (k === 'home' && ['group', 'add', 'settle', 'newgroup'].includes(v)) || (k === 'friends' && ['friend', 'friendedit'].includes(v)) || (k === 'rent' && v === 'bill') || (k === 'settings' && v === 'pro');
