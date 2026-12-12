@@ -113,6 +113,7 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   - **home.js**: Home engagement: "Next up" nudge, month strip, tip of the day, Pip hello card when there are no groups.
   - **calendar.js**: Calendar screen (`route.v==='cal'`): month grid + agenda, collects bills, expenses, payments, trips, repeats and `S.events` (events and deadlines, synced, tombstones `v:<id>`). `meterHTML()` draws the progress meter (bar = progress, black tick = where today falls, caption "Now: day 4 of 7"); used for deadlines, trips and monthly budgets.
   - **pip.js**: Pip the mascot, a great horned owl in a violet scarf (SVG, eyes follow the pointer, blinks, cheers). `pip(size, mood)`, `pipSay(text)`, `pipFor(icon)` for empty states. Setting `S.settings.pip` (false = off). Mascot is NOT the logo; the logo stays fixed.
+  - **pipchat.js**: Talk to Pip. On-device helper (no server, no limits): reads balances/bills/deadlines, explains features, turns a sentence into an expense card. `pipBrain(q)` rules, `PC_NO` pool of varied "can't do that" replies, floating `#pipfab` button, overlay `#pipchat`, and Pip pinned first in Messages (embedded on wide screens). History in `S.pipChat` (local only). Website has help.html and a Help, privacy and terms section.
   - **quiet.js**: the Quiet design home.
   - **motion.js**: transitions, haptics, FLIP sliders, sheets.
   - **notify.js**: notifications and reminders. `checkReminders` skips the demo.

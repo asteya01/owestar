@@ -3,10 +3,10 @@
 // Pip's eyes follow the pointer. Settings → Pip turns him off (S.settings.pip === false).
 let PIPN = 0;
 const pipOn = () => !(S.settings && S.settings.pip === false);
-function pip(size = 120, mood = '') {
+function pip(size = 120, mood = '', view = '') {
   const u = 'pp' + (++PIPN), eye = x => `<g class="pip-eye"><circle cx="${x}" cy="172" r="30" fill="url(#${u}e)" stroke="#E0A31B" stroke-width="3"/><g class="pip-pupil"><circle cx="${x + 1}" cy="173" r="15" fill="#15121B"/><circle cx="${x + 7}" cy="166" r="5.5" fill="#fff"/><circle cx="${x - 5}" cy="180" r="2.4" fill="#fff" opacity=".8"/></g></g>`;
   const bars = [[150, 288], [188, 300], [226, 288]].map(([x, y]) => `<path d="M${x - 24} ${y}q24 14 48 0M${x - 22} ${y + 22}q22 13 44 0M${x - 20} ${y + 44}q20 12 40 0" />`).join('');
-  return `<span class="pip ${mood ? 'pip-' + mood : ''}" style="width:${size}px;height:${size * 1.05}px" role="img" aria-label="Pip the owl"><svg viewBox="0 0 400 420" width="100%" height="100%">
+  return `<span class="pip ${mood ? 'pip-' + mood : ''}" style="width:${size}px;height:${view ? size : size * 1.05}px" role="img" aria-label="Pip the owl"><svg viewBox="${view || '0 0 400 420'}" width="100%" height="100%">
 <defs>
 <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A8878"/><stop offset="1" stop-color="#6A5748"/></linearGradient>
 <linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7E6858"/><stop offset="1" stop-color="#4E3F36"/></linearGradient>

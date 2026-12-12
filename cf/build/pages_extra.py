@@ -68,3 +68,21 @@ cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <h3>Reliability</h3><ul><li>Works offline, with a clear banner when you're disconnected or the service has a problem.</li><li>Hourly automatic backups, self-repairing data, and one-tap cache clearing.</li><li>Update notices when a new version is out.</li><li>The web app installs on phones and works offline.</li></ul>
 <h2>1.0 · November 2026</h2><ul><li>Groups, friends, every split type, and settling in the fewest payments.</li><li>Receipt scanning that splits item by item, and quick add by typing a sentence.</li><li>"Why this number?" for every balance, any currency, rent and subscriptions.</li><li>Share links for friends without the app, Splitwise import, and encrypted group chats.</li></ul>"""
 page('changelog.html', "What's new · Owestar", 'Release notes for Owestar.', cl)
+
+# ---- Help center ----
+_q=[("How do I start?","Open the web app or the desktop app and tap <b>Get started</b>. There is no account to make. Make a group, add the people you split with, then add an expense by typing it like a text, scanning a receipt or filling in the form."),
+("How do I add a friend who doesn't have the app?","Add them by name in any group. They never need the app. If you want them to see live balances, open the group and tap <b>Invite</b> to share a link or QR code. They join in their browser with no account."),
+("How do I pay someone back?","Open <b>Owe &amp; pay</b>, choose the person and tap <b>Pay</b>. Venmo, PayPal or Cash App opens with the amount filled in. When you come back, tap <b>Yes, record it</b> and the balance squares up. Owestar tracks payments, it never moves money."),
+("What is the calendar and how do deadlines work?","The Calendar shows bills, expenses, payments and trips, plus your own events and deadlines. A deadline has a meter: the bar is how far along you are and the black tick shows where today falls between the start and the due date."),
+("I got a new phone. How do I get my data back?","If you turned on sync, open Owestar on the new phone and sign in with your account key (Settings, Your account key on the old phone). Everything comes back. The key is the only way to restore, so keep it somewhere safe."),
+("How do I delete my account and data?","In the app, go to <b>Settings, Delete my account and data</b>. It erases your synced copy and everything stored on the device. A paid plan is cancelled separately under <b>Manage plan</b>."),
+("What does it cost?","Splitting, scanning, chat, sync and exports are free forever. <b>Pro</b> is $15 a year and <b>Max</b> is $24.99 a year. Prices are always shown per month and per year."),
+("Is my data private?","Your groups stay on your device. Synced data and chat are end-to-end encrypted. There are no ads or trackers and we never sell data. Read the <a href=\"privacy.html\">privacy policy</a>.")]
+_h=''.join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in _q)
+help_=('<h1>Help</h1><p class="up">Answers, guides and a way to reach a person.</p>'
+ '<div class="sum"><div style="display:flex;gap:18px;align-items:center"><img src="img/pip.svg" alt="Pip the owl" width="96" height="100" style="flex:none"><div><b>Ask Pip, right in the app</b><br>Pip knows your balances, bills and every feature, and answers instantly with no limits. Tap the owl in the corner of any screen, or open <i>Messages</i>.</div></div></div>'
+ '<h2>Common questions</h2>'+_h+
+ '<h2>Policies</h2><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of use</a></li><li><a href="privacy.html#security">Security</a></li><li><a href="status.html">System status</a></li></ul>'
+ f'<h2>Still stuck?</h2><p>Email <a href="mailto:{MAIL}">{MAIL}</a> and tell us what you were trying to do. Add <i>Bug report</i> to the subject if something is broken.</p>'
+ '<style>details{background:var(--card);border-radius:14px;padding:4px 18px;margin:10px 0;box-shadow:0 12px 28px -24px #0b2a1f88}summary{cursor:pointer;font-weight:650;padding:12px 0;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"+";float:right;color:var(--ink3);font-weight:400}details[open] summary:after{content:"–"}details p{margin:0 0 14px}</style>')
+page('help.html','Help · Owestar','Guides, answers and how to reach us. Or ask Pip in the app.',help_)
