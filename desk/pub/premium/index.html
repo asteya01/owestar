@@ -4799,10 +4799,12 @@ const LOGO = (s, live) => `<span class="flogo" aria-hidden="true" style="width:$
 
 // Payment methods. Owestar never holds money: it opens the payment app with the amount filled in, then records the payment.
 const enc = encodeURIComponent;
+// People paste a profile link or a handle with spaces; keep just the name so the pay link always opens the right person.
+const payHandle = (h, strip) => String(h || '').trim().replace(strip, '').split(/[?#\/]/)[0].trim();
 const PAY = {
-  venmo: { label: 'Venmo', color: '#008CFF', hint: '@username', link: (h, a, n) => `https://venmo.com/${enc(h.replace(/^@/, ''))}?txn=pay&amount=${a}&note=${enc(n)}` },
-  paypal: { label: 'PayPal', color: '#003087', hint: 'PayPal.Me name', link: (h, a) => `https://paypal.me/${enc(h.replace(/^.*paypal\.me\//i, ''))}/${a}` },
-  cashapp: { label: 'Cash App', color: '#00C244', hint: '$cashtag', link: (h, a) => `https://cash.app/$${enc(h.replace(/^\$/, ''))}/${a}` },
+  venmo: { label: 'Venmo', color: '#008CFF', hint: '@username', link: (h, a, n) => `https://venmo.com/${enc(payHandle(h, /^https?:\/\/(www\.)?venmo\.com\/(u\/)?/i).replace(/^@/, ''))}?txn=pay&amount=${a}&note=${enc(n)}` },
+  paypal: { label: 'PayPal', color: '#003087', hint: 'PayPal.Me name', link: (h, a) => `https://paypal.me/${enc(payHandle(h, /^(https?:\/\/)?(www\.)?paypal\.(me|com\/paypalme)\//i))}/${a}` },
+  cashapp: { label: 'Cash App', color: '#00C244', hint: '$cashtag', link: (h, a) => `https://cash.app/$${enc(payHandle(h, /^(https?:\/\/)?cash\.app\//i).replace(/^\$/, ''))}/${a}` },
   revolut: { label: 'Revolut', color: '#191C1F', hint: 'revolut.me name', link: (h) => `https://revolut.me/${enc(h.replace(/^@/, ''))}` },
   monzo: { label: 'Monzo', color: '#FF4F40', hint: 'monzo.me name', link: (h, a, n) => `https://monzo.me/${enc(h)}/${a}?d=${enc(n)}` },
   upi: { label: 'UPI', color: '#5F259F', hint: 'name@bank', link: (h, a, n) => `upi://pay?pa=${enc(h)}&am=${a}&tn=${enc(n)}&cu=INR` },
@@ -4947,7 +4949,7 @@ let route = { v: S.welcomed ? 'home' : 'welcome' }, sheet = null, modal = null, 
 let plan = 'year', range = 'month', searching = false, query = '', fquery = '';
 const G = () => S.groups.find(g => g.id === route.g);
 const name = (g, id) => (g.members.find(m => m.id === id) || { name: 'Someone' }).name;
-const me = g => g.members[0].id;
+const me = g => { const m = S.mine && S.mine[g.id]; return m && g.members.some(x => x.id === m) ? m : g.members[0].id; };
 const share = (e, id) => { try { return splitAmount(e.amount, e.type, e.values)[id] || 0; } catch (err) { return 0; } };
 const paidBy = (e, id) => payersOf(e)[id] || 0;
 const effect = (e, id) => paidBy(e, id) - share(e, id);
@@ -5023,6 +5025,8 @@ function welcome() {
       <div class="ordiv"><span>or sign up to sync your devices</span></div>
       ${typeof socialButtons === 'function' ? socialButtons() : ''}
       <button class="gbtn wide-btn ghost" data-a="linkcode" style="margin-top:10px">${ms('devices')} I already use ${BRAND}</button>
+      <label class="gbtn wide-btn ghost" style="margin-top:8px;cursor:pointer">${ms('swap_horiz')} Switching from Splitwise? Import a group<input type="file" id="s-import" accept=".csv,text/csv" hidden></label>
+      <div class="faint" style="text-align:center;margin-top:6px">In Splitwise, open a group, choose Export as spreadsheet, then pick the file here.</div>
       <div class="faint" style="text-align:center;margin-top:14px">No account or password needed to start. Your data stays on your devices.</div></div></div></div>`;
 }
 
@@ -5198,7 +5202,7 @@ function addScreen() {
     <div class="card" style="text-align:center;padding:22px 20px 16px">
       <div style="display:flex;justify-content:center;margin-bottom:6px">${tile(form.cat, 52)}</div>
       <div class="amountbox"><button class="curbtn" data-a="pickcur" title="Paid in another currency?">${esc(foreign ? (CURRENCIES[form.cur] || form.cur + ' ') : g.cur)}${ms('keyboard_arrow_down', 16)}</button><input class="field big" id="f-amount" inputmode="decimal" enterkeyhint="next" placeholder="0.00" aria-label="Amount" value="${esc(form.amountRaw != null ? form.amountRaw : form.amount)}" autocomplete="off">${calcHint(form.amountRaw, (G() || {}).cur)}</div>
-      ${foreign ? `<div class="fxrow"><span>1 ${esc(form.cur)} =</span><input class="field mini" id="f-rate" inputmode="decimal" placeholder="rate" value="${esc(form.rate)}" aria-label="Exchange rate"><span>${esc(groupCode(g))}</span><button class="gbtn sm tonal" data-a="getrate">${ms('sync_alt', 16)} Today's rate</button>${amt > 0 ? `<b class="num">= ${esc(formatMoney(amt, g.cur))}</b>` : ''}</div><div class="faint" style="margin-bottom:8px">Everyone settles in ${esc(groupCode(g))}, so no one has to do the conversion.</div>` : ''}
+      ${foreign ? `<div class="fxrow"><span>1 ${esc(form.cur)} =</span><input class="field mini" id="f-rate" inputmode="decimal" placeholder="rate" value="${esc(form.rate)}" aria-label="Exchange rate"><span>${esc(groupCode(g))}</span><button class="gbtn sm tonal" data-a="getrate">${ms('sync_alt', 16)} Today's rate</button>${amt > 0 ? `<b class="num">= ${esc(formatMoney(amt, g.cur))}</b>` : ''}</div><div class="faint" style="margin-bottom:8px">Everyone settles in ${esc(groupCode(g))}, so no one has to do the conversion.</div>${(() => { const lk = (g.rates || {})[form.cur]; return lk && +lk === +form.rate ? `<div class="faint" style="margin-bottom:8px">${ms('lock', 14)} Trip rate: 1 ${esc(form.cur)} = ${esc(String(lk))} ${esc(groupCode(g))} for every expense in this group. <button class="lnk" data-a="rateunlock" style="padding:0">Unlock</button></div>` : `<div style="margin-bottom:10px"><button class="chip" data-a="ratelocktog" aria-pressed="${!!form.ratelock}" style="padding:4px 12px">${ms('lock', 14)} Use this rate for the whole trip</button></div>`; })()}` : ''}
       <input class="field descin" id="f-desc" enterkeyhint="done" placeholder="What was it for?" aria-label="What was it for?" value="${esc(form.desc)}" autocomplete="off" style="margin:8px 0 12px">
       <div class="chips" role="group" aria-label="Category">${[...new Set([form.cat, ...QUICK_CATS])].map(k => `<button class="chip" style="--cc:${catOf(k).color}" data-a="cat" data-c="${k}" aria-pressed="${form.cat === k}">${tile(k, 24)}${esc(catOf(k).label)}</button>`).join('')}<button class="chip" data-a="allcats">${ms('apps', 18)} All categories</button></div>
     </div>
@@ -5221,7 +5225,7 @@ function addScreen() {
     <div class="sec">Details</div>
     <div class="card"><label class="row" style="cursor:pointer;margin-bottom:12px"><span class="muted grow" style="font-size:14px">Date</span><input type="date" id="f-date" value="${esc(form.date)}" class="datein"></label>
       <textarea class="field" id="f-notes" placeholder="Notes (optional)" aria-label="Notes" style="margin-bottom:10px">${esc(form.notes)}</textarea>
-      ${form.id ? '' : `<label class="row" style="margin-bottom:12px"><span class="muted grow" style="font-size:14px">${ms('event_repeat', 16)} Repeat</span><select id="f-repeat" class="datein">${[['', 'Never'], ...Object.entries(EVERY).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<option value="${k}" ${(form.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      ${form.id && ((G() || { expenses: [] }).expenses.find(x => x.id === form.id) || {}).repeatOf ? '' : `<label class="row" style="margin-bottom:12px"><span class="muted grow" style="font-size:14px">${ms('event_repeat', 16)} Repeat</span><select id="f-repeat" class="datein">${[['', 'Never'], ...Object.entries(EVERY).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<option value="${k}" ${(form.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <div class="actions"><label class="gbtn sm" style="cursor:pointer">${ms('attach_file')} ${form.receipt ? 'Replace receipt' : 'Attach receipt'}<input type="file" id="f-receipt" accept="image/*" hidden></label>${form.receipt ? `<button class="gbtn sm" data-a="viewreceipt">${ms('image')} View receipt</button>` : ''}</div></div>
     ${form.id ? expenseTalk(g, g.expenses.find(x => x.id === form.id)) : ''}
     ${form.id ? `<div class="formfoot" style="justify-content:center"><button class="gbtn sm" data-a="dupform">${ms('content_copy')} Duplicate</button><button class="gbtn sm danger" data-a="delform">${ms('delete')} Delete expense</button></div>` : ''}
@@ -5753,6 +5757,7 @@ function saveExpense(dup, force) {
   Object.keys(values).forEach(k => values[k] <= 0 && delete values[k]);
   const payers = form.multi ? Object.fromEntries(Object.entries(form.paid).map(([k, x]) => [k, parseMoney(x) || 0]).filter(([, x]) => x > 0)) : { [form.paidBy]: amt };
   const e = { id: dup ? uid() : (form.id || uid()), desc: form.desc.trim(), amount: amt, payers, type, values, unit, adj, date: form.date ? new Date(form.date + 'T12:00').getTime() : Date.now(), cat: form.cat, notes: form.notes.trim(), receipt: form.receipt || null, items: form.items || null, extras: form.extras || null, origCur: foreign ? form.cur : null, origAmount: foreign ? parseMoney(form.amount) : null, rate: foreign ? parseFloat(form.rate) : null };
+  if (foreign && form.ratelock && +form.rate > 0) { g.rates = { ...(g.rates || {}), [form.cur]: +form.rate }; g.upd = Date.now(); }
   const i = g.expenses.findIndex(x => x.id === e.id);
   // Every change is written down, so nothing about an expense ever changes silently.
   const who = (typeof myName === 'function' && myName()) || 'You', old = i >= 0 ? g.expenses[i] : null;
@@ -5761,7 +5766,7 @@ function saveExpense(dup, force) {
   if (old && old.comments) e.comments = old.comments;
   if (i >= 0) g.expenses[i] = e; else g.expenses.push(e);
   if (form.makeDef && !(form.type in MORE_TYPES)) { g.defSplit = { type: form.type, inc: { ...form.inc }, v: { ...form.v } }; }
-  if (form.repeat && !form.id && !dup) { (g.repeats = g.repeats || []).push({ id: uid(), desc: e.desc, amount: e.amount, payers: e.payers, type: e.type, values: e.values, unit: e.unit, adj: e.adj, cat: e.cat, every: form.repeat, next: nextDate(e.date, form.repeat) }); e.repeatOf = g.repeats[g.repeats.length - 1].id; }
+  if (form.repeat && !dup && !(form.id && (g.expenses.find(x => x.id === form.id) || {}).repeatOf)) { (g.repeats = g.repeats || []).push({ id: uid(), desc: e.desc, amount: e.amount, payers: e.payers, type: e.type, values: e.values, unit: e.unit, adj: e.adj, cat: e.cat, every: form.repeat, next: nextDate(e.date, form.repeat) }); e.repeatOf = g.repeats[g.repeats.length - 1].id; }
   save(); budgetCheck(g, spentBefore); postExpenseToChat(g, e, i >= 0); const back_ = route.from && route.from.v === 'chat' ? route.from : { v: 'group', g: g.id }; go(back_); say(dup ? `Added another “${e.desc}” to ${g.name}` : i >= 0 ? `Saved changes to “${e.desc}”` : `Added “${e.desc}” to ${g.name}`);
 }
 function catSheet() {
@@ -5813,7 +5818,9 @@ app.addEventListener('click', ev => {
   if (a === 'sharegroup') { const sg = (modal && modal.g && S.groups.find(x => x.id === modal.g)) || G(); return openShare(sg); }
   if (a === 'copyshare') return copy(modal.link, 'Link copied. Paste it in your group chat.');
   if (a === 'copysummary') return copy(summary(S.groups.find(x => x.id === modal.g)), 'Summary copied.');
-  if (a === 'pickcur') { const gc = groupCode(g); sheet = { title: 'Paid in which currency?', opts: [gc, ...Object.keys(CURRENCIES).filter(c => c !== gc)].map(c => ({ html: `<b style="width:44px">${c}</b><span class="grow">${esc(CURRENCIES[c].trim())}</span>${c === gc ? '<span class="faint">group currency</span>' : ''}`, fn: () => { if (form.cur !== c) { form.cur = c; form.rate = ''; if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } } })) }; return render(); }
+  if (a === 'pickcur') { const gc = groupCode(g); sheet = { title: 'Paid in which currency?', opts: [gc, ...Object.keys(CURRENCIES).filter(c => c !== gc)].map(c => ({ html: `<b style="width:44px">${c}</b><span class="grow">${esc(CURRENCIES[c].trim())}</span>${c === gc ? '<span class="faint">group currency</span>' : ''}`, fn: () => { if (form.cur !== c) { form.cur = c; form.rate = ''; const lk = (g.rates || {})[c]; if (lk) form.rate = String(lk); else if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } } })) }; return render(); }
+  if (a === 'ratelocktog') { form.ratelock = !form.ratelock; render(); return; }
+  if (a === 'rateunlock') { if (g.rates) { delete g.rates[form.cur]; g.upd = Date.now(); } form.ratelock = false; save(); render(); return; }
   if (a === 'getrate') { const gc = groupCode(g), from = form.cur; t.disabled = true; fxRate(from, gc).then(r => { if (form && form.cur === from && r) { form.rate = String(+(+r).toFixed(6)); render(); } }).catch(() => { say("Couldn't fetch a rate. Type it in."); render(); }); return; }
   if (a === 'rmmember') { const eg = S.groups.find(x => x.id === form.id), i = eg.members.findIndex(m => m.id === t.dataset.id); const [rm] = eg.members.splice(i, 1); save(); say(`Removed ${rm.name} from ${eg.name}`, () => { eg.members.splice(i, 0, rm); save(); }); return; }
   if (a === 'back') back();
@@ -5996,7 +6003,7 @@ app.addEventListener('change', async ev => {
   if (t.id === 's-restore' && t.files[0]) { try { const d = JSON.parse(await t.files[0].text()); if (!d.groups) throw new Error('not a backup'); S = d; S.settings = Object.assign(demo().settings, S.settings || {}); S.friends = S.friends || []; S.me = S.me || { name: 'You', pay: {} }; S.me.pay = S.me.pay || {}; syncFriends(); save(); go({ v: 'home' }); say('Backup restored'); } catch (e) { say('That file is not an Owestar backup.'); } }
   if (t.id === 's-import' && t.files[0]) {
     try { const nm = t.files[0].name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ').replace(/\s*\d{4}.*$/, '').trim(); const { g, n, skipped } = importSplitwise(await t.files[0].text(), nm || undefined);
-      const done = () => { S.groups.unshift(g); syncFriends(); save(); go({ v: 'group', g: g.id }); say(`Imported ${n} expense${n === 1 ? '' : 's'} into ${g.name}${skipped ? ` (${skipped} rows skipped)` : ''}`); };
+      const done = () => { S.welcomed = true; S.groups.unshift(g); syncFriends(); save(); go({ v: 'group', g: g.id }); say(`Imported ${n} expense${n === 1 ? '' : 's'} into ${g.name}${skipped ? ` (${skipped} rows skipped)` : ''}`); };
       sheet = { title: 'Which one of these is you?', opts: g.members.map(m => ({ html: `${av(m.name, 1)}<span>${esc(m.name)}</span>`, fn: () => { claimMe(g, m.id); setTimeout(done); } })) }; render(); }
     catch (e) { say(e.message); }
   }
@@ -7186,7 +7193,7 @@ window.beforeSave = () => { if (track(true) && S.sync && S.sync.key) SY.dirty = 
 window.onSaved = () => { if (SY.dirty && S.sync && S.sync.key) { clearTimeout(SY.timer); SY.timer = setTimeout(push, 1500); } };
 
 // ---------- what gets synced, and how two copies combine ----------
-const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
+const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, mine: s.mine || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
 function mergeList(la, ra, keyOf, tomb, inner) {
   const map = new Map(); (la || []).forEach(x => map.set(x.id, x));
   (ra || []).forEach(r => { const l = map.get(r.id); if (!l) map.set(r.id, r); else if (inner) map.set(r.id, inner(l, r)); else if ((r.upd || 0) > (l.upd || 0)) map.set(r.id, r); });
@@ -7204,6 +7211,7 @@ function mergeInto(L, R) {
   L.friends = mergeList(L.friends, R.friends, f => 'f:' + f.id, tomb);
   const cats = new Map(); [...(L.customCats || []), ...(R.customCats || [])].forEach(c => cats.set(c.id || c.name || JSON.stringify(c), c)); L.customCats = [...cats.values()];
   if (R.me && ((R.me.upd || 0) > ((L.me && L.me.upd) || 0))) L.me = R.me;
+  L.mine = { ...(R.mine || {}), ...(L.mine || {}) };
   L.myDevs = [...new Set([...(L.myDevs || []), ...(R.myDevs || []), S.devId])];
   // Pro follows the account: a purchase on one device unlocks every device signed in to it.
   if (R.proId && (!L.pro || !L.pro.id)) { L.pro = { id: R.proId }; setTimeout(() => typeof refreshPro === 'function' && refreshPro(), 300); }
@@ -7465,7 +7473,7 @@ async function socialFinish(j) {
   try {                                                         // a new sign-in: file this device's account under it
     if (!S.welcomed) { S.welcomed = true; S.groups = S.groups || []; }
     await ensureAccount(SOC.server);
-    const r = await fetchT(`${SOC.server}/auth/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, key: S.sync.key }) }, 12000);
+    const r = await fetchT(`${SOC.server}/auth/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, key: S.sync.key, vid: (await vault()).id }) }, 12000);
     const k = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(k.error || 'claim');
     note(); modal = null; if (route.v === 'welcome') go({ v: 'home' }); else render();
@@ -7618,6 +7626,209 @@ function claimCard(g) {
 function claimClose() { const C = SC && SC.claim; if (C) { C.done = true; try { C.ws && C.ws.close(); } catch (e) { /* closed */ } } }
 
 </script><script>
+/* Shared groups: "Invite people" (a link and a QR code) and "Join this group".
+   A shared group gets its own end-to-end encrypted vault on the server, keyed by a secret that lives only in the
+   invite link. Everyone who has the link reads and writes the same group, with the same item-by-item merge as
+   account sync, so edits made offline by two people both survive. No account is needed to join.
+   The server only ever sees ciphertext. "Stop sharing" erases the vault; everybody keeps their own copy. */
+
+const GS = { timer: 0, busy: {}, hash: new Map(), gk: new Map(), join: null, poll: 0 };
+S.mine = S.mine || {};          // which member of each shared group is you on this account: { groupId: memberId }
+S.tombG = S.tombG || {};        // which group each deleted item belonged to, so deletions travel with the group
+
+const gsKey = g => aesKey('owestar-groupkey:', g.share.k);
+const gsSlot = g => slotId('owestar-group:', g.share.k);
+const gsSrv = g => (g.share.s || syncServer() || '').replace(/\/+$/, '');
+async function gsApi(g, method, body, rev) {
+  const id = await gsSlot(g);
+  const r = await fetchT(gsSrv(g) + `/v/${id}` + (method === 'GET' ? `?rev=${rev || 0}` : ''), { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }, 15000);
+  let j = null; try { j = await r.json(); } catch (e) { /* empty */ }
+  if (r.status >= 500) throw Object.assign(new Error('server'), { status: r.status });
+  return { status: r.status, j };
+}
+const gsStable = o => Array.isArray(o) ? '[' + o.map(gsStable).join(',') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).filter(k => o[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + gsStable(o[k])).join(',') + '}' : JSON.stringify(o);
+function gsTomb(g) {
+  const t = {};
+  Object.entries(S.tomb || {}).forEach(([k, v]) => { if (k === 'g:' + g.id || k.startsWith('m:' + g.id + ':') || S.tombG[k] === g.id) t[k] = v; });
+  return t;
+}
+// The group as it is shared: no personal fields, no sync bookkeeping.
+function gsPayload(g) {
+  const c = JSON.parse(JSON.stringify(g)); c.share = { k: g.share.k, s: g.share.s };
+  c.members.sort((a, b) => (a.id < b.id ? -1 : 1)); c.expenses.sort((a, b) => (a.id < b.id ? -1 : 1));
+  return { v: 1, group: c, tomb: gsTomb(g) };
+}
+const gsHash = g => fnv(gsStable(gsPayload(g)));
+
+// ---------- merging what others changed ----------
+function gsMerge(g, R) {
+  const tomb = S.tomb = S.tomb || {};
+  Object.entries(R.tomb || {}).forEach(([k, t]) => { if (!(tomb[k] >= t)) { tomb[k] = t; if (!k.startsWith('g:') && !k.startsWith('m:')) S.tombG[k] = g.id; } });
+  const r = R.group, top = (r.upd || 0) > (g.upd || 0) ? r : g;
+  const members = mergeList(g.members, r.members, m => 'm:' + g.id + ':' + m.id, tomb);
+  const expenses = mergeList(g.expenses, r.expenses, e => 'e:' + e.id, tomb);
+  const idx = S.groups.indexOf(g), share = g.share;
+  const merged = { ...top, share, members, expenses };
+  if (idx >= 0) S.groups[idx] = merged;
+  return merged;
+}
+function gsActivity(g, before) {
+  const had = new Set(before), fresh = g.expenses.filter(e => !had.has(e.id) && !e.settle);
+  if (!fresh.length) return;
+  const e = fresh[fresh.length - 1], payer = Object.keys(e.payers || {})[0], who = payer ? name(g, payer) : 'Someone';
+  const title = g.name, body = fresh.length > 1 ? `${fresh.length} new expenses` : `${payer === me(g) ? 'You' : who} added ${e.desc} · ${formatMoney(e.amount, g.cur)}`;
+  if (!document.hidden) say(`${title}: ${body}`); else if (typeof notify === 'function') notify(title, body, { v: 'group', g: g.id }, 'gs-' + g.id);
+}
+
+// ---------- pull and push ----------
+async function gsPull(g, quiet) {
+  if (!g.share || !NET.online) return;
+  const { status, j } = await gsApi(g, 'GET', null, g.share.rev || 0);
+  if (status === 404 || (status === 200 && j.rev === 0 && g.share.rev)) { if (j && j.rev === 0 && g.share.rev) { g.share.gone = true; } return; }
+  if (status !== 200) throw new Error('pull ' + status);
+  if (j.same || !j.rev) return;
+  const R = await unpackJSON(await gsKey(g), j), before = g.expenses.map(e => e.id);
+  const merged = gsMerge(g, R);
+  merged.share.rev = j.rev; merged.share.gone = false;
+  const remoteHash = fnv(gsStable({ v: 1, group: (() => { const c = JSON.parse(JSON.stringify(R.group)); c.members.sort((a, b) => (a.id < b.id ? -1 : 1)); c.expenses.sort((a, b) => (a.id < b.id ? -1 : 1)); return c; })(), tomb: R.tomb || {} }));
+  GS.hash.set(g.id, remoteHash);
+  const tmp = window.onSaved; window.onSaved = null; save(); window.onSaved = tmp;
+  gsActivity(merged, before);
+  syncFriends(); render();
+  if (gsHash(merged) !== remoteHash) gsPush(merged);
+}
+async function gsPush(g) {
+  if (!g.share || !NET.online || GS.busy[g.id]) return;
+  GS.busy[g.id] = true;
+  try {
+    const aes = await gsKey(g);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const cur = S.groups.find(x => x.id === g.id); if (!cur) return;
+      const sealed = await packJSON(aes, gsPayload(cur));
+      const { status, j } = await gsApi(cur, 'PUT', { base: cur.share.rev || 0, ...sealed });
+      if (status === 200) { cur.share.rev = j.rev; GS.hash.set(cur.id, gsHash(cur)); cur.share.seeded = true; break; }
+      if (status === 409) { if (j && j.rev) { const R = await unpackJSON(aes, j); const m = gsMerge(cur, R); m.share.rev = j.rev; } else cur.share.rev = 0; continue; }
+      if (status === 413) { say('This group is too big to share. Archive old expenses and try again.'); break; }
+      throw new Error('push ' + status);
+    }
+    const tmp = window.onSaved; window.onSaved = null; save(); window.onSaved = tmp;
+  } catch (e) { /* offline or server hiccup: the next change or poll retries */ } finally { GS.busy[g.id] = false; }
+}
+function gsDirty() { return S.groups.filter(g => g.share && !g.share.gone && GS.hash.get(g.id) !== gsHash(g)); }
+function gsSoon() { clearTimeout(GS.timer); GS.timer = setTimeout(() => { gsDirty().forEach(gsPush); }, 1200); }
+async function gsPollAll(quiet) {
+  for (const g of S.groups.filter(x => x.share && !x.share.gone)) { try { await gsPull(g, quiet); } catch (e) { /* try again next time */ } }
+  gsDirty().forEach(gsPush);
+}
+// remember which group each expense belongs to, so a deletion can be shared too
+function gsRemember() { S.groups.forEach(g => g.expenses.forEach(e => GS.gk.set('e:' + e.id, g.id))); }
+gsRemember();
+{ const _bs = window.beforeSave;
+  window.beforeSave = function () { const r = _bs ? _bs.apply(this, arguments) : undefined; try { Object.keys(S.tomb || {}).forEach(k => { if (k.startsWith('e:') && !S.tombG[k] && GS.gk.has(k)) S.tombG[k] = GS.gk.get(k); }); gsRemember(); } catch (e) { /* ignore */ } return r; }; }
+{ const _os = window.onSaved; window.onSaved = function () { if (_os) _os.apply(this, arguments); gsSoon(); }; }
+S.groups.forEach(g => { if (g.share) GS.hash.set(g.id, null); });
+setInterval(() => { if (!document.hidden) gsPollAll(false); }, 20000);
+window.addEventListener('focus', () => gsPollAll(false));
+window.addEventListener('online', () => gsPollAll(false));
+setTimeout(() => gsPollAll(true), 1500);
+
+// ---------- invite ----------
+const gsLink = g => { const blob = bytesToB64u(new TextEncoder().encode(JSON.stringify({ s: gsSrv(g), k: g.share.k, n: g.name, t: 'gshare', f: myName() || '' }))); return `${siteBase()}/join#${blob}`; };
+async function gsStart(g) {
+  if (!syncServer() && !claimServer()) { say('Set up Owestar sync first (Settings → Your account). Sharing a group uses the same server.'); return; }
+  // Friends must see your real name, not "You".
+  const own = g.members.find(m => m.id === me(g));
+  if (own && /^you$/i.test(own.name)) {
+    if (myName()) { own.name = myName(); own.upd = Date.now(); g.upd = Date.now(); save(); }
+    else { GS.ask = g.id; modal = { kind: 'html', html: gsNameModal }; render(); setTimeout(() => document.getElementById('gs-me')?.focus(), 40); return; }
+  }
+  // Sample groups use fixed ids that every copy of the app shares, so give a shared group its own id first.
+  if (!g.share && !/^[0-9a-z]{12,}$/.test(String(g.id).replace(/^g/, ''))) { const old = g.id; g.id = 'g' + uid(); (S.chats || []).forEach(c => { if (c.gid === old) c.gid = g.id; }); if (route && route.g === old) route.g = g.id; save(); }
+  if (!g.share) { g.share = { k: bytesToB64u(crypto.getRandomValues(new Uint8Array(24))), s: (syncServer() || claimServer()).replace(/\/+$/, ''), rev: 0 }; save(); await gsPush(g); }
+  GS.invite = g.id; modal = { kind: 'html', html: gsInviteModal }; render();
+}
+function gsNameModal() {
+  return `<div class="modal"><div class="mpanel" style="max-width:420px" role="dialog" aria-label="Your name"><div class="mhd"><b class="grow">What should friends call you?</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div><div class="mbd">
+    <div class="muted" style="margin-bottom:12px">People who join will see this name next to what you paid.</div>
+    <input class="field" id="gs-me" placeholder="Your name" autocomplete="name" style="margin:0 0 12px"><button class="gbtn pro wide-btn" data-a="gsname">Continue</button></div></div></div>`;
+}
+function gsInviteModal() {
+  const g = S.groups.find(x => x.id === GS.invite); if (!g || !g.share) return '';
+  const link = gsLink(g); let qr = '';
+  if (window.qrcode) { try { const q = qrcode(0, 'L'); q.addData(link); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 2, scalable: true }); } catch (e) { /* too long for a QR */ } }
+  const n = g.members.length;
+  return `<div class="modal"><div class="mpanel" style="max-width:440px" role="dialog" aria-label="Invite people to ${esc(g.name)}"><div class="mhd"><b class="grow">Invite people to ${esc(g.name)}</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div><div class="mbd">
+    <div class="muted" style="margin-bottom:12px">Anyone with this link can see and add expenses in <b>${esc(g.name)}</b>. They don’t need an account, and everything stays end-to-end encrypted. Changes show up for everyone within seconds.</div>
+    ${qr ? `<div class="lqr" style="margin:0 auto 12px;max-width:190px;background:#fff;border-radius:12px;padding:8px" role="img" aria-label="QR code for the invite link">${qr}</div>` : ''}
+    <input class="field" readonly value="${esc(link)}" aria-label="Invite link" onclick="this.select()" id="gs-link">
+    <div class="actions" style="justify-content:center;margin:12px 0 4px"><button class="gbtn pro" data-a="gscopy">${ms('content_copy')} Copy link</button>${navigator.share ? `<button class="gbtn" data-a="gsshare">${ms('ios_share')} Share…</button>` : ''}</div>
+    <div class="faint" style="text-align:center;margin-top:8px">${n} ${n === 1 ? 'person' : 'people'} in this group</div>
+    <div class="faint" style="text-align:center;margin-top:14px"><button class="lnk" data-a="gsstop">Stop sharing this group</button></div></div></div></div>`;
+}
+// ---------- join ----------
+async function joinSharedGroup(d) {
+  const have = S.groups.find(x => x.share && x.share.k === d.k);
+  if (have) { go({ v: 'group', g: have.id }); say('You’re already in this group.'); return have; }
+  const tmp = { share: { k: d.k, s: String(d.s || '').replace(/\/+$/, '') } };
+  say('Opening the invite…');
+  try {
+    const { status, j } = await gsApi(tmp, 'GET', null, 0);
+    if (status !== 200 || !j || !j.rev) { say('That invite isn’t valid any more. Ask for a new link.'); return null; }
+    const R = await unpackJSON(await gsKey(tmp), j);
+    GS.join = { d, R, rev: j.rev, name: '' }; modal = { kind: 'html', html: gsJoinModal }; render();
+  } catch (e) { say(NET.online ? 'Couldn’t open that invite. Check the link and try again.' : 'You’re offline. Connect to the internet to join.'); }
+  return null;
+}
+function gsJoinModal() {
+  const J = GS.join; if (!J) return '';
+  const g = J.R.group, mine = (typeof myName === 'function' ? myName() : '') || '';
+  return `<div class="modal"><div class="mpanel" style="max-width:440px" role="dialog" aria-label="Join ${esc(g.name)}"><div class="mhd"><b class="grow">Join ${esc(g.name)}</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div><div class="mbd">
+    <div class="muted" style="margin-bottom:12px">${J.d.f ? esc(J.d.f) + ' invited you. ' : ''}You’ll see everything in this group and your changes sync for everyone. Which one is you?</div>
+    <div class="stack" style="gap:8px">${g.members.map(m => `<button class="pickrow" style="margin:0;width:100%;text-align:left" data-a="gsjoin" data-m="${esc(m.id)}">${av(m.name, 0, 36)}<div class="grow"><b>${esc(m.name)}</b></div>${ms('arrow_forward', 18)}</button>`).join('')}</div>
+    <div class="ordiv"><span>or</span></div>
+    <label class="flabel" for="gs-name">I’m not on the list</label>
+    <input class="field" id="gs-name" placeholder="Your name" value="${esc(mine)}" autocomplete="name" style="margin:0 0 10px">
+    <button class="gbtn pro wide-btn" data-a="gsjoin" data-m="">${ms('person_add')} Add me to the group</button></div></div></div>`;
+}
+async function gsJoinNow(memberId) {
+  const J = GS.join; if (!J) return;
+  const g = JSON.parse(JSON.stringify(J.R.group)); g.share = { k: J.d.k, s: J.d.s, rev: J.rev, seeded: true };
+  let id = memberId;
+  if (!id) {
+    const nm = ((document.getElementById('gs-name') || {}).value || '').trim();
+    if (!nm) { say('Type your name so everyone knows who you are.'); return; }
+    id = 'm' + uid(); g.members.push({ id, name: nm, upd: Date.now() }); g.upd = Date.now();
+    if (typeof myName === 'function' && !myName() && S.me) S.me.name = nm;
+  }
+  if (S.groups.some(x => x.id === g.id)) { modal = null; go({ v: 'group', g: g.id }); return; }
+  Object.entries(J.R.tomb || {}).forEach(([k, t]) => { if (!(S.tomb[k] >= t)) { S.tomb[k] = t; if (!k.startsWith('g:') && !k.startsWith('m:')) S.tombG[k] = g.id; } });
+  S.groups.unshift(g); S.mine[g.id] = id; GS.join = null; modal = null; gsRemember();
+  save(); syncFriends(); go({ v: 'group', g: g.id }); say(`Joined ${g.name}`, null, { icon: 'group_add' });
+  if (!memberId) gsPush(S.groups.find(x => x.id === g.id));
+  else GS.hash.set(g.id, null);
+}
+{ const _ji = joinInvite;
+  joinInvite = async function (text) { const d = parseInvite(text); if (d && d.t === 'gshare') return joinSharedGroup(d); return _ji.apply(this, arguments); }; }
+
+// the web app can be opened straight from an invite link: .../app/#join=<invite>
+function gsFromHash() { const h = location.hash || ''; if (/^#join=/.test(h)) { const v = h.slice(1); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => joinInvite(v), 900); } }
+gsFromHash(); window.addEventListener('hashchange', gsFromHash);
+
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
+  if (a === 'ginvite') { e.stopPropagation(); const g = S.groups.find(x => x.id === (t.dataset.g || route.g)); if (g) gsStart(g); }
+  else if (a === 'gsname') { e.stopPropagation(); const v = ((document.getElementById('gs-me') || {}).value || '').trim(); const g = S.groups.find(x => x.id === GS.ask); if (!v) { say('Type your name first.'); return; } S.me.name = v; S.me.upd = Date.now(); save(); modal = null; if (g) gsStart(g); }
+  else if (a === 'gscopy') { e.stopPropagation(); const g = S.groups.find(x => x.id === GS.invite); if (g) copy(gsLink(g), 'Invite link copied'); }
+  else if (a === 'gsshare') { e.stopPropagation(); const g = S.groups.find(x => x.id === GS.invite); if (g) navigator.share({ title: `Join ${g.name} on Owestar`, text: `Join ${g.name} on Owestar to split expenses together.`, url: gsLink(g) }).catch(() => {}); }
+  else if (a === 'gsstop') { e.stopPropagation(); const g = S.groups.find(x => x.id === GS.invite); if (!g) return;
+    gsApi(g, 'DELETE').catch(() => {}); delete g.share; delete S.mine[g.id]; GS.hash.delete(g.id); save(); modal = null; render(); say('Stopped sharing. Everyone keeps their own copy.'); }
+  else if (a === 'gsjoin') { e.stopPropagation(); gsJoinNow(t.dataset.m || ''); }
+}, true);
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); return out; }; }
+// "Invite" button in the group's balance card
+{ const _g = group; group = function () { const h = _g.apply(this, arguments); if (typeof h !== 'string') return h; return h.replace('data-a="remind">' + ms('notifications_active') + ' Remind</button></div>', 'data-a="remind">' + ms('notifications_active') + ' Remind</button><button class="gbtn sm grow" data-a="ginvite" data-g="' + (route.g || '') + '">' + ms('person_add') + ' Invite</button></div>'); }; }
+
+</script><script>
 /* Time savers: a default split per group, expenses that repeat on their own, and adding shared costs straight
    from a bank statement. */
 
@@ -7634,7 +7845,8 @@ function runRepeats() {
   S.groups.forEach(g => (g.repeats || []).forEach(r => {
     let guard = 0;
     while (r.next <= Date.now() && guard++ < 60) {
-      g.expenses.push({ id: uid(), desc: r.desc, amount: r.amount, payers: r.payers, type: r.type, values: r.values, unit: r.unit || null, adj: r.adj || null, date: r.next, cat: r.cat, notes: '', repeatOf: r.id, hist: [{ ts: Date.now(), by: 'Owestar', what: `Added automatically (${EVERY[r.every][0].toLowerCase()})` }] });
+      if (g.expenses.some(x => x.id === 'r' + r.id + '-' + r.next)) { r.next = nextDate(r.next, r.every); continue; }   // another device already added this one
+      g.expenses.push({ id: 'r' + r.id + '-' + r.next, desc: r.desc, amount: r.amount, payers: r.payers, type: r.type, values: r.values, unit: r.unit || null, adj: r.adj || null, date: r.next, cat: r.cat, notes: '', repeatOf: r.id, hist: [{ ts: Date.now(), by: 'Owestar', what: `Added automatically (${EVERY[r.every][0].toLowerCase()})` }] });
       r.next = nextDate(r.next, r.every); added++;
     }
   }));
@@ -7910,7 +8122,7 @@ settingsScreen = function () {
 };
 function extrasClick(a, t) {
   if (saverClick(a)) return true;
-  if (a === 'pickcur') { const g = G(), gc = groupCode(g); currencyModal('Paid in which currency?', form.cur || gc, c => { if (form.cur !== c) { form.cur = c; form.rate = ''; if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } }, (form.cur || gc) === gc ? 'group currency' : ''); return true; }
+  if (a === 'pickcur') { const g = G(), gc = groupCode(g); currencyModal('Paid in which currency?', form.cur || gc, c => { if (form.cur !== c) { form.cur = c; form.rate = ''; const lk = (g.rates || {})[c]; if (lk) form.rate = String(lk); else if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } }, (form.cur || gc) === gc ? 'group currency' : ''); return true; }
   if (a === 'curpick') { const fn = modal && modal.pick; modal = null; if (fn) fn(t.dataset.c); render(); return true; }
   if (a === 'lockon' || a === 'lockchange') { lockModal(); return true; }
   if (a === 'lockoff') { delete S.settings.lock; save(); render(); say('App lock is off'); return true; }
@@ -8950,9 +9162,12 @@ ${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:$
   { const _r = render; render = function () { const r = _r.apply(this, arguments); later(); return r; }; }
   { const _s = say; say = function (msg) { const r = _s.apply(this, arguments); try { if (typeof msg === 'string') flash(msg); } catch (e) { /* ignore */ } return r; }; }
   // settings row
+  // Offered only where the device has something to hug: a Dynamic Island, a notch, or the Mac app.
+  const supported = () => { try { const c = detect(); if (c) return true; } catch (e) { /* ignore */ } return /iP(hone|od)/.test(navigator.userAgent) && (probeH >= 40 || (screen.width >= 390 && screen.height >= 844 && !!S.settings)); };
   window.islandSettingsRow = () => {
-    const v = setting();
-    return `<div class="setrow"><div class="si" style="--c:#050611">${ms('bolt')}</div><div class="grow"><div class="st">Owestar Island</div><div class="sd">A live pill by the Dynamic Island, notch or Mac window top. Tap it for your balance and quick actions.</div></div><div class="seg inline" role="group" aria-label="Owestar Island">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, l]) => `<button data-a="islandset" data-k="${k}" aria-pressed="${v === k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
+    if (!supported() && setting() !== 'off') return '';
+    const on = setting() !== 'off';
+    return `<div class="setrow"><div class="si" style="--c:#050611">${ms('bolt')}</div><div class="grow"><div class="st">${PLATFORM === 'darwin' && typeof DESK !== 'undefined' && DESK ? 'Notch tab' : 'Dynamic Island'}</div><div class="sd">A live pill by the ${PLATFORM === 'darwin' && typeof DESK !== 'undefined' && DESK ? 'top of the window' : 'Dynamic Island or notch'}. Tap it for your balance and quick actions.</div></div><button class="toggle" data-a="islandset" data-k="${on ? 'off' : 'auto'}" aria-pressed="${on}" aria-label="Dynamic Island"><i></i></button></div>`;
   };
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-a="islandset"]'); if (!t) return; e.stopPropagation();
@@ -10069,6 +10284,65 @@ document.addEventListener('click', e => {
   else if (a === 'quickkeytoggle') { e.stopPropagation(); S.settings.quickKey = S.settings.quickKey === false; save();
     if (DESK.setQuickKey) DESK.setQuickKey(S.settings.quickKey !== false).then(() => DESK.quickKey()).then(k => { DESK_KEY = k; render(); }); render(); }
 }, true);
+
+</script><script>
+/* Delete my account and data (required by the App Store and Google Play, and expected by privacy law).
+   What it does, in order: erases the synced vault on the server, removes the Apple/Google sign-in link, leaves shared
+   groups (other people keep their copy), then erases everything stored on this device and restarts.
+   It does not cancel a paid plan: the plan lives with Stripe, so the screen sends you to "Manage plan" first. */
+
+const ACC = { open: false, busy: false, err: '', typed: '' };
+
+function accRow() {
+  return `<div class="setrow"><div class="si" style="--c:#D92D20">${ms('delete')}</div><div class="grow"><div class="st">Delete my account and data</div><div class="sd">Erases your synced data from our server and everything on this device. This can’t be undone.</div></div><button class="gbtn sm danger" data-a="accdelete">Delete</button></div>`;
+}
+function accModal() {
+  const paid = typeof isPro === 'function' && isPro(), synced = !!(S.sync && S.sync.key), shared = S.groups.filter(g => g.share).length;
+  const ok = ACC.typed.trim().toUpperCase() === 'DELETE' && !ACC.busy;
+  return `<div class="modal"><div class="mpanel" style="max-width:460px" role="dialog" aria-label="Delete my account and data"><div class="mhd"><b class="grow">Delete my account and data</b>${ACC.busy ? '' : `<button class="icon" data-a="accclose" aria-label="Close">${ms('close')}</button>`}</div><div class="mbd">
+    <div class="muted" style="margin-bottom:10px">This permanently erases:</div>
+    <ul class="perks" style="margin:0 0 12px;padding-left:18px"><li>every group, expense, friend and setting on this device</li>${synced ? '<li>your synced copy on the Owestar server, and your Apple or Google sign-in link</li>' : ''}${shared ? `<li>your place in ${shared} shared group${shared === 1 ? '' : 's'}. Other people keep their copy.</li>` : ''}</ul>
+    ${paid ? `<div class="warnbox" style="margin:0 0 12px">${ms('info', 18)}<span>Your paid plan isn’t cancelled automatically. <button class="lnk" data-a="proportal" style="padding:0">Manage or cancel it first</button>, or you’ll keep being billed.</span></div>` : ''}
+    <div class="faint" style="margin-bottom:12px">Want a copy first? <button class="lnk" data-a="backup" style="padding:0">Download a backup</button>.</div>
+    <label class="flabel" for="acc-t">Type DELETE to confirm</label>
+    <input class="field" id="acc-t" value="${esc(ACC.typed)}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin:0 0 10px" ${ACC.busy ? 'disabled' : ''}>
+    ${ACC.err ? `<div class="ferr" role="alert">${esc(ACC.err)}</div>` : ''}
+    <div class="actions" style="justify-content:flex-end"><button class="gbtn" data-a="accclose" ${ACC.busy ? 'disabled' : ''}>Cancel</button><button class="gbtn pro danger" data-a="accgo" ${ok ? '' : 'disabled'}>${ACC.busy ? '<span class="spin"></span> Deleting…' : ms('delete') + ' Delete everything'}</button></div></div></div></div>`;
+}
+async function accDelete() {
+  ACC.busy = true; ACC.err = ''; render();
+  try {
+    if (S.sync && S.sync.key) {
+      if (!NET.online) throw new Error('You’re offline. Connect to the internet so your synced data is erased too.');
+      const v = await vault();
+      const r = await api(`/v/${v.id}`, 'DELETE');
+      if (r.status !== 200) throw new Error('The server couldn’t erase your data. Please try again.');
+      if ((S.sync.linked || []).length) { try { await fetchT(syncServer() + '/auth/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ vid: v.id }) }, 12000); } catch (e) { /* the link holds only a locked key for a vault that no longer exists */ } }
+    }
+    for (const c of (S.chats || [])) { const cur = typeof CONN !== 'undefined' && CONN[c.id]; if (cur && cur.ws) { cur.ws.onclose = null; try { cur.ws.close(); } catch (e) { /* closed */ } } }
+    await accWipeLocal();
+    location.reload();
+  } catch (e) { ACC.busy = false; ACC.err = e && e.message && !/^(Failed|Network|Load)/.test(e.message) ? e.message : 'Couldn’t reach the server. Check your connection and try again.'; render(); }
+}
+async function accWipeLocal() {
+  try { Object.keys(localStorage).filter(k => k.startsWith('owestar')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); } catch (e) { /* ignore */ }
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* ignore */ }
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* ignore */ }
+  window.onSaved = null; window.beforeSave = null; window.save = () => {};   // nothing may write the data back before the restart
+}
+{ const _st = settingsScreen; settingsScreen = function () { const h = _st.apply(this, arguments); if (typeof h !== 'string' || h.includes('Delete my account and data')) return h; return h.replace('data-a="wipe">Erase</button></div>', 'data-a="wipe">Erase</button></div>' + accRow()); }; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
+  if (a === 'accdelete') { e.stopPropagation(); ACC.typed = ''; ACC.err = ''; ACC.busy = false; modal = { kind: 'html', html: accModal }; render(); setTimeout(() => document.getElementById('acc-t')?.focus(), 40); }
+  else if (a === 'accclose') { e.stopPropagation(); if (!ACC.busy) { modal = null; render(); } }
+  else if (a === 'accgo') { e.stopPropagation(); if (ACC.typed.trim().toUpperCase() === 'DELETE') accDelete(); }
+}, true);
+document.addEventListener('input', e => { if (e.target && e.target.id === 'acc-t') { ACC.typed = e.target.value; const b = document.querySelector('[data-a=accgo]'); if (b) b.disabled = ACC.typed.trim().toUpperCase() !== 'DELETE' || ACC.busy; } }, true);
+
+// One gentle reminder to save the account key, the only way back in after losing every device.
+setInterval(() => { try { if (S.sync && S.sync.key && !S.settings.keyNudged && !document.hidden && S.sync.last) { S.settings.keyNudged = true; save(); say('Sync is on. Save your account key (Settings → Your account). It’s the only way back in if you lose your phone.', null, { icon: 'key' }); } } catch (e) { /* ignore */ } }, 20000);
 
 </script>
 <script>

@@ -13,7 +13,8 @@ img{border-radius:18px}h1{font-family:Fraunces,Georgia,serif;font-size:30px;lett
 </style></head><body><div class="card" id="c">
 <img src="icon-192.png" width="72" height="72" alt="">
 <h1 id="t">You're invited to a chat</h1><div class="sub" id="s">Owestar keeps the tally, so friends stay friends.</div>
-<a class="btn" id="open" href="#">Open in Owestar</a>
+<a class="btn" id="web" href="#">Join in your browser</a>
+<a class="ghost" id="open" href="#" style="text-decoration:none;text-align:center">Open in the Owestar app</a>
 <button class="ghost" id="copy">Copy invite link</button>
 <ol class="steps"><li>Don't have Owestar? <a href="./#get">Get it free</a>.</li><li>Open Owestar, go to <b>Messages</b>, paste the invite link and press <b>Join</b>.</li></ol>
 <div class="lock">🔒 Chats are end-to-end encrypted. Only people with this link can read them.</div>
@@ -21,8 +22,8 @@ img{border-radius:18px}h1{font-family:Fraunces,Georgia,serif;font-size:30px;lett
 <script>
 const h=location.hash.slice(1);
 try{const b=h.replace(/-/g,'+').replace(/_/g,'/');const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b+'==='.slice((b.length+3)%4)),c=>c.charCodeAt(0))));
-document.getElementById('t').textContent=d.t==='duo'?(d.f?d.f+' wants to chat':"You're invited to a chat"):'Join '+(d.n||'the group chat');
-document.getElementById('s').textContent=(d.f?d.f+' invited you':'You were invited')+(d.t==='duo'?' to chat on Owestar.':' to the group chat on Owestar.');}catch(e){document.getElementById('t').textContent='This invite link looks incomplete';}
-document.getElementById('open').href='owestar://join#'+h;
+var G=d.t==='gshare';if(G){document.getElementById('t').textContent='Join '+(d.n||'the group');document.getElementById('s').textContent=(d.f?d.f+' invited you':'You were invited')+' to split expenses together. No account needed.';document.querySelector('.steps').innerHTML='<li>Tap <b>Join in your browser</b>, then pick which person you are.</li><li>Want it on your phone? <a href="./#get">Get Owestar free</a> and open this link there.</li>';document.querySelector('.lock').textContent='\ud83d\udd12 Everything in the group is end-to-end encrypted. Only people with this link can open it.';}else{document.getElementById('t').textContent=d.t==='duo'?(d.f?d.f+' wants to chat':"You're invited to a chat"):'Join '+(d.n||'the group chat');}
+if(!G)document.getElementById('s').textContent=(d.f?d.f+' invited you':'You were invited')+(d.t==='duo'?' to chat on Owestar.':' to the group chat on Owestar.');}catch(e){document.getElementById('t').textContent='This invite link looks incomplete';}
+document.getElementById('open').href='owestar://join#'+h;document.getElementById('web').href='app/#join='+h;
 document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(location.href);e.target.textContent='Copied!'}catch(x){prompt('Copy this link',location.href)}};
 </script></body></html>

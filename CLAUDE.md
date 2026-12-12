@@ -108,6 +108,8 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
     auto-rotate, cross-fade, clock via Intl (real local zone, 12/24h), NY/London/Tokyo clocks, editable bill progress line, settings panel, adaptive quality.
     Settings live in `S.settings.sv`. Entry points are unchanged: `startSaver()`, `stopSaver()`, `data-a="saverstart"`.
   - **island.js**: Owestar Island. A black pill that grows out of the iPhone Dynamic Island (overlays it), hangs under the notch on older iPhones, and is a notch tab at the top of the Mac window. Shows the balance, flashes toasts, expands to Add expense / Settle up / Scan. Setting `S.settings.island` auto|on|off. In the phone previews it draws on the shell's simulated island. Safe areas (`--sat/--sab/--sal/--sar`) live at the end of quiet.css.
+  - **join.js**: shared groups. Invite by link or QR (`gsStart`, `gsLink`), join with no account (`joinInvite` for `t:'gshare'` links, `gsJoinNow`), per-group encrypted vault sync with item-by-item merge (`gsPull`/`gsPush`/`gsPollAll`, every 20 s, on focus and when back online), "Sam added Dinner" heads-ups (`gsActivity`), deletions travel (`S.tombG`). `S.mine[groupId]` says which member is you, and `me(g)` reads it. The web app opens invites from `/app/#join=<blob>`.
+  - **account.js**: Delete my account and data (erases the vault via `DELETE /v/<id>`, `POST /auth/forget`, then wipes the device), plus the one-time "save your account key" reminder.
   - **quiet.js**: the Quiet design home.
   - **motion.js**: transitions, haptics, FLIP sliders, sheets.
   - **notify.js**: notifications and reminders. `checkReminders` skips the demo.
@@ -211,6 +213,9 @@ Needs `pip install playwright && playwright install chromium`. Tests use Google 
 | `features13.py` | features | 29/29 |
 | `resilience.py`, `offline_chat.py`, `sweep.py` | resilience, offline chat, styles × screens sweep | passing |
 | `landing_test.py` | the website | 16/16 |
+| `launch_test.py` | lost-phone restore with the account key, shared groups by link, two people editing, offline add and sync, account deletion | 16/16 |
+| `pay_links_test.py`, `paylinks_test.js` | Venmo/PayPal/Cash App links and one-tap record | 8/8 |
+| `post_launch_test.py` | trip exchange rates, repeats without duplicates, Splitwise import on welcome | 8/8 |
 | `smoke2.js` | Electron smoke test: `xvfb-run -a npx electron --no-sandbox test/smoke2.js` | passing |
 
 Test hooks:

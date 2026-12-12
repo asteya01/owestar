@@ -26,10 +26,12 @@ const LOGO = (s, live) => `<span class="flogo" aria-hidden="true" style="width:$
 
 // Payment methods. Owestar never holds money: it opens the payment app with the amount filled in, then records the payment.
 const enc = encodeURIComponent;
+// People paste a profile link or a handle with spaces; keep just the name so the pay link always opens the right person.
+const payHandle = (h, strip) => String(h || '').trim().replace(strip, '').split(/[?#\/]/)[0].trim();
 const PAY = {
-  venmo: { label: 'Venmo', color: '#008CFF', hint: '@username', link: (h, a, n) => `https://venmo.com/${enc(h.replace(/^@/, ''))}?txn=pay&amount=${a}&note=${enc(n)}` },
-  paypal: { label: 'PayPal', color: '#003087', hint: 'PayPal.Me name', link: (h, a) => `https://paypal.me/${enc(h.replace(/^.*paypal\.me\//i, ''))}/${a}` },
-  cashapp: { label: 'Cash App', color: '#00C244', hint: '$cashtag', link: (h, a) => `https://cash.app/$${enc(h.replace(/^\$/, ''))}/${a}` },
+  venmo: { label: 'Venmo', color: '#008CFF', hint: '@username', link: (h, a, n) => `https://venmo.com/${enc(payHandle(h, /^https?:\/\/(www\.)?venmo\.com\/(u\/)?/i).replace(/^@/, ''))}?txn=pay&amount=${a}&note=${enc(n)}` },
+  paypal: { label: 'PayPal', color: '#003087', hint: 'PayPal.Me name', link: (h, a) => `https://paypal.me/${enc(payHandle(h, /^(https?:\/\/)?(www\.)?paypal\.(me|com\/paypalme)\//i))}/${a}` },
+  cashapp: { label: 'Cash App', color: '#00C244', hint: '$cashtag', link: (h, a) => `https://cash.app/$${enc(payHandle(h, /^(https?:\/\/)?cash\.app\//i).replace(/^\$/, ''))}/${a}` },
   revolut: { label: 'Revolut', color: '#191C1F', hint: 'revolut.me name', link: (h) => `https://revolut.me/${enc(h.replace(/^@/, ''))}` },
   monzo: { label: 'Monzo', color: '#FF4F40', hint: 'monzo.me name', link: (h, a, n) => `https://monzo.me/${enc(h)}/${a}?d=${enc(n)}` },
   upi: { label: 'UPI', color: '#5F259F', hint: 'name@bank', link: (h, a, n) => `upi://pay?pa=${enc(h)}&am=${a}&tn=${enc(n)}&cu=INR` },
@@ -174,7 +176,7 @@ let route = { v: S.welcomed ? 'home' : 'welcome' }, sheet = null, modal = null, 
 let plan = 'year', range = 'month', searching = false, query = '', fquery = '';
 const G = () => S.groups.find(g => g.id === route.g);
 const name = (g, id) => (g.members.find(m => m.id === id) || { name: 'Someone' }).name;
-const me = g => g.members[0].id;
+const me = g => { const m = S.mine && S.mine[g.id]; return m && g.members.some(x => x.id === m) ? m : g.members[0].id; };
 const share = (e, id) => { try { return splitAmount(e.amount, e.type, e.values)[id] || 0; } catch (err) { return 0; } };
 const paidBy = (e, id) => payersOf(e)[id] || 0;
 const effect = (e, id) => paidBy(e, id) - share(e, id);
@@ -250,6 +252,8 @@ function welcome() {
       <div class="ordiv"><span>or sign up to sync your devices</span></div>
       ${typeof socialButtons === 'function' ? socialButtons() : ''}
       <button class="gbtn wide-btn ghost" data-a="linkcode" style="margin-top:10px">${ms('devices')} I already use ${BRAND}</button>
+      <label class="gbtn wide-btn ghost" style="margin-top:8px;cursor:pointer">${ms('swap_horiz')} Switching from Splitwise? Import a group<input type="file" id="s-import" accept=".csv,text/csv" hidden></label>
+      <div class="faint" style="text-align:center;margin-top:6px">In Splitwise, open a group, choose Export as spreadsheet, then pick the file here.</div>
       <div class="faint" style="text-align:center;margin-top:14px">No account or password needed to start. Your data stays on your devices.</div></div></div></div>`;
 }
 
@@ -425,7 +429,7 @@ function addScreen() {
     <div class="card" style="text-align:center;padding:22px 20px 16px">
       <div style="display:flex;justify-content:center;margin-bottom:6px">${tile(form.cat, 52)}</div>
       <div class="amountbox"><button class="curbtn" data-a="pickcur" title="Paid in another currency?">${esc(foreign ? (CURRENCIES[form.cur] || form.cur + ' ') : g.cur)}${ms('keyboard_arrow_down', 16)}</button><input class="field big" id="f-amount" inputmode="decimal" enterkeyhint="next" placeholder="0.00" aria-label="Amount" value="${esc(form.amountRaw != null ? form.amountRaw : form.amount)}" autocomplete="off">${calcHint(form.amountRaw, (G() || {}).cur)}</div>
-      ${foreign ? `<div class="fxrow"><span>1 ${esc(form.cur)} =</span><input class="field mini" id="f-rate" inputmode="decimal" placeholder="rate" value="${esc(form.rate)}" aria-label="Exchange rate"><span>${esc(groupCode(g))}</span><button class="gbtn sm tonal" data-a="getrate">${ms('sync_alt', 16)} Today's rate</button>${amt > 0 ? `<b class="num">= ${esc(formatMoney(amt, g.cur))}</b>` : ''}</div><div class="faint" style="margin-bottom:8px">Everyone settles in ${esc(groupCode(g))}, so no one has to do the conversion.</div>` : ''}
+      ${foreign ? `<div class="fxrow"><span>1 ${esc(form.cur)} =</span><input class="field mini" id="f-rate" inputmode="decimal" placeholder="rate" value="${esc(form.rate)}" aria-label="Exchange rate"><span>${esc(groupCode(g))}</span><button class="gbtn sm tonal" data-a="getrate">${ms('sync_alt', 16)} Today's rate</button>${amt > 0 ? `<b class="num">= ${esc(formatMoney(amt, g.cur))}</b>` : ''}</div><div class="faint" style="margin-bottom:8px">Everyone settles in ${esc(groupCode(g))}, so no one has to do the conversion.</div>${(() => { const lk = (g.rates || {})[form.cur]; return lk && +lk === +form.rate ? `<div class="faint" style="margin-bottom:8px">${ms('lock', 14)} Trip rate: 1 ${esc(form.cur)} = ${esc(String(lk))} ${esc(groupCode(g))} for every expense in this group. <button class="lnk" data-a="rateunlock" style="padding:0">Unlock</button></div>` : `<div style="margin-bottom:10px"><button class="chip" data-a="ratelocktog" aria-pressed="${!!form.ratelock}" style="padding:4px 12px">${ms('lock', 14)} Use this rate for the whole trip</button></div>`; })()}` : ''}
       <input class="field descin" id="f-desc" enterkeyhint="done" placeholder="What was it for?" aria-label="What was it for?" value="${esc(form.desc)}" autocomplete="off" style="margin:8px 0 12px">
       <div class="chips" role="group" aria-label="Category">${[...new Set([form.cat, ...QUICK_CATS])].map(k => `<button class="chip" style="--cc:${catOf(k).color}" data-a="cat" data-c="${k}" aria-pressed="${form.cat === k}">${tile(k, 24)}${esc(catOf(k).label)}</button>`).join('')}<button class="chip" data-a="allcats">${ms('apps', 18)} All categories</button></div>
     </div>
@@ -448,7 +452,7 @@ function addScreen() {
     <div class="sec">Details</div>
     <div class="card"><label class="row" style="cursor:pointer;margin-bottom:12px"><span class="muted grow" style="font-size:14px">Date</span><input type="date" id="f-date" value="${esc(form.date)}" class="datein"></label>
       <textarea class="field" id="f-notes" placeholder="Notes (optional)" aria-label="Notes" style="margin-bottom:10px">${esc(form.notes)}</textarea>
-      ${form.id ? '' : `<label class="row" style="margin-bottom:12px"><span class="muted grow" style="font-size:14px">${ms('event_repeat', 16)} Repeat</span><select id="f-repeat" class="datein">${[['', 'Never'], ...Object.entries(EVERY).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<option value="${k}" ${(form.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      ${form.id && ((G() || { expenses: [] }).expenses.find(x => x.id === form.id) || {}).repeatOf ? '' : `<label class="row" style="margin-bottom:12px"><span class="muted grow" style="font-size:14px">${ms('event_repeat', 16)} Repeat</span><select id="f-repeat" class="datein">${[['', 'Never'], ...Object.entries(EVERY).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<option value="${k}" ${(form.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <div class="actions"><label class="gbtn sm" style="cursor:pointer">${ms('attach_file')} ${form.receipt ? 'Replace receipt' : 'Attach receipt'}<input type="file" id="f-receipt" accept="image/*" hidden></label>${form.receipt ? `<button class="gbtn sm" data-a="viewreceipt">${ms('image')} View receipt</button>` : ''}</div></div>
     ${form.id ? expenseTalk(g, g.expenses.find(x => x.id === form.id)) : ''}
     ${form.id ? `<div class="formfoot" style="justify-content:center"><button class="gbtn sm" data-a="dupform">${ms('content_copy')} Duplicate</button><button class="gbtn sm danger" data-a="delform">${ms('delete')} Delete expense</button></div>` : ''}
@@ -980,6 +984,7 @@ function saveExpense(dup, force) {
   Object.keys(values).forEach(k => values[k] <= 0 && delete values[k]);
   const payers = form.multi ? Object.fromEntries(Object.entries(form.paid).map(([k, x]) => [k, parseMoney(x) || 0]).filter(([, x]) => x > 0)) : { [form.paidBy]: amt };
   const e = { id: dup ? uid() : (form.id || uid()), desc: form.desc.trim(), amount: amt, payers, type, values, unit, adj, date: form.date ? new Date(form.date + 'T12:00').getTime() : Date.now(), cat: form.cat, notes: form.notes.trim(), receipt: form.receipt || null, items: form.items || null, extras: form.extras || null, origCur: foreign ? form.cur : null, origAmount: foreign ? parseMoney(form.amount) : null, rate: foreign ? parseFloat(form.rate) : null };
+  if (foreign && form.ratelock && +form.rate > 0) { g.rates = { ...(g.rates || {}), [form.cur]: +form.rate }; g.upd = Date.now(); }
   const i = g.expenses.findIndex(x => x.id === e.id);
   // Every change is written down, so nothing about an expense ever changes silently.
   const who = (typeof myName === 'function' && myName()) || 'You', old = i >= 0 ? g.expenses[i] : null;
@@ -988,7 +993,7 @@ function saveExpense(dup, force) {
   if (old && old.comments) e.comments = old.comments;
   if (i >= 0) g.expenses[i] = e; else g.expenses.push(e);
   if (form.makeDef && !(form.type in MORE_TYPES)) { g.defSplit = { type: form.type, inc: { ...form.inc }, v: { ...form.v } }; }
-  if (form.repeat && !form.id && !dup) { (g.repeats = g.repeats || []).push({ id: uid(), desc: e.desc, amount: e.amount, payers: e.payers, type: e.type, values: e.values, unit: e.unit, adj: e.adj, cat: e.cat, every: form.repeat, next: nextDate(e.date, form.repeat) }); e.repeatOf = g.repeats[g.repeats.length - 1].id; }
+  if (form.repeat && !dup && !(form.id && (g.expenses.find(x => x.id === form.id) || {}).repeatOf)) { (g.repeats = g.repeats || []).push({ id: uid(), desc: e.desc, amount: e.amount, payers: e.payers, type: e.type, values: e.values, unit: e.unit, adj: e.adj, cat: e.cat, every: form.repeat, next: nextDate(e.date, form.repeat) }); e.repeatOf = g.repeats[g.repeats.length - 1].id; }
   save(); budgetCheck(g, spentBefore); postExpenseToChat(g, e, i >= 0); const back_ = route.from && route.from.v === 'chat' ? route.from : { v: 'group', g: g.id }; go(back_); say(dup ? `Added another “${e.desc}” to ${g.name}` : i >= 0 ? `Saved changes to “${e.desc}”` : `Added “${e.desc}” to ${g.name}`);
 }
 function catSheet() {
@@ -1040,7 +1045,9 @@ app.addEventListener('click', ev => {
   if (a === 'sharegroup') { const sg = (modal && modal.g && S.groups.find(x => x.id === modal.g)) || G(); return openShare(sg); }
   if (a === 'copyshare') return copy(modal.link, 'Link copied. Paste it in your group chat.');
   if (a === 'copysummary') return copy(summary(S.groups.find(x => x.id === modal.g)), 'Summary copied.');
-  if (a === 'pickcur') { const gc = groupCode(g); sheet = { title: 'Paid in which currency?', opts: [gc, ...Object.keys(CURRENCIES).filter(c => c !== gc)].map(c => ({ html: `<b style="width:44px">${c}</b><span class="grow">${esc(CURRENCIES[c].trim())}</span>${c === gc ? '<span class="faint">group currency</span>' : ''}`, fn: () => { if (form.cur !== c) { form.cur = c; form.rate = ''; if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } } })) }; return render(); }
+  if (a === 'pickcur') { const gc = groupCode(g); sheet = { title: 'Paid in which currency?', opts: [gc, ...Object.keys(CURRENCIES).filter(c => c !== gc)].map(c => ({ html: `<b style="width:44px">${c}</b><span class="grow">${esc(CURRENCIES[c].trim())}</span>${c === gc ? '<span class="faint">group currency</span>' : ''}`, fn: () => { if (form.cur !== c) { form.cur = c; form.rate = ''; const lk = (g.rates || {})[c]; if (lk) form.rate = String(lk); else if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } } })) }; return render(); }
+  if (a === 'ratelocktog') { form.ratelock = !form.ratelock; render(); return; }
+  if (a === 'rateunlock') { if (g.rates) { delete g.rates[form.cur]; g.upd = Date.now(); } form.ratelock = false; save(); render(); return; }
   if (a === 'getrate') { const gc = groupCode(g), from = form.cur; t.disabled = true; fxRate(from, gc).then(r => { if (form && form.cur === from && r) { form.rate = String(+(+r).toFixed(6)); render(); } }).catch(() => { say("Couldn't fetch a rate. Type it in."); render(); }); return; }
   if (a === 'rmmember') { const eg = S.groups.find(x => x.id === form.id), i = eg.members.findIndex(m => m.id === t.dataset.id); const [rm] = eg.members.splice(i, 1); save(); say(`Removed ${rm.name} from ${eg.name}`, () => { eg.members.splice(i, 0, rm); save(); }); return; }
   if (a === 'back') back();
@@ -1223,7 +1230,7 @@ app.addEventListener('change', async ev => {
   if (t.id === 's-restore' && t.files[0]) { try { const d = JSON.parse(await t.files[0].text()); if (!d.groups) throw new Error('not a backup'); S = d; S.settings = Object.assign(demo().settings, S.settings || {}); S.friends = S.friends || []; S.me = S.me || { name: 'You', pay: {} }; S.me.pay = S.me.pay || {}; syncFriends(); save(); go({ v: 'home' }); say('Backup restored'); } catch (e) { say('That file is not an Owestar backup.'); } }
   if (t.id === 's-import' && t.files[0]) {
     try { const nm = t.files[0].name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ').replace(/\s*\d{4}.*$/, '').trim(); const { g, n, skipped } = importSplitwise(await t.files[0].text(), nm || undefined);
-      const done = () => { S.groups.unshift(g); syncFriends(); save(); go({ v: 'group', g: g.id }); say(`Imported ${n} expense${n === 1 ? '' : 's'} into ${g.name}${skipped ? ` (${skipped} rows skipped)` : ''}`); };
+      const done = () => { S.welcomed = true; S.groups.unshift(g); syncFriends(); save(); go({ v: 'group', g: g.id }); say(`Imported ${n} expense${n === 1 ? '' : 's'} into ${g.name}${skipped ? ` (${skipped} rows skipped)` : ''}`); };
       sheet = { title: 'Which one of these is you?', opts: g.members.map(m => ({ html: `${av(m.name, 1)}<span>${esc(m.name)}</span>`, fn: () => { claimMe(g, m.id); setTimeout(done); } })) }; render(); }
     catch (e) { say(e.message); }
   }

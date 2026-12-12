@@ -93,3 +93,6 @@ One anchor (Quiet/minimalist), one signature (the balance line: owed vs owe draw
 
 ## Dec 11, 2026: Owestar Island and safe areas
 island.js (Dynamic Island pill, notch tab on Mac), safe-area insets for notch, home indicator and landscape, black-translucent status bar for the installed iPhone app, old asterisk logo removed from the phone-preview side panel. Backup tag: backup-before-island.
+
+## Dec 11, 2026: launch list
+Shared groups (invite link + QR, join with no account, live encrypted sync), delete account and data (server DELETE + auth forget), pay-handle cleanup and tests, trip exchange rates, repeating expenses on existing items and without cross-device duplicates, Splitwise import on the welcome screen, Island on/off only on supported devices. Server needs a redeploy. Backup tag: backup-before-launch-list.

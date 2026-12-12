@@ -107,10 +107,14 @@ export async function handleAuth(req, env, url) {
     return json(r);
   }
   if (path === 'claim' && req.method === 'POST') {
-    const { state, key } = await req.json().catch(() => ({}));
+    const { state, key, vid } = await req.json().catch(() => ({}));
     if (!isState(state) || !isKey(key)) return json({ error: 'bad_request' }, 400);
-    const r = await call('claim', { state, sealed: await seal(env.AUTH_SECRET, key) });
+    const r = await call('claim', { state, sealed: await seal(env.AUTH_SECRET, key), vid: /^[a-f0-9]{32}$/.test(vid || '') ? vid : '' });
     return json(r, r.ok ? 200 : 409);
+  }
+  if (path === 'forget' && req.method === 'POST') {
+    const { vid } = await req.json().catch(() => ({}));
+    return json(await call('forget', { vid }));
   }
   return json({ error: 'not_found' }, 404);
 }
@@ -119,6 +123,7 @@ export class Ids {
   constructor(state) {
     this.sql = state.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS ident (who TEXT PRIMARY KEY, sealed TEXT, created INTEGER, seen INTEGER)');
+    try { this.sql.exec('ALTER TABLE ident ADD COLUMN vid TEXT'); } catch (e) { /* column already there */ }
     this.sql.exec('CREATE TABLE IF NOT EXISTS pend (state TEXT PRIMARY KEY, provider TEXT, nonce TEXT, created INTEGER, who TEXT, status TEXT, email TEXT, is_new INTEGER, taken INTEGER DEFAULT 0)');
   }
   one(q, ...a) { const r = [...this.sql.exec(q, ...a)]; return r[0] || null; }
@@ -149,10 +154,11 @@ export class Ids {
     if (op === 'claim') {
       if (!p || p.status !== 'done' || !p.is_new || p.taken || now - p.created > 2 * TTL) return out({ ok: false, error: 'not_claimable' });
       if (this.one('SELECT who FROM ident WHERE who = ?', p.who)) return out({ ok: false, error: 'already_linked' });
-      this.sql.exec('INSERT INTO ident (who, sealed, created, seen) VALUES (?,?,?,?)', p.who, d.sealed, now, now);
+      this.sql.exec('INSERT INTO ident (who, sealed, created, seen, vid) VALUES (?,?,?,?,?)', p.who, d.sealed, now, now, d.vid || null);
       this.sql.exec('UPDATE pend SET taken = 1 WHERE state = ?', d.state);
       return out({ ok: true });
     }
+    if (op === 'forget') { if (!/^[a-f0-9]{32}$/.test(d.vid || '')) return out({ ok: false }); this.sql.exec('DELETE FROM ident WHERE vid = ?', d.vid); return out({ ok: true }); }
     return out({ error: 'op' });
   }
 }

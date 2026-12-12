@@ -46,3 +46,9 @@ Option 2 is the fastest way to a first release. Tell Claude Code "hide the upgra
 ## Before you submit
 - Replace `hello@owestar.app` with an email you read (search for it in `cf/build/pages.py`).
 - Run the app on a real phone once (TestFlight on iPhone, an internal test track on Android).
+
+## Things that need the native store apps (the web app can't do these)
+- **Push when the app is closed** ("Sam added Dinner"). The web app already tells you the moment you open it, and shows a notification while it's running in the background. For true push, add Capacitor's Push Notifications plugin (Apple APNs key + Firebase for Android). The server then needs one small job: when a shared-group vault changes (`PUT /v/<id>`), send a silent "something changed" ping to the group's registered devices. Nothing readable needs to be in the ping, so end-to-end encryption stays intact.
+- **Home-screen widget with your balance** (WidgetKit on iPhone, Glance on Android). It reads a small number the app writes to shared storage each time it syncs.
+- **Real Dynamic Island Live Activity** (a settle-up in progress that stays after you leave the app). Needs ActivityKit in the iPhone app. The in-app Owestar Island pill is the web version of this.
+- **Account deletion** (required by both stores) is in Settings → Delete my account and data. The server must be redeployed (`bash deploy.sh`) so it can erase the synced vault and the Apple/Google link.

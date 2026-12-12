@@ -175,7 +175,7 @@ settingsScreen = function () {
 };
 function extrasClick(a, t) {
   if (saverClick(a)) return true;
-  if (a === 'pickcur') { const g = G(), gc = groupCode(g); currencyModal('Paid in which currency?', form.cur || gc, c => { if (form.cur !== c) { form.cur = c; form.rate = ''; if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } }, (form.cur || gc) === gc ? 'group currency' : ''); return true; }
+  if (a === 'pickcur') { const g = G(), gc = groupCode(g); currencyModal('Paid in which currency?', form.cur || gc, c => { if (form.cur !== c) { form.cur = c; form.rate = ''; const lk = (g.rates || {})[c]; if (lk) form.rate = String(lk); else if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } }, (form.cur || gc) === gc ? 'group currency' : ''); return true; }
   if (a === 'curpick') { const fn = modal && modal.pick; modal = null; if (fn) fn(t.dataset.c); render(); return true; }
   if (a === 'lockon' || a === 'lockchange') { lockModal(); return true; }
   if (a === 'lockoff') { delete S.settings.lock; save(); render(); say('App lock is off'); return true; }

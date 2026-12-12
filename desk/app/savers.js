@@ -14,7 +14,8 @@ function runRepeats() {
   S.groups.forEach(g => (g.repeats || []).forEach(r => {
     let guard = 0;
     while (r.next <= Date.now() && guard++ < 60) {
-      g.expenses.push({ id: uid(), desc: r.desc, amount: r.amount, payers: r.payers, type: r.type, values: r.values, unit: r.unit || null, adj: r.adj || null, date: r.next, cat: r.cat, notes: '', repeatOf: r.id, hist: [{ ts: Date.now(), by: 'Owestar', what: `Added automatically (${EVERY[r.every][0].toLowerCase()})` }] });
+      if (g.expenses.some(x => x.id === 'r' + r.id + '-' + r.next)) { r.next = nextDate(r.next, r.every); continue; }   // another device already added this one
+      g.expenses.push({ id: 'r' + r.id + '-' + r.next, desc: r.desc, amount: r.amount, payers: r.payers, type: r.type, values: r.values, unit: r.unit || null, adj: r.adj || null, date: r.next, cat: r.cat, notes: '', repeatOf: r.id, hist: [{ ts: Date.now(), by: 'Owestar', what: `Added automatically (${EVERY[r.every][0].toLowerCase()})` }] });
       r.next = nextDate(r.next, r.every); added++;
     }
   }));

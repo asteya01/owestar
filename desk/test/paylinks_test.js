@@ -1,0 +1,12 @@
+const fs=require('fs');const src=fs.readFileSync('/home/claude/owestar/desk/app/app.js','utf8');
+const m=src.match(/const enc = encodeURIComponent;[\s\S]*?const PAYKEYS/)[0].replace('const PAYKEYS','');
+const PAY=eval('(function(){'+m+';return PAY})()');
+const t=(k,h,e)=>{const o=PAY[k].link(h,'12.50','Lake trip on Owestar');console.log(o===e?'ok  ':'FAIL',k,h,'->',o)};
+t('venmo','@sam-rivera','https://venmo.com/sam-rivera?txn=pay&amount=12.50&note=Lake%20trip%20on%20Owestar');
+t('venmo','https://venmo.com/u/Sam-Rivera?x=1','https://venmo.com/Sam-Rivera?txn=pay&amount=12.50&note=Lake%20trip%20on%20Owestar');
+t('paypal','samr','https://paypal.me/samr/12.50');
+t('paypal','https://www.paypal.me/samr','https://paypal.me/samr/12.50');
+t('paypal','https://www.paypal.com/paypalme/samr/5','https://paypal.me/samr/12.50');
+t('cashapp','$samr','https://cash.app/$samr/12.50');
+t('cashapp','https://cash.app/$samr','https://cash.app/$samr/12.50');
+t('monzo','samr','https://monzo.me/samr/12.50?d=Lake%20trip%20on%20Owestar');

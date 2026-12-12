@@ -7,7 +7,7 @@ const MAX = 1_400_000;            // largest message accepted (a photo snap is ~
 const KEEP = 90 * 864e5;          // ordinary messages are kept 90 days
 const MAX_TTL = 7 * 864e5;        // disappearing messages live at most 7 days
 
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, PUT, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, PUT, POST, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...CORS } });
 // "1.2.0" vs "1.10.0" compared number by number
 export const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
@@ -151,6 +151,8 @@ export class Vault {
       if (!slot) return no(404, 'not_found');
       return ok({ iv: slot.iv, c: slot.c, exp: slot.exp });
     }
+    // Account deletion: the vault (or a shared-group vault) is erased for good. The id is derived from a secret only the owner has.
+    if (req.method === 'DELETE') { this.wipe(); return ok({ deleted: true }); }
     const doc = this.get('doc') || { rev: 0 };
     if (req.method === 'GET') {
       const have = +url.searchParams.get('rev') || -1;

@@ -66,7 +66,7 @@ window.beforeSave = () => { if (track(true) && S.sync && S.sync.key) SY.dirty = 
 window.onSaved = () => { if (SY.dirty && S.sync && S.sync.key) { clearTimeout(SY.timer); SY.timer = setTimeout(push, 1500); } };
 
 // ---------- what gets synced, and how two copies combine ----------
-const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
+const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, mine: s.mine || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
 function mergeList(la, ra, keyOf, tomb, inner) {
   const map = new Map(); (la || []).forEach(x => map.set(x.id, x));
   (ra || []).forEach(r => { const l = map.get(r.id); if (!l) map.set(r.id, r); else if (inner) map.set(r.id, inner(l, r)); else if ((r.upd || 0) > (l.upd || 0)) map.set(r.id, r); });
@@ -84,6 +84,7 @@ function mergeInto(L, R) {
   L.friends = mergeList(L.friends, R.friends, f => 'f:' + f.id, tomb);
   const cats = new Map(); [...(L.customCats || []), ...(R.customCats || [])].forEach(c => cats.set(c.id || c.name || JSON.stringify(c), c)); L.customCats = [...cats.values()];
   if (R.me && ((R.me.upd || 0) > ((L.me && L.me.upd) || 0))) L.me = R.me;
+  L.mine = { ...(R.mine || {}), ...(L.mine || {}) };
   L.myDevs = [...new Set([...(L.myDevs || []), ...(R.myDevs || []), S.devId])];
   // Pro follows the account: a purchase on one device unlocks every device signed in to it.
   if (R.proId && (!L.pro || !L.pro.id)) { L.pro = { id: R.proId }; setTimeout(() => typeof refreshPro === 'function' && refreshPro(), 300); }
@@ -345,7 +346,7 @@ async function socialFinish(j) {
   try {                                                         // a new sign-in: file this device's account under it
     if (!S.welcomed) { S.welcomed = true; S.groups = S.groups || []; }
     await ensureAccount(SOC.server);
-    const r = await fetchT(`${SOC.server}/auth/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, key: S.sync.key }) }, 12000);
+    const r = await fetchT(`${SOC.server}/auth/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, key: S.sync.key, vid: (await vault()).id }) }, 12000);
     const k = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(k.error || 'claim');
     note(); modal = null; if (route.v === 'welcome') go({ v: 'home' }); else render();

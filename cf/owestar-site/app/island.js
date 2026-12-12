@@ -134,9 +134,12 @@ ${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:$
   { const _r = render; render = function () { const r = _r.apply(this, arguments); later(); return r; }; }
   { const _s = say; say = function (msg) { const r = _s.apply(this, arguments); try { if (typeof msg === 'string') flash(msg); } catch (e) { /* ignore */ } return r; }; }
   // settings row
+  // Offered only where the device has something to hug: a Dynamic Island, a notch, or the Mac app.
+  const supported = () => { try { const c = detect(); if (c) return true; } catch (e) { /* ignore */ } return /iP(hone|od)/.test(navigator.userAgent) && (probeH >= 40 || (screen.width >= 390 && screen.height >= 844 && !!S.settings)); };
   window.islandSettingsRow = () => {
-    const v = setting();
-    return `<div class="setrow"><div class="si" style="--c:#050611">${ms('bolt')}</div><div class="grow"><div class="st">Owestar Island</div><div class="sd">A live pill by the Dynamic Island, notch or Mac window top. Tap it for your balance and quick actions.</div></div><div class="seg inline" role="group" aria-label="Owestar Island">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, l]) => `<button data-a="islandset" data-k="${k}" aria-pressed="${v === k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
+    if (!supported() && setting() !== 'off') return '';
+    const on = setting() !== 'off';
+    return `<div class="setrow"><div class="si" style="--c:#050611">${ms('bolt')}</div><div class="grow"><div class="st">${PLATFORM === 'darwin' && typeof DESK !== 'undefined' && DESK ? 'Notch tab' : 'Dynamic Island'}</div><div class="sd">A live pill by the ${PLATFORM === 'darwin' && typeof DESK !== 'undefined' && DESK ? 'top of the window' : 'Dynamic Island or notch'}. Tap it for your balance and quick actions.</div></div><button class="toggle" data-a="islandset" data-k="${on ? 'off' : 'auto'}" aria-pressed="${on}" aria-label="Dynamic Island"><i></i></button></div>`;
   };
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-a="islandset"]'); if (!t) return; e.stopPropagation();
