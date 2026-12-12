@@ -66,7 +66,7 @@ window.beforeSave = () => { if (track(true) && S.sync && S.sync.key) SY.dirty = 
 window.onSaved = () => { if (SY.dirty && S.sync && S.sync.key) { clearTimeout(SY.timer); SY.timer = setTimeout(push, 1500); } };
 
 // ---------- what gets synced, and how two copies combine ----------
-const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, mine: s.mine || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
+const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], events: s.events || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, mine: s.mine || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
 function mergeList(la, ra, keyOf, tomb, inner) {
   const map = new Map(); (la || []).forEach(x => map.set(x.id, x));
   (ra || []).forEach(r => { const l = map.get(r.id); if (!l) map.set(r.id, r); else if (inner) map.set(r.id, inner(l, r)); else if ((r.upd || 0) > (l.upd || 0)) map.set(r.id, r); });
@@ -81,6 +81,7 @@ function mergeInto(L, R) {
   });
   L.groups.forEach(g => { g.members = mergeList(g.members, [], m => 'm:' + g.id + ':' + m.id, tomb); g.expenses = mergeList(g.expenses, [], e => 'e:' + e.id, tomb); });
   L.bills = mergeList(L.bills, R.bills, b => 'b:' + b.id, tomb);
+  L.events = mergeList(L.events || [], R.events || [], v => 'v:' + v.id, tomb);
   L.friends = mergeList(L.friends, R.friends, f => 'f:' + f.id, tomb);
   const cats = new Map(); [...(L.customCats || []), ...(R.customCats || [])].forEach(c => cats.set(c.id || c.name || JSON.stringify(c), c)); L.customCats = [...cats.values()];
   if (R.me && ((R.me.upd || 0) > ((L.me && L.me.upd) || 0))) L.me = R.me;

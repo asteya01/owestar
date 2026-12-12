@@ -55,7 +55,7 @@ if (typeof window.phoneBanner === 'function') { const _pb = window.phoneBanner; 
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 // ---------- screen transitions ----------
-const NAV_TOP = new Set(['home', 'groups', 'friends', 'owe', 'total', 'rent', 'settings', 'welcome', 'insights']);
+const NAV_TOP = new Set(['home', 'groups', 'friends', 'owe', 'total', 'rent', 'settings', 'welcome', 'insights', 'cal']);
 const depth = r => !r ? 0 : NAV_TOP.has(r.v) || (r.v === 'chat' && !r.c) ? 0 : ['add', 'settle', 'scan', 'why', 'edit'].includes(r.v) ? 2 : 1;
 const sameRoute = (a, b) => a && b && a.v === b.v && a.g === b.g && a.f === b.f && a.c === b.c && a.id === b.id;
 let ghostNow = null;

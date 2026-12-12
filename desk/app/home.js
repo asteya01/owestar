@@ -36,12 +36,13 @@ function homeNudge() {
   return { icon: 'verified', pos: 1, t: 'Everyone’s square', s: 'Nothing to chase today. Next dinner, you’ll be ready.', a: [['quickadd', 'Add expense']] };
 }
 function homeCards() {
+  if (!S.groups.length) return typeof pipOn === 'function' && pipOn() ? `<section class="hnext hello"><span class="hnic haspip">${pip(64, 'cheer')}</span><div class="grow"><b>Hi, I’m Pip.</b><span>Make a group and I’ll keep the tally. Trips, rent, dinners, anything shared.</span><div class="hnact"><button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">See how it works</button></div></div></section>` : '';
   const nd = homeNudge(); if (!nd) return '';
   const st = homeStats(), btn = ([a, l, pri, id]) => `<button class="gbtn ${pri ? 'pro' : 'ghost'} sm" data-a="${a}" ${a === 'ginvite' ? `data-g="${id}"` : a === 'nav' ? `data-v="${id}"` : id ? `data-id="${id}"` : ''}>${esc(l)}</button>`;
   const delta = st.n - st.nPrev, cell = (n, l) => `<div class="hcell"><b class="num">${n}</b><span>${l}</span></div>`;
   const tip = HOME_TIPS[Math.floor(Date.now() / 864e5) % HOME_TIPS.length];
   const tipBtn = tip[3] === 'invite' ? (S.groups[0] ? `<button class="lnk" data-a="ginvite" data-g="${S.groups[0].id}">${esc(tip[4])}</button>` : '') : tip[3] === 'bills' ? (S.groups.length ? `<button class="lnk" data-a="newbill" data-k="bill">${esc(tip[4])}</button>` : '') : tip[3] === 'groups' || tip[3] === 'settings' || tip[3] === 'owe' ? `<button class="lnk" data-a="nav" data-v="${tip[3]}">${esc(tip[4])}</button>` : `<button class="lnk" data-a="${tip[3]}">${esc(tip[4])}</button>`;
-  return `<section class="hnext ${nd.pos ? 'pos' : nd.neg ? 'neg' : ''}"><span class="hnic">${ms(nd.icon, 22)}</span><div class="grow"><b>${nd.t}</b><span>${nd.s}</span><div class="hnact">${nd.a.map(btn).join('')}</div></div></section>
+  return `<section class="hnext ${nd.pos ? 'pos' : nd.neg ? 'neg' : ''}"><span class="hnic ${typeof pipOn === 'function' && pipOn() ? 'haspip' : ''}">${typeof pipOn === 'function' && pipOn() ? pip(52, nd.pos ? 'cheer' : '') : ms(nd.icon, 22)}</span><div class="grow"><b>${nd.t}</b><span>${nd.s}</span><div class="hnact">${nd.a.map(btn).join('')}</div></div></section>
   <section class="hglance" aria-label="This month">${cell(st.n, st.n === 1 ? 'expense this month' : 'expenses this month')}${cell(st.paid, st.paid === 1 ? 'payment settled' : 'payments settled')}${st.square ? cell(st.square, st.square === 1 ? 'group square' : 'groups square') : cell(S.friends.length, S.friends.length === 1 ? 'friend' : 'friends')}${st.streak > 1 ? cell(st.streak + ' wk', 'keeping up') : cell(delta >= 0 ? '+' + delta : '−' + Math.abs(delta), 'vs last month')}</section>
   <section class="htip">${ms(tip[0], 20)}<div class="grow"><b>${esc(tip[1])}</b><span>${esc(tip[2])}</span></div>${tipBtn}</section>`;
 }

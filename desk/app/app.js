@@ -207,8 +207,8 @@ const tile = (cat, size, settle) => { const c = catOf(cat); const col = settle ?
 const badge = (g, size) => `<div class="badge" style="--c:${GCOLORS[g.color % GCOLORS.length]};width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px">${ms(GICONS[g.icon % GICONS.length], Math.round(size * .52))}</div>`;
 const balCell = (c, cur, you = true) => c === 0 ? `<div class="r"><div class="lab">settled up</div><div class="amt faint" style="font-size:14px">—</div></div>` :
   `<div class="r"><div class="lab">${c > 0 ? (you ? "you're owed" : 'gets back') : (you ? 'you owe' : 'owes')}</div><div class="amt ${c > 0 ? 'pos' : 'neg'}">${esc(formatMoney(Math.abs(c), cur))}</div></div>`;
-const TOP = ['home', 'groups', 'friends', 'activity', 'chat', 'rent', 'owe', 'total'];
-const NAV = [['home', 'Home', 'home'], ['friends', 'Friends', 'group'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
+const TOP = ['home', 'groups', 'friends', 'activity', 'chat', 'rent', 'cal', 'owe', 'total'];
+const NAV = [['home', 'Home', 'home'], ['friends', 'Friends', 'group'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['cal', 'Calendar', 'calendar_month'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
 function bar(title, back, extra = '', always = false) {
   return `<div class="bar">${back ? `<button class="icon" data-a="back" aria-label="Back" title="Back (Esc)">${ms('arrow_back_ios_new', 18)}</button>` : '<span class="barpad"></span>'}<h3 class="${always ? 'always' : ''}">${esc(title)}</h3><div class="baracts">${extra}</div></div>`;
 }
@@ -216,7 +216,7 @@ const large = t => `<h1 class="large">${esc(t)}</h1>`;
 const fab = (label, act, dis, icon = 'add') => `<button class="gbtn pro fab" data-a="${act}" ${dis ? 'disabled' : ''}>${ms(icon, 20)} ${esc(label)}</button>`;
 const body = (inner, narrow) => `<div class="body"><div class="content${narrow ? ' narrow' : ''}">${inner}</div></div>`;
 const chead = (title, act = '') => `<div class="chead"><h4>${esc(title)}</h4>${act}</div>`;
-const empty = (icon, title, text, btn = '') => `<div class="empty"><div class="eicon">${ms(icon)}</div><b>${esc(title)}</b><span>${esc(text)}</span>${btn ? `<div class="eact">${btn}</div>` : ''}</div>`;
+const empty = (icon, title, text, btn = '') => `<div class="empty"><div class="eicon${typeof pipFor === 'function' && pipFor(icon) ? ' haspip' : ''}">${(typeof pipFor === 'function' && pipFor(icon)) || ms(icon)}</div><b>${esc(title)}</b><span>${esc(text)}</span>${btn ? `<div class="eact">${btn}</div>` : ''}</div>`;
 
 // ---------- balances ----------
 // Your simplified debts with one friend, per group. n > 0: they owe you.
@@ -783,7 +783,7 @@ function topbar() {
   const active = k => v === k || (k === 'groups' && ['group', 'add', 'settle', 'newgroup'].includes(v)) || (k === 'friends' && ['friend', 'friendedit'].includes(v)) || (k === 'rent' && v === 'bill');
   const owe = S.friends.filter(f => friendBal(f).net).length, nm = (typeof myName === 'function' && myName()) || S.me.name || '';
   const ini = (nm && nm !== 'You' ? nm : 'Me').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
+  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['cal', 'Calendar', 'calendar_month'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
   return `<header class="thead"><button class="tbrand" data-a="nav" data-v="home" aria-label="${BRAND} home">${wordmark(26)}</button><span class="tsep" aria-hidden="true">/</span><span class="tcrumb ell">${esc(sec)}</span><span class="grow"></span>
     <button class="tsearch" data-a="quick">${ms('search', 18)}<span>Search or add anything…</span><kbd>${MODK}K</kbd></button>
     <button class="ticon" data-a="saverstart" title="Night screen" aria-label="Night screen">${ms('bedtime', 20)}</button>
@@ -825,13 +825,13 @@ function render() {
   if (v === 'welcome') main = welcome();
   else if (v === 'scan') main = scanScreen();
   else if (v === 'chat') main = chatScreen();
-  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
+  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, cal: (typeof calScreen === 'function' ? calScreen : home), bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
   const showSide = wide() && v !== 'welcome';
   // On wide windows the main action sits in the toolbar instead of floating.
   if (showSide) { const m = main.match(/<button class="gbtn pro fab"([\s\S]*?)<\/button>$/); if (m) { main = main.slice(0, m.index); const btn = `<button class="gbtn pro tbprimary"${m[1]}</button>`; const at = main.indexOf('<div class="baracts">'); if (at >= 0) { const end = main.indexOf('</div></div>', at); main = main.slice(0, end) + btn + main.slice(end); } } }
   const top = showSide && isSoft();
   let h = '<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>' + (top ? topbar() : showSide ? sidebar() : '') + `<main class="main">${typeof healthBanner === 'function' ? healthBanner() : ''}${main}`;
-  if (!showSide && TOP.includes(v) && !(v === 'chat' && route.c)) h += `<nav class="tabs" aria-label="Main">${NAV.filter(([k]) => k !== 'rent').map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-pressed="${v === k}">${ms(v === k ? i : i + '_o', 22)}${l.split(' ')[0]}${k === 'chat' && unreadTotal() ? `<span class="ubadge tab">${unreadTotal()}</span>` : ''}</button>`).join('')}</nav>`;
+  if (!showSide && TOP.includes(v) && !(v === 'chat' && route.c)) h += `<nav class="tabs" aria-label="Main">${NAV.filter(([k]) => k !== 'rent' && k !== 'cal').map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-pressed="${v === k}">${ms(v === k ? i : i + '_o', 22)}${l.split(' ')[0]}${k === 'chat' && unreadTotal() ? `<span class="ubadge tab">${unreadTotal()}</span>` : ''}</button>`).join('')}</nav>`;
   h += toastHTML();
   h += '</main>';
   if (sheet) h += `<div class="sheet" data-a="close"><div class="panel" role="dialog">${sheet.title ? `<div class="ptitle">${esc(sheet.title)}</div>` : ''}${sheet.head || ''}<div class="opts">${sheet.opts.map((o, i) => `<button class="opt ${o.danger ? 'dang' : ''}" data-a="pick" data-i="${i}">${o.icon ? ms(o.icon, 19) : ''}${o.html || esc(o.label)}</button>`).join('')}</div><button class="opt cancel" data-a="close">Cancel</button></div></div>`;

@@ -12,7 +12,7 @@ async def main():
     t=await P.inner_text('#app')
     ok('Start with a group' in t and await P.query_selector('.empty [data-a=newgroup]') is not None,'no groups: clear first step with a Make a group button')
     ok(await P.query_selector('.empty [data-a=demostart]') is not None,'no groups: offers to show how it works')
-    ok(await P.query_selector('.hnext') is None,'no nudge card before there is a group')
+    ok(await P.query_selector('.hnext:not(.hello)') is None and await P.query_selector('.hnext.hello') is not None,'before a group, Pip says hello instead of a nudge')
     # group with no expenses
     await P.evaluate("window.__G.id='g1';window.__G.expenses=[];window.__G.repeats=[];S.groups.push(window.__G);save();go({v:'home'})"); await P.wait_for_timeout(500)
     ok('Add your first expense' in await P.inner_text('.hnext'),'a group with no expenses nudges "Add your first expense"')
