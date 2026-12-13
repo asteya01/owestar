@@ -143,12 +143,18 @@ function pcFullHTML(overlay) {
   <form class="pcform" autocomplete="off"><input class="field" name="q" placeholder="Ask Pip, or type “dinner 42 paid by Sam”" aria-label="Message Pip" maxlength="300"><button class="gbtn pro" type="submit" aria-label="Send">${ms('send', 18)}</button></form>`;
 }
 function pcMount(el, overlay) {
-  if (!el) return; el.innerHTML = pcFullHTML(overlay);
+  if (!el) return;
+  // a redraw must never eat what you're typing: keep the text, the highlight and the focus
+  const old = el.querySelector('input[name=q]'), keep = old ? { v: old.value, a: old.selectionStart, b: old.selectionEnd, f: document.activeElement === old } : null;
+  el.innerHTML = pcFullHTML(overlay);
+  if (!keep && PC.draft) { const ni = el.querySelector('input[name=q]'); if (ni) ni.value = PC.draft; }
+  if (keep && keep.v) { const ni = el.querySelector('input[name=q]'); if (ni) { ni.value = keep.v; if (keep.f) { ni.focus(); try { ni.setSelectionRange(keep.a, keep.b); } catch (x) { } } } }
   const box = el.querySelector('.pcmsgs'); if (box) box.scrollTop = box.scrollHeight;
   if (!el.dataset.pcbound) { el.dataset.pcbound = '1';
-    el.addEventListener('submit', e => { e.preventDefault(); const i = el.querySelector('input[name=q]'); const v = i.value.trim(); if (v) pcSend(v, el, overlay); });
+    el.addEventListener('submit', e => { e.preventDefault(); const i = el.querySelector('input[name=q]'); const v = i.value.trim(); if (v) { i.value = ''; PC.draft = ''; pcSend(v, el, overlay); } });
+    el.addEventListener('input', e => { if (e.target && e.target.name === 'q') PC.draft = e.target.value; });
     el.addEventListener('click', e => { const t = e.target.closest('[data-pc]'); if (!t) return; const k = t.dataset.pc;
-      if (k === 'chip') pcSend(t.textContent, el, overlay);
+      if (k === 'chip') { PC.draft = ''; pcSend(t.textContent, el, overlay); }
       else if (k === 'close') pcClose();
       else if (k === 'clear') { S.pipChat = []; save(); pcMount(el, overlay); }
       else if (k === 'skip') { const m = S.pipChat[+t.dataset.i]; if (m) { m.done = 1; S.pipChat.push({ r: 'p', t: 'No problem. Tell me again and I’ll try once more.', at: Date.now() }); save(); pcMount(el, overlay); } }

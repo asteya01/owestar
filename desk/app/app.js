@@ -1195,7 +1195,9 @@ app.addEventListener('input', ev => {
   const t = ev.target;
   if (scanInput(t)) return;
   if (chatInput(t) || notifyInput(t) || activityInput(t)) return;
-  if (t.id === 'f-desc') { form.desc = t.value; if (!form.picked) form.cat = guessCategory(t.value, S.customCats); }
+  if (t.id === 'f-desc') { const pc = form.cat, pe = !String(form.desc || '').trim(); form.desc = t.value; if (!form.picked) form.cat = guessCategory(t.value, S.customCats);
+    // only redraw when something you can see changes (category chip, or Save switching on/off); a redraw on every key made the background blink
+    if (form.cat === pc && pe === !t.value.trim()) return; }
   else if (t.id === 'f-amount') { form.amountRaw = t.value; form.amount = amountFromInput(t.value); }
   else if (t.id === 'f-rate') form.rate = t.value;
   else if (t.id === 'iq') iqText = t.value;
