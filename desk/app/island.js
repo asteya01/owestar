@@ -102,7 +102,7 @@ ${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:$
     host.appendChild(el); built = true; refresh();
     el.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-oi]');
-      if (b) { e.stopPropagation(); const k = b.dataset.oi; collapse(); if (k === 'add') press(S.groups.length ? 'quickadd' : 'newgroup'); else if (k === 'settle') go({ v: 'owe' }); else if (k === 'scan') press('scan'); return; }
+      if (b) { e.stopPropagation(); const k = b.dataset.oi; collapse(); if (k === 'add') press('quickadd'); else if (k === 'settle') go({ v: 'owe' }); else if (k === 'scan') press('scan'); return; }
       toggle();
     });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } if (e.key === 'Escape') collapse(); });

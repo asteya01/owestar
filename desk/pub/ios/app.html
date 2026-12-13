@@ -1867,6 +1867,32 @@ body:has(.toast) #pipfab:not(.notab){transform:translateY(-68px)}body:has(.toast
 .screen .flabel,.screen .sec,.screen .setgroup .st{letter-spacing:0}
 .screen .amt,.screen .amtin{letter-spacing:-.01em}
 
+/* ===== Quick add (no group needed) ===== */
+.qx{width:min(94vw,460px);max-height:min(92vh,760px);display:flex;flex-direction:column}
+.qx .qxbd{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.qxamt{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 0 2px}
+.qxcur{font-size:30px;font-weight:600;color:light-dark(#8A8A96,#6E6E7A)}
+.qx .field.big{font-size:40px;font-weight:700;text-align:center;height:64px;width:220px;border:0;background:transparent;letter-spacing:-.01em}
+.qxrec{display:flex;gap:6px;flex-wrap:wrap}
+.qxr{border:1px solid light-dark(#E4E2EC,#2A2A33);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:500 13px/1 inherit;font-family:inherit;cursor:pointer}
+.qxr:hover{background:light-dark(#F1EEF9,#222029)}
+.qxrep{display:flex;align-items:center;gap:8px;border:1px dashed light-dark(#C9C2E6,#3A3550);background:transparent;color:#5E43C8;border-radius:12px;padding:10px 12px;font:600 13.5px/1.2 inherit;font-family:inherit;cursor:pointer;text-align:left}
+.qxlab{font-size:12.5px;font-weight:600;color:light-dark(#5A5A66,#A6A6B2);margin-top:6px}
+.qxlab.sm{margin-top:2px;font-weight:500}
+.qxchips{display:flex;gap:8px;flex-wrap:wrap}
+.qxc{display:inline-flex;align-items:center;gap:7px;border:1px solid light-dark(#E4E2EC,#2A2A33);background:transparent;color:inherit;border-radius:999px;padding:5px 12px 5px 6px;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .2s cubic-bezier(.22,1.28,.36,1)}
+.qxc:active{transform:scale(.96)}
+.qxc.add{padding:8px 12px;color:#5E43C8;border-style:dashed}
+.qxc[aria-pressed=true]{background:light-dark(#EDE8FB,#2B2450);border-color:#5E43C8;color:light-dark(#3F2C9A,#E4DDFF)}
+.qxnew{display:flex;gap:8px;align-items:center}.qxnew .field{flex:1}
+.qxseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:light-dark(#F1EEF9,#1E1E26)}
+.qxseg button{border:0;background:transparent;color:inherit;border-radius:9px;padding:10px 8px;font:600 13.5px/1.1 inherit;font-family:inherit;cursor:pointer}
+.qxseg button[aria-checked=true]{background:light-dark(#fff,#2E2E3A);box-shadow:0 1px 4px rgb(0 0 0/.12);color:#5E43C8}
+.qxsum{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:10px 12px;background:light-dark(#F7F6FB,#1B1B22);color:light-dark(#5A5A66,#A6A6B2);font-size:14px;margin-top:4px}
+.qxsum.on{background:light-dark(#EAF6EF,#12261C);color:light-dark(#16794A,#6FD3A0);font-weight:600}
+.qx .mft{display:flex;align-items:center;gap:8px}
+@media(max-width:560px){.qx{width:100vw;max-width:none;border-radius:16px 16px 0 0;max-height:94vh}.qxm{align-items:flex-end}}
+
 </style>
 <meta name="theme-color" content="#050611"><link rel="apple-touch-icon" href="data:image/png;base64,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"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Owestar"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>window.__PRO_PREVIEW=true;window.__PLAT='ios';window.__FRAMED=window.parent!==window;document.documentElement.classList.add('plat-ios');</script></head><body>
 <a class="skip" href="#app" onclick="event.preventDefault();var a=document.getElementById('app');a.setAttribute('tabindex','-1');a.focus()">Skip to content</a>
@@ -5289,16 +5315,16 @@ function home() {
   const owedGroups = S.groups.filter(g => (netBalances(g)[me(g)] || 0) > 0).length;
   const heroAmt = s => esc(s).replace(/([.,]\d{2})(?!.*\d)/, '<span class="cents">$1</span>');
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  const quietGreet = `<section class="qhome"><div class="qtop"><div><div class="qdate">${esc(today)}</div><div class="qhi">${hi}${first ? ', ' + esc(first) : ''}.</div></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></div>
+  const quietGreet = `<section class="qhome"><div class="qtop"><div><div class="qdate">${esc(today)}</div><div class="qhi">${hi}${first ? ', ' + esc(first) : ''}.</div></div><button class="gbtn pro gadd" data-a="quickadd">${ms('add')} Add expense</button></div>
     <div class="qlabel">${netAll > 0 ? 'Overall, you’re owed' : netAll < 0 ? 'Overall, you owe' : 'You’re all square'}</div>
     <div class="qhero num ${netAll > 0 ? 'pos' : netAll < 0 ? 'neg' : ''}" data-roll>${netAll ? heroAmt(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)])))) : '<span class="qsq" style="display:inline-flex;vertical-align:middle;margin-right:.25em">' + owMark(34) + '</span>Even'}</div>
     <div class="qsplit">${(() => { const a = Object.values(dt).reduce((x, y) => x + y, 0), b = Object.values(ot).reduce((x, y) => x + y, 0); return Object.keys({ ...dt, ...ot }).length === 1 && a + b > 0 ? `<span class="qbar" role="img" aria-label="Owed to you ${esc(totals(dt))}, you owe ${esc(totals(ot))}"><i class="pos" style="flex:${a}"></i><i class="neg" style="flex:${b}"></i></span>` : ''; })()}<button data-a="nav" data-v="owe"><i class="qd pos"></i><span>Owed to you</span><b class="num">${esc(totals(dt))}</b></button><button data-a="nav" data-v="owe"><i class="qd neg"></i><span>You owe</span><b class="num">${esc(totals(ot))}</b></button><span class="qnote">${netAll > 0 ? `Across ${plural(owedGroups || 1, 'group')}. Nothing you need to do.` : netAll < 0 ? 'One tap clears it. Nobody has to ask.' : 'Nothing open. Enjoy it.'}</span></div>
-    <div class="qacts"><button class="qa" data-a="nav" data-v="owe">${ms('handshake', 18)} Settle up</button><button class="qa" data-a="scan">${ms('document_scanner', 18)} Scan a bill</button><button class="qa" data-a="addfriend">${ms('person_add', 18)} Add friend</button><button class="qa" data-a="nav" data-v="rent">${ms('apartment', 18)} Split rent</button><button class="qa" data-a="quick">${ms('bolt', 18)} Quick add</button></div></section>`;
-  const greet = isQuiet() ? quietGreet : soft ? `<section class="greet"><div><div class="geyebrow"><i></i>A little clarity, a lot less awkward</div><h1>Life’s better shared${first ? ', ' + esc(first) : ''} <span class="gstar" aria-hidden="true" style="display:inline-flex;vertical-align:middle">${owMark(26)}</span></h1><p>${hi}. Here’s where you stand, with none of the guesswork.</p></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></section>
+    <div class="qacts"><button class="qa" data-a="nav" data-v="owe">${ms('handshake', 18)} Settle up</button><button class="qa" data-a="scan">${ms('document_scanner', 18)} Scan a bill</button><button class="qa" data-a="addfriend">${ms('person_add', 18)} Add friend</button><button class="qa" data-a="nav" data-v="rent">${ms('apartment', 18)} Split rent</button><button class="qa" data-a="quickadd">${ms('add', 18)} Add expense</button></div></section>`;
+  const greet = isQuiet() ? quietGreet : soft ? `<section class="greet"><div><div class="geyebrow"><i></i>A little clarity, a lot less awkward</div><h1>Life’s better shared${first ? ', ' + esc(first) : ''} <span class="gstar" aria-hidden="true" style="display:inline-flex;vertical-align:middle">${owMark(26)}</span></h1><p>${hi}. Here’s where you stand, with none of the guesswork.</p></div><button class="gbtn pro gadd" data-a="quickadd">${ms('add')} Add expense</button></section>
     <div class="trio"><div class="pc lil"><div class="pch"><span>Your total balance</span><i>${ms('account_balance_wallet', 18)}</i></div><b class="num">${sign}${esc(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)]))))}</b><p>${netAll > 0 ? 'A little peace of mind.' : netAll < 0 ? 'Nothing a quick settle-up can’t fix.' : 'Everyone’s square. Nice.'}</p></div>
       <div class="pc sage"><div class="pch"><span>You’re owed</span><i>${ms('north_east', 18)}</i></div><b class="num">${esc(totals(dt))}</b><p>${owedGroups ? `Across ${plural(owedGroups, 'group')} · good things coming` : 'Nobody owes you right now'}</p></div>
       <div class="pc peach"><div class="pch"><span>You owe</span><i>${ms('south_west', 18)}</i></div><b class="num">${esc(totals(ot))}</b><p>Clear the tab. Keep the good vibes. <button class="lnk" data-a="nav" data-v="owe">Settle up ↗</button></p></div></div>
-    <div class="qacts"><button class="qa" data-a="nav" data-v="owe">${ms('handshake', 18)} Settle up</button><button class="qa" data-a="scan">${ms('document_scanner', 18)} Scan a bill</button><button class="qa" data-a="addfriend">${ms('person_add', 18)} Add friend</button><button class="qa" data-a="nav" data-v="rent">${ms('apartment', 18)} Split rent</button><button class="qa" data-a="quick">${ms('bolt', 18)} Quick add</button></div>` : '';
+    <div class="qacts"><button class="qa" data-a="nav" data-v="owe">${ms('handshake', 18)} Settle up</button><button class="qa" data-a="scan">${ms('document_scanner', 18)} Scan a bill</button><button class="qa" data-a="addfriend">${ms('person_add', 18)} Add friend</button><button class="qa" data-a="nav" data-v="rent">${ms('apartment', 18)} Split rent</button><button class="qa" data-a="quickadd">${ms('add', 18)} Add expense</button></div>` : '';
   return (soft ? bar('', false, extra).replace('class="bar"', 'class="bar hidebar homebar"').replace('<span class="barpad"></span>', `<span class="hbrand">${wordmark(24)}</span>`) : bar('Home', false, extra).replace('class="bar"', 'class="bar homebar"').replace('<span class="barpad"></span>', `<span class="hbrand">${LOGO(26)}</span>`)) + body(`${soft ? greet : `<h1 class="large" aria-label="${BRAND}">${wordmark(48)}</h1>`}
     <div class="dash">
     <div class="col">
@@ -5313,7 +5339,7 @@ function home() {
           : empty('groups', 'Start with a group', 'A group keeps a trip, your flat or a night out in one place and works out who pays whom.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">${ms('play_circle')} See how it works</button>`)}</div>
       <div class="card flush">${chead('Recent activity', `<button class="lnk" data-a="nav" data-v="activity">See all</button>`)}
         ${recent.length ? recent.slice(0, 6).map(([g, e]) => { const f = effect(e, me(g));
-          return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'No activity yet', 'Add an expense and it lands here, with who paid and who owes.', S.groups.length ? `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>` : '')}</div>
+          return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'No activity yet', 'Add an expense and it lands here, with who paid and who owes.', `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>`)}</div>
     </div>
     <div class="col">
       ${S.chats.length ? `<div class="card flush">${chead('Messages', `<button class="lnk" data-a="nav" data-v="chat">Open</button>`)}${S.chats.slice().sort((a, b) => ((b.msgs[b.msgs.length - 1] || {}).ts || b.created) - ((a.msgs[a.msgs.length - 1] || {}).ts || a.created)).slice(0, 3).map(c => { const st = chatStatus(c); return `<div class="lrow tap" data-a="openchat" data-id="${c.id}">${chatAvatar(c, 36)}<div class="grow"><div class="t ell">${esc(c.name)}</div><div class="cst ${st.cls} ell" style="font-size:12.5px;color:var(--t2)">${esc(st.text)}</div></div>${c.unread ? `<span class="udot">${c.unread}</span>` : chatBalance(c)}</div>`; }).join('')}</div>` : ''}
@@ -5324,7 +5350,7 @@ function home() {
       <div class="card flush">${chead('Coming up', `<button class="lnk" data-a="nav" data-v="rent">Manage</button>`)}
         ${soon.length ? soon.map(([b, d]) => { const g = S.groups.find(x => x.id === b.g); return `<div class="lrow tap" data-a="nav" data-v="rent">${tile(b.kind === 'sub' ? guessCategory(b.label) : /rent/i.test(b.label) ? 'rent' : 'utilities', 36)}<div class="grow"><div class="t ell">${esc(b.label)}</div><div class="s">${d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : 'In ' + d + ' days'} · ${esc(g ? g.name : '')}</div></div><div class="amt" style="font-size:14px">${esc(formatMoney(b.amount, g ? g.cur : '$'))}</div></div>`; }).join('')
           : empty('event_repeat', 'No bills coming up', 'Add rent, internet or a subscription once. Owestar reminds you and splits it every month.', S.groups.length ? `<button class="gbtn sm tonal" data-a="newbill" data-k="bill">${ms('add')} Add a bill</button>` : '')}</div>
-    </div></div>`) + fab('Add expense', 'quickadd', !S.groups.length);
+    </div></div>`) + fab('Add expense', 'quickadd', false);
 }
 
 function friendsScreen() {
@@ -6093,7 +6119,7 @@ app.addEventListener('click', ev => {
   else if (a === 'delfriend') { const f = S.friends.find(x => x.id === form.id), b = friendBal(f);
     sheet = { title: b.net ? `${f.name} still has an open balance. Remove anyway? Their group expenses stay.` : `Remove ${f.name}? Their group expenses stay.`, opts: [{ icon: 'delete', label: 'Remove friend', danger: true, fn: () => { S.friends.splice(S.friends.indexOf(f), 1); S.groups.forEach(gg => { gg.members.slice(1).forEach(m => { if (m.name.toLowerCase() === f.name.toLowerCase() && !gg.expenses.some(e => e.values[m.id] || payersOf(e)[m.id])) gg.members.splice(gg.members.indexOf(m), 1); }); }); save(); setTimeout(() => { go({ v: 'friends' }); say(`Removed ${f.name}`); }); } }] }; render(); }
   else if (a === 'friendexpense') { const f = S.friends.find(x => x.id === t.dataset.id), list = S.groups.filter(gg => gg.members.slice(1).some(m => m.name.toLowerCase() === f.name.toLowerCase()));
-    if (!list.length) return openFriendForm(f); pickGroup(`Add an expense with ${f.name} in…`, x => { route.g = x.id; openAdd(x, null, null, { v: 'friend', f: f.id }); }, list); }
+    return qxOpen({ sel: [{ k: 'p', v: f.name }] }); }
   else if (a === 'payfriend') payModalFor(S.friends.find(x => x.id === t.dataset.id), 'out');
   else if (a === 'recordfriend') { const f = S.friends.find(x => x.id === t.dataset.id); payModalFor(f, t.dataset.dir); if (t.dataset.dir === 'out') { modal.method = 'other'; render(); } }
   else if (a === 'iou') openIou(S.friends.find(x => x.id === t.dataset.id), t.dataset.dir);
@@ -6289,7 +6315,7 @@ document.addEventListener('keydown', ev => {
   if (!mod(ev) || route.v === 'welcome') return;
   const k = ev.key.toLowerCase();
   if (k === 'k') { ev.preventDefault(); modal = { kind: 'quick', text: '' }; render(); setTimeout(() => document.getElementById('qa')?.focus()); }
-  else if (k === 'n') { ev.preventDefault(); if (G()) openAdd(G()); else pickGroup('Add an expense to…', x => openAdd(x)); }
+  else if (k === 'n') { ev.preventDefault(); qxOpen(); }
   else if (k === 'f' && route.v === 'group') { ev.preventDefault(); searching = true; render(); setTimeout(() => document.getElementById('q')?.focus()); }
   else if (k === 's' && !ev.shiftKey) { ev.preventDefault(); startScan(); }
   else if (k === 'd') { ev.preventDefault(); openFriendForm(null); }
@@ -8468,7 +8494,7 @@ function activityScreen() {
   return bar('Activity', false, '') + body(`${large('Activity')}
     <div class="actbar"><input class="field" id="act-q" placeholder="Search expenses, people or groups" value="${esc(ACT.q)}" aria-label="Search activity" autocomplete="off"></div>
     <div class="achips" role="group" aria-label="Filter">${chip(ACT.k === 'all', 'actk', 'all', 'Everything')}${chip(ACT.k === 'exp', 'actk', 'exp', 'Expenses')}${chip(ACT.k === 'pay', 'actk', 'pay', 'Payments')}<span class="asep"></span>${chip(ACT.g === 'all', 'actg', 'all', 'All groups')}${S.groups.map(g => chip(ACT.g === g.id, 'actg', g.id, g.name)).join('')}</div>
-    <div class="card flush">${rows || empty(q ? 'search_off' : 'receipt_long', q ? 'Nothing found' : 'No activity yet', q ? 'Try a different word, or clear the filters.' : 'Every expense and payment shows up here, newest first.', q || !S.groups.length ? '' : `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>`)}</div>
+    <div class="card flush">${rows || empty(q ? 'search_off' : 'receipt_long', q ? 'Nothing found' : 'No activity yet', q ? 'Try a different word, or clear the filters.' : 'Every expense and payment shows up here, newest first.', q ? '' : `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>`)}</div>
     ${list.length > 200 ? `<div class="muted" style="padding:10px 4px">Showing the latest 200 of ${list.length}.</div>` : ''}`);
 }
 function activityClick(a, t) {
@@ -9496,7 +9522,7 @@ ${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:$
     host.appendChild(el); built = true; refresh();
     el.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-oi]');
-      if (b) { e.stopPropagation(); const k = b.dataset.oi; collapse(); if (k === 'add') press(S.groups.length ? 'quickadd' : 'newgroup'); else if (k === 'settle') go({ v: 'owe' }); else if (k === 'scan') press('scan'); return; }
+      if (b) { e.stopPropagation(); const k = b.dataset.oi; collapse(); if (k === 'add') press('quickadd'); else if (k === 'settle') go({ v: 'owe' }); else if (k === 'scan') press('scan'); return; }
       toggle();
     });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } if (e.key === 'Escape') collapse(); });
@@ -11261,6 +11287,160 @@ document.addEventListener('keydown', e => {
 { const _h = home; home = function () { let h = _h.apply(this, arguments); if (typeof h !== 'string') return h;
     h = h.split('Split rent</button>').join('Split rent</button>').replace(/(<button class="qa" data-a="nav" data-v="rent">[^]*?Split rent<\/button>)/g, c => c + `<button class="qa" data-a="nav" data-v="cal">${ms('calendar_month', 18)} Calendar</button>`);
     return h.replace('<button class="icon" data-a="saverstart"', `<button class="icon" data-a="nav" data-v="cal" aria-label="Calendar" title="Calendar">${ms('calendar_month')}</button><button class="icon" data-a="saverstart"`); }; }
+
+</script><script>
+/* Quick add: add an expense in seconds, no group needed.
+   Amount, what it was, who it's with, who paid. Owestar finds (or quietly makes) the right group. */
+const QX = { amount: '', desc: '', sel: [], mode: 'split', payer: 'me', cat: 'general', picked: false, adding: false, newName: '', err: '' };
+const qxKey = s => String(s).trim().toLowerCase();
+const qxNice = s => String(s).trim().replace(/\s+/g, ' ').replace(/(^|\s)\S/g, c => c.toUpperCase());
+
+function qxFriends() {
+  // most recently used people first, then everyone else
+  const seen = new Map();
+  S.groups.forEach(g => g.expenses.slice(-30).forEach(e => { Object.keys(e.payers || {}).concat(Object.keys(e.values || {})).forEach(id => { const m = g.members.find(x => x.id === id); if (m && id !== me(g)) seen.set(qxKey(m.name), (seen.get(qxKey(m.name)) || 0) + 1); }); }));
+  const all = (S.friends || []).map(f => f.name);
+  S.groups.forEach(g => g.members.forEach(m => { if (m.id !== me(g) && !all.some(n => qxKey(n) === qxKey(m.name))) all.push(m.name); }));
+  return all.sort((a, b) => (seen.get(qxKey(b)) || 0) - (seen.get(qxKey(a)) || 0));
+}
+function qxRecents() {
+  const out = [], seen = new Set();
+  S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && e.desc && e.desc !== 'Payment') out.push({ d: e.desc, c: e.cat, t: e.date || 0, a: e.amount, g: g.id }); }));
+  out.sort((a, b) => b.t - a.t);
+  return out.filter(r => { const k = qxKey(r.d); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+}
+// the group an expense with these people belongs in: the smallest one that has all of them, or a new one
+function qxGroupFor(names, create) {
+  const ks = names.map(qxKey);
+  const has = g => ks.every(k => g.members.some(m => m.id !== me(g) && qxKey(m.name) === k));
+  const mine = S.groups.filter(has).sort((a, b) => a.members.length - b.members.length)[0];
+  if (mine || !create) return mine || null;
+  const nice = names.map(qxNice), code = (S.groups[0] && S.groups[0].code) || 'USD';
+  const title = nice.length === 1 ? 'You & ' + nice[0] : nice.length === 2 ? `You, ${nice[0]} & ${nice[1]}` : `You & ${nice.length} friends`;
+  const ng = { id: uid(), name: title, cur: (S.groups[0] && S.groups[0].cur) || CURRENCIES[code] || '$', code, trip: null, icon: 1, color: 0, members: [{ id: uid(), name: 'You' }, ...nice.map(n => ({ id: uid(), name: n }))], expenses: [] };
+  S.groups.unshift(ng); if (typeof syncFriends === 'function') syncFriends(); save(); return ng;
+}
+// who is in this expense, resolved against a real group (or a pretend one when it doesn't exist yet)
+function qxPlan(create) {
+  const grp = QX.sel.find(s => s.k === 'g'), people = QX.sel.filter(s => s.k === 'p').map(s => s.v);
+  let g = null, names = [];
+  if (grp) g = S.groups.find(x => x.id === grp.v) || null;
+  else if (people.length) { g = qxGroupFor(people, create); names = people; }
+  const members = g ? (grp ? g.members : [g.members[0], ...people.map(n => g.members.find(m => m.id !== me(g) && qxKey(m.name) === qxKey(n))).filter(Boolean)])
+    : [{ id: 'you', name: 'You' }, ...names.map((n, i) => ({ id: 'n' + i, name: qxNice(n) }))];
+  const youId = g ? me(g) : 'you';
+  const payId = members.some(m => m.id === QX.payer) ? QX.payer : youId;
+  return { g, members, youId, payId, ready: !!(grp || people.length) };
+}
+function qxAmount() { let c = calcCents(QX.amount); if (c == null) c = parseMoney(QX.amount); return c != null && c > 0 ? c : 0; }
+function qxShares(P) {
+  const who = QX.mode === 'covered' ? P.members.filter(m => m.id !== P.payId) : P.members;
+  return who.length ? who : P.members;
+}
+function qxSentence(P, amt, cur) {
+  if (!P.ready) return 'Pick who it’s with.';
+  if (!amt) return 'Type an amount to see who owes what.';
+  const who = qxShares(P), each = Math.round(amt / who.length), nm = m => (m.id === P.youId ? 'You' : m.name), payer = P.members.find(m => m.id === P.payId);
+  const owers = who.filter(m => m.id !== P.payId);
+  if (!owers.length) return 'That one is just yours. Nobody owes anything.';
+  if (P.payId === P.youId) return owers.length === 1 ? `${owers[0].name} owes you ${formatMoney(each, cur)}.` : `${owers.map(m => m.name).join(' & ')} owe you ${formatMoney(each, cur)} each.`;
+  const mine = owers.some(m => m.id === P.youId);
+  return mine ? `You owe ${payer.name} ${formatMoney(each, cur)}.` : `${owers.map(nm).join(' & ')} owe ${payer.name} ${formatMoney(each, cur)} each.`;
+}
+function qxHTML() {
+  const P = qxPlan(false), amt = qxAmount(), cur = P.g ? P.g.cur : ((S.groups[0] && S.groups[0].cur) || '$');
+  const fr0 = qxFriends(), fr = [...QX.sel.filter(s => s.k === 'p' && !fr0.some(n => qxKey(n) === qxKey(s.v))).map(s => s.v), ...fr0].slice(0, 14), groups = S.groups.slice(0, 8), rec = qxRecents();
+  const isP = n => QX.sel.some(s => s.k === 'p' && qxKey(s.v) === qxKey(n)), isG = id => QX.sel.some(s => s.k === 'g' && s.v === id);
+  const last = rec[0];
+  const payers = P.members.length > 1 ? P.members : [];
+  const ok = P.ready && amt > 0 && QX.desc.trim();
+  return `<div class="modal qxm" data-a="closemodal"><div class="mpanel qx" role="dialog" aria-label="Add expense">
+    <div class="mhd">${ms('add', 20)}<b class="grow">Add expense</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div>
+    <div class="mbd qxbd">
+      <div class="qxamt"><span class="qxcur">${esc(cur)}</span><input class="field big" id="qx-amount" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0.00" aria-label="Amount" value="${esc(QX.amount)}"></div>
+      <input class="field" id="qx-desc" enterkeyhint="done" autocomplete="off" placeholder="What was it for? (Dinner, Uber, Rent…)" aria-label="What was it for?" value="${esc(QX.desc)}" maxlength="80">
+      ${!QX.desc && rec.length ? `<div class="qxrec" role="group" aria-label="Recent">${rec.map((r, i) => `<button class="qxr" data-a="qx" data-k="rec" data-i="${i}">${esc(r.d)}</button>`).join('')}</div>` : ''}
+      ${last && !QX.amount && !QX.desc && !QX.sel.length ? `<button class="qxrep" data-a="qx" data-k="repeat">${ms('replay', 16)}<span>Same as last time: ${esc(last.d)}, ${esc(formatMoney(last.a, (S.groups.find(x => x.id === last.g) || {}).cur || cur))}</span></button>` : ''}
+      <div class="qxlab">Who is it with?</div>
+      <div class="qxchips" role="group" aria-label="Who is it with">
+        ${fr.map(n => `<button class="qxc" data-a="qx" data-k="p" data-v="${esc(n)}" aria-pressed="${isP(n)}">${av(n, 1)}<span>${esc(n)}</span>${isP(n) ? ms('check', 14) : ''}</button>`).join('')}
+        ${QX.adding ? '' : `<button class="qxc add" data-a="qx" data-k="new">${ms('person_add', 16)}<span>Someone new</span></button>`}
+      </div>
+      ${QX.adding ? `<div class="qxnew"><input class="field" id="qx-new" autocomplete="off" enterkeyhint="done" placeholder="Their name" aria-label="Their name" value="${esc(QX.newName)}" maxlength="40"><button class="gbtn pro sm" data-a="qx" data-k="newok">Add</button><button class="gbtn ghost sm" data-a="qx" data-k="newno">Cancel</button></div>` : ''}
+      ${groups.length ? `<div class="qxlab sm">Or a group</div><div class="qxchips" role="group" aria-label="Groups">${groups.map(x => `<button class="qxc grp" data-a="qx" data-k="g" data-v="${x.id}" aria-pressed="${isG(x.id)}">${badge(x, 22)}<span>${esc(x.name)}</span>${isG(x.id) ? ms('check', 14) : ''}</button>`).join('')}</div>` : ''}
+      ${P.ready ? `<div class="qxlab">Who paid?</div><div class="qxchips" role="group" aria-label="Who paid">${payers.map(m => `<button class="qxc pay" data-a="qx" data-k="payer" data-v="${m.id}" aria-pressed="${m.id === P.payId}">${av(m.name, 1)}<span>${m.id === P.youId ? 'I did' : esc(m.name)}</span></button>`).join('')}</div>
+        <div class="qxlab">How to split</div>
+        <div class="qxseg" role="radiogroup" aria-label="How to split"><button role="radio" data-a="qx" data-k="mode" data-v="split" aria-checked="${QX.mode === 'split'}">Split equally</button><button role="radio" data-a="qx" data-k="mode" data-v="covered" aria-checked="${QX.mode === 'covered'}">${P.payId === P.youId ? 'I covered them' : `${esc((P.members.find(m => m.id === P.payId) || {}).name || 'They')} covered me`}</button></div>` : ''}
+      <div class="qxsum ${ok ? 'on' : ''}">${ms('info', 16)}<span>${esc(qxSentence(P, amt, cur))}</span></div>
+      ${QX.err ? `<div class="err">${ms('info', 16)} ${esc(QX.err)}</div>` : ''}
+    </div>
+    <div class="mft"><button class="gbtn" data-a="qx" data-k="more">More options</button><button class="gbtn ghost" data-a="qx" data-k="text" title="Type it like a text">${ms('bolt', 16)}</button><span class="grow"></span><button class="gbtn pro" data-a="qx" data-k="save" ${ok ? '' : 'disabled'}>${ms('check', 18)} Add expense</button></div>
+  </div></div>`;
+}
+function qxOpen(preset) {
+  Object.assign(QX, { amount: '', desc: '', sel: [], mode: 'split', payer: 'me', cat: 'general', picked: false, adding: false, newName: '', err: '' }, preset || {});
+  modal = { kind: 'qx', html: qxHTML }; render(); setTimeout(() => document.getElementById('qx-amount')?.focus(), 60);
+}
+function qxRedraw(focusId) { render(); if (focusId) { const f0 = document.getElementById(focusId); if (f0) f0.focus(); } if (focusId) setTimeout(() => { const el = document.getElementById(focusId); if (el) { el.focus(); try { const n = el.value.length; el.setSelectionRange(n, n); } catch (x) { } } }); }
+function qxSave() {
+  const P = qxPlan(true), amt = qxAmount(); if (!P.g || !amt || !QX.desc.trim()) { QX.err = 'Add an amount, what it was for, and who it’s with.'; return qxRedraw(); }
+  const payId = P.members.some(m => m.id === QX.payer) ? QX.payer : me(P.g), who = QX.mode === 'covered' ? P.members.filter(m => m.id !== payId) : P.members;
+  const e = { id: uid(), desc: QX.desc.trim(), amount: amt, payers: { [payId]: amt }, type: 'equal', values: Object.fromEntries((who.length ? who : P.members).map(m => [m.id, 1])), date: Date.now(), cat: QX.picked ? QX.cat : guessCategory(QX.desc, S.customCats), notes: '' };
+  P.g.expenses.push(e); save(); try { postExpenseToChat(P.g, e); } catch (x) { }
+  const g = P.g, sentence = qxSentence({ ...P, g, payId }, amt, g.cur);
+  modal = null; render();
+  say(`Added ${e.desc} · ${formatMoney(amt, g.cur)}. ${sentence}`, () => { const i = g.expenses.indexOf(e); if (i >= 0) g.expenses.splice(i, 1); save(); render(); });
+  if (typeof haptic === 'function') haptic('success');
+}
+function qxClick(t) {
+  const k = t.dataset.k, v = t.dataset.v;
+  if (k === 'p') { const i = QX.sel.findIndex(s => s.k === 'p' && qxKey(s.v) === qxKey(v)); QX.sel = QX.sel.filter(s => s.k === 'p'); if (i >= 0) QX.sel.splice(i, 1); else QX.sel.push({ k: 'p', v }); QX.payer = 'me'; return qxRedraw(); }
+  if (k === 'g') { const on = QX.sel.some(s => s.k === 'g' && s.v === v); QX.sel = on ? [] : [{ k: 'g', v }]; QX.payer = 'me'; return qxRedraw(); }
+  if (k === 'payer') { QX.payer = v; return qxRedraw(); }
+  if (k === 'mode') { QX.mode = v; return qxRedraw(); }
+  if (k === 'new') { QX.adding = true; return qxRedraw('qx-new'); }
+  if (k === 'newno') { QX.adding = false; QX.newName = ''; return qxRedraw(); }
+  if (k === 'newok') { const n = qxNice(QX.newName); if (!n) return document.getElementById('qx-new')?.focus(); QX.sel = QX.sel.filter(s => s.k === 'p'); if (!QX.sel.some(s => qxKey(s.v) === qxKey(n))) QX.sel.push({ k: 'p', v: n }); QX.adding = false; QX.newName = ''; return qxRedraw(); }
+  if (k === 'rec') { const r = qxRecents()[+t.dataset.i]; if (r) { QX.desc = r.d; QX.cat = r.c || 'general'; QX.picked = !!r.c && r.c !== 'general'; } return qxRedraw(QX.amount ? 'qx-desc' : 'qx-amount'); }
+  if (k === 'repeat') { const l = S.groups.flatMap(g => g.expenses.filter(e => !e.settle && e.desc !== 'Payment').map(e => ({ g, e }))).sort((a, b) => (b.e.date || 0) - (a.e.date || 0))[0]; if (!l) return;
+    const others = Object.keys(l.e.values || {}).filter(id => id !== me(l.g)).map(id => l.g.members.find(m => m.id === id)).filter(Boolean);
+    QX.amount = (l.e.amount / 100).toFixed(2); QX.desc = l.e.desc; QX.cat = l.e.cat || 'general'; QX.picked = true;
+    QX.sel = others.length > 1 && l.g.members.length === others.length + 1 ? [{ k: 'g', v: l.g.id }] : others.map(m => ({ k: 'p', v: m.name })); QX.payer = mainPayer(l.e) === me(l.g) ? 'me' : mainPayer(l.e); return qxRedraw('qx-amount'); }
+  if (k === 'text') { modal = { kind: 'quick', text: '' }; render(); return setTimeout(() => document.getElementById('qa')?.focus()); }
+  if (k === 'save') return qxSave();
+  if (k === 'more') {
+    const P = qxPlan(true); if (!P.g) { QX.err = 'Pick who it’s with first.'; return qxRedraw(); }
+    const payId = P.members.some(m => m.id === QX.payer) ? QX.payer : me(P.g), who = QX.mode === 'covered' ? P.members.filter(m => m.id !== payId) : P.members;
+    const pre = { paidBy: payId, desc: QX.desc, amount: QX.amount ? amountFromInput(QX.amount) : '', inc: Object.fromEntries(P.g.members.map(m => [m.id, who.some(x => x.id === m.id)])), cat: QX.cat, picked: QX.picked };
+    modal = null; render(); return openAdd(P.g, null, pre);
+  }
+}
+// keep what's typed, without redrawing under your fingers
+document.addEventListener('input', e => {
+  const id = e.target && e.target.id;
+  if (id === 'qx-amount') { QX.amount = e.target.value; QX.err = ''; const P = qxPlan(false); const s = document.querySelector('.qxsum span'); if (s) s.textContent = qxSentence(P, qxAmount(), P.g ? P.g.cur : '$'); qxSaveState(); }
+  else if (id === 'qx-desc') { QX.desc = e.target.value; QX.err = ''; if (!QX.picked) QX.cat = guessCategory(QX.desc, S.customCats); qxSaveState(); }
+  else if (id === 'qx-new') QX.newName = e.target.value;
+}, true);
+function qxSaveState() {
+  const P = qxPlan(false), ok = P.ready && qxAmount() > 0 && QX.desc.trim();
+  const b = document.querySelector('.qxm [data-k=save]'); if (b) b.disabled = !ok;
+  const s = document.querySelector('.qxsum'); if (s) s.classList.toggle('on', !!ok);
+  const r = document.querySelector('.qxrec'); if (r && QX.desc) r.remove();
+}
+document.addEventListener('keydown', e => {
+  if (!modal || modal.kind !== 'qx' || e.key !== 'Enter') return;
+  const id = e.target && e.target.id;
+  if (id === 'qx-amount') { e.preventDefault(); document.getElementById('qx-desc')?.focus(); }
+  else if (id === 'qx-new') { e.preventDefault(); qxClick({ dataset: { k: 'newok' } }); }
+  else if (id === 'qx-desc') { e.preventDefault(); const P = qxPlan(false); if (P.ready && qxAmount() > 0 && QX.desc.trim()) qxSave(); else if (!P.ready) { QX.err = 'Pick who it’s with.'; qxRedraw(); } }
+}, true);
+// the buttons everywhere that used to ask "which group?" now open this
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return;
+  if (t.dataset.a === 'qx') { e.stopPropagation(); qxClick(t); }
+  else if (t.dataset.a === 'quickadd') { e.stopPropagation(); qxOpen(); }
+}, true);
 
 </script>
 <script>
