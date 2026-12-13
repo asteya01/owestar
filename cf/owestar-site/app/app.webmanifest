@@ -43,7 +43,7 @@
   ],
   "launch_handler": {
     "client_mode": [
-      "focus-existing",
+      "navigate-existing",
       "auto"
     ]
   },
@@ -55,5 +55,43 @@
       "url": "https://owestar.asteya.workers.dev/app/app.webmanifest"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Quick add",
+      "short_name": "Quick add",
+      "url": "./#quickadd",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Scan a receipt",
+      "short_name": "Scan",
+      "url": "./#scan",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Settle up",
+      "short_name": "Settle up",
+      "url": "./#settle",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

@@ -11163,6 +11163,16 @@ if (!DESK && 'serviceWorker' in navigator && (location.protocol === 'https:' || 
 
 try { if (!DESK && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) localStorage.setItem('owestar.installed', '1'); } catch (e) {}
 
+// Dock / app-grid shortcuts: Quick add, Scan a receipt, Settle up (also from the manifest's right-click menu)
+function runShortcut() {
+  const h = (location.hash || '').replace('#', ''); if (!/^(quickadd|scan|settle)$/.test(h)) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (route.v === 'welcome') return;
+  if (h === 'settle') return go({ v: 'owe' });
+  const x = document.createElement('button'); x.dataset.a = h; x.style.display = 'none'; (app || document.body).appendChild(x); x.click(); x.remove();
+}
+setTimeout(runShortcut, 700); addEventListener('hashchange', runShortcut);
+
 </script>
 <script>
 /* Premium preview: open straight on the plans, with Premium locked so the paywall and both plans can be tried. */

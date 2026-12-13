@@ -22,6 +22,7 @@ for k, n, d, fs in files:
     dl += f'<h3 id="{k}" class="plat">{n}</h3><p class="muted" style="margin-top:0">{d}</p><table>'
     dl += ''.join(f'<tr><td><a class="dlf" data-f="{f}" href="app/#install"><b>{f}</b></a><br><span class="muted" style="font-size:14px">{w}</span></td>'
                   f'<td style="text-align:right;white-space:nowrap" class="muted size" data-s="{f}"></td></tr>' for f, w in fs) + '</table>'
+dl += '<p class="muted" style="font-size:14px;text-align:center">On Linux and want Owestar in Show Apps with its own icon and a right-click menu? <a href="install-linux.sh" download>Download the launcher</a>, then run <code>bash install-linux.sh</code> once.</p>'
 dl += ('<p class="muted" id="relMsg" style="font-size:14px" hidden>The desktop installers are still being prepared, so these links open the in-browser install for now. It does everything the desktop app does.</p>'
        "<h2>Linux tips</h2><ul>"
        "<li><b>.deb:</b> <code>sudo apt install ./Owestar-linux-x64.deb</code> (or the <code>arm64</code> one).</li>"
