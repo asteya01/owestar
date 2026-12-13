@@ -73,6 +73,27 @@ function pipBrain(q) {
   if (/\b(balance|where do i stand|net|how much (do|am) i|total)\b/.test(low) && !/\b(budget|spent)\b/.test(low)) { const s = pcSummary(); return s.any ? { t: `Across all your groups, you’re owed ${esc(totals(s.dt))} and you owe ${esc(totals(s.ot))}.`, html: 1, acts: [['Settle up', 'nav', 'owe']] } : { t: 'You’re all square. Nothing owed either way.' }; }
   if (/\b(coming up|upcoming|due (soon|this week)|what.?s next|deadlines?|this week)\b/.test(low) && !/how/.test(low)) { const u = pcUpcoming(); return u.length ? { t: 'Next two weeks:\n' + u.map(x => '• ' + x).join('\n'), acts: [['Open Calendar', 'nav', 'cal']] } : { t: 'Nothing due in the next two weeks. A quiet stretch.', acts: [['Add a deadline', 'caladd']] }; }
   if (/\b(how many|how much).*(spent|spend)|spent this month\b/.test(low)) { const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); let n = 0; S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && e.date >= m0) n++; })); return { t: `You’ve logged ${plural(n, 'expense')} this month. Insights has the full breakdown by category.`, acts: [['Open Insights', 'nav', 'total']] }; }
+  // friends, chats and groups: Pip knows who is in your Owestar
+  if (/\b(who (are|is) (all )?(my|in my)|list (of )?(my )?|show (me )?(my )?|do i have (any )?|how many)\s*(friends?|people|contacts)\b/.test(low) || /^(my )?friends( list)?$/.test(low) || /\bwho do i (split|share) (with|bills with)\b/.test(low)) {
+    const fr = S.friends || [];
+    if (!fr.length) return { t: 'You haven’t added any friends yet. Add someone and I’ll keep track of what you owe each other.', acts: [['Add a friend', 'nav', 'friends']] };
+    return { t: `You have ${fr.length} friend${fr.length === 1 ? '' : 's'}:\n` + fr.slice(0, 10).map(f => { const b = friendBal(f); return `• ${esc(f.name)}${b.net > 0 ? ' owes you ' + pcAmt(b) : b.net < 0 ? ' · you owe ' + pcAmt(b) : ' · all square'}`; }).join('\n') + (fr.length > 10 ? `\n…and ${fr.length - 10} more` : ''), acts: [['Open Friends', 'nav', 'friends']], html: 1 };
+  }
+  if (/\b(who (can|could|do) i (message|chat|text|talk|dm)( with| to)?|who (is|are) in my (chats?|messages)|my (chats|conversations)|which chats|chat with who|who can i (send|write))\b/.test(low)) {
+    const ch = S.chats || [], gs = S.groups || [], people = new Set(); gs.forEach(g => g.members.forEach(m => { if (m.id !== me(g)) people.add(m.name); }));
+    const lines = [];
+    if (ch.length) lines.push(`Your chats: ${ch.slice(0, 6).map(c => esc(c.name || 'Chat')).join(', ')}${ch.length > 6 ? ' and more' : ''}.`);
+    if (people.size) lines.push(`You can message anyone in your groups: ${[...people].slice(0, 8).map(esc).join(', ')}${people.size > 8 ? ' and more' : ''}.`);
+    if (!lines.length) return { t: 'You don’t have a chat yet. Make a group, or paste a friend’s invite link in Messages, and you can talk right there.', acts: [['Open Messages', 'nav', 'chat'], ['Make a group', 'newgroup']] };
+    return { t: lines.join('\n'), acts: [['Open Messages', 'nav', 'chat']], html: 1 };
+  }
+  if (/\b(what|which) groups\b|^(list (of )?)?(my )?groups$|\bhow many groups\b|\bwhat groups am i in\b/.test(low)) {
+    const gs = S.groups || [];
+    if (!gs.length) return { t: 'No groups yet. Make one for a trip, your home or a night out and I’ll keep the tally.', acts: [['Make a group', 'newgroup']] };
+    return { t: `You’re in ${gs.length} group${gs.length === 1 ? '' : 's'}:\n` + gs.slice(0, 8).map(g => `• ${esc(g.name)} (${g.members.length} ${g.members.length === 1 ? 'person' : 'people'})`).join('\n'), acts: [['Open ' + gs[0].name, 'group', gs[0].id]], html: 1 };
+  }
+  { const gm = (S.groups || []).find(g => low.length > 6 && new RegExp('\\bwho(\\x27?s| is| are)? (in|on) (the )?' + g.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(low));
+    if (gm) return { t: `In ${esc(gm.name)}: ${gm.members.map(m => esc(m.name)).join(', ')}.`, acts: [['Open ' + gm.name, 'group', gm.id]], html: 1 }; }
   // an expense in plain words
   if (!/^(how|what|why|where|can|could|does|do|is|are|when|which|who|should)\b/.test(low) && /\d/.test(low) && S.groups.length) {
     const p = parseQuick(q, G()); if (p && p.amount > 0 && p.desc) return { t: `Got it. Add this?`, card: { desc: p.desc, amount: p.amount, g: p.g.id, payer: p.payer, who: p.who, cat: p.cat, date: p.date || null } };
@@ -121,7 +142,7 @@ function pcDo(a, d) {
   if (a === 'url') { window.open((typeof OWESTAR_HOME !== 'undefined' ? OWESTAR_HOME : '') + d, '_blank', 'noopener'); return; }
   if (PC.open && !document.querySelector('#pipchat.embed')) pcClose();
   const b = document.createElement('button'); b.dataset.a = a; if (a === 'nav') b.dataset.v = d; else if (a === 'ginvite') b.dataset.g = d; else if (d) b.dataset.id = d; if (a === 'caladd') b.dataset.d = '';
-  b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove();
+  b.style.display = 'none'; (typeof app !== 'undefined' && app ? app : document.body).appendChild(b); b.click(); b.remove();
 }
 function pcSend(text, el, overlay) {
   S.pipChat.push({ r: 'u', t: text, at: Date.now() }); PC.think = true; save(); pcRemountAll();

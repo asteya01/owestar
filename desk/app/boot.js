@@ -11,4 +11,16 @@ if (DESK && DESK.onOpenLink) DESK.onOpenLink(url => { if (/join/.test(url)) join
 if (DESK && DESK.setBackground) DESK.setBackground(S.settings.bg !== false);
 
 // Web version: install a service worker so Owestar opens offline and can be added to a phone's home screen.
-if (!DESK && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!DESK && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const look = () => reg.update().catch(() => {});
+    look(); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); setInterval(look, 36e5);
+  }).catch(() => {});
+  // a newer version took over: load it as soon as nothing is being typed
+  let reloaded = false;
+  const fresh = () => { if (reloaded) return; const busy = document.querySelector('#modal:not(:empty), .sheet.open, input:focus, textarea:focus'); if (busy) return setTimeout(fresh, 4000); reloaded = true; location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) fresh(); });
+}
+
+try { if (!DESK && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) localStorage.setItem('owestar.installed', '1'); } catch (e) {}

@@ -31,5 +31,29 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ]
+  ],
+  "id": "./",
+  "lang": "en",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "display_override": [
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "handle_links": "preferred",
+  "capture_links": "existing-client-navigate",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://owestar.asteya.workers.dev/app/app.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
 }

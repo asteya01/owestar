@@ -46,6 +46,7 @@ setInterval(() => checkMeta(), 6e5);
 
 const updateState = () => {
   const m = NET.meta; if (!m) return null;
+  if (!DESK) return null;   // the web app updates itself every time it opens, so no prompt
   if (m.min && cmpVer(APP_VERSION, m.min) < 0) return 'required';
   if (m.latest && cmpVer(APP_VERSION, m.latest) < 0) return 'available';
   return null;
