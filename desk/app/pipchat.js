@@ -141,7 +141,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && PC.open) p
 // the Pip button, on every screen
 function pcFab() {
   let f = document.getElementById('pipfab');
-  const show = pipOn() && route && route.v !== 'welcome' && !document.getElementById('saver') && !document.querySelector('.scanstage');
+  const show = pipOn() && !(typeof modal !== 'undefined' && modal) && route && route.v !== 'welcome' && !document.getElementById('saver') && !document.querySelector('.scanstage');
   if (!show) { f?.remove(); return; }
   if (!f) { f = document.createElement('button'); f.id = 'pipfab'; f.setAttribute('aria-label', 'Talk to Pip'); f.title = 'Talk to Pip'; f.innerHTML = pip(54, '', PIP_HEAD) + '<i class="pfdot"></i>'; f.addEventListener('click', () => { if (typeof wide === 'function' && wide() && route.v === 'chat') { const i = document.querySelector('.pipmount input[name=q]'); if (i) { i.focus(); return; } } pcOpen(); }); document.body.appendChild(f); }
   f.classList.toggle('hide', PC.open); f.classList.toggle('notab', !!(typeof wide === 'function' && wide()));

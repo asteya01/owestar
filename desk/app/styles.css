@@ -1749,3 +1749,6 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 #pipchat .pcform .gbtn{width:44px;height:44px;padding:0;border-radius:12px;flex:none}
 #pipchat .icon{width:36px;height:36px;border:0;background:transparent;color:var(--t2);border-radius:10px;display:grid;place-items:center;cursor:pointer}#pipchat .icon:hover{background:light-dark(#F1EEF9,#222029)}
 #pipchat .faint{color:var(--t2);font-size:12.5px}
+.mft .gbtn.evdel{margin-right:auto;color:#B4471B}
+.screen:not(.wide) .mft .gbtn.evdel{margin-right:0}
+.screen:not(.wide) .mft .gbtn:not(.pro){flex:1 1 0;min-width:0}
