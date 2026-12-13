@@ -573,11 +573,7 @@ function settingsScreen() {
   const st = S.settings;
   const row = (icon, color, t, d, ctl) => `<div class="setrow"><div class="si" style="--c:${color}">${ms(icon)}</div><div class="grow"><div class="st">${t}</div>${d ? `<div class="sd">${d}</div>` : ''}</div>${ctl}</div>`;
   return bar('Settings', !wide()) + body(`${large('Settings')}
-    <div class="sec">Appearance</div><div class="card setgroup">
-      ${row('palette', ACCENTS[st.accent][1], 'Theme', ACCENTS[st.accent][0], `<div class="sws" role="group" aria-label="Theme">${ACCENTS.map((a, i) => `<button data-a="accent" data-i="${i}" aria-pressed="${st.accent === i}" aria-label="${a[0]} theme" title="${a[0]}" style="background:linear-gradient(135deg,${a[2]},${a[1]} 60%,${a[3]})">${st.accent === i ? ms('check') : ''}</button>`).join('')}</div>`)}
-      ${row('dark_mode', '#3D4757', 'Light or dark', '', `<div class="seg inline" role="group" aria-label="Appearance">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-a="mode" data-m="${k}" aria-pressed="${st.mode === k}">${l}</button>`).join('')}</div>`)}
-      ${row('desktop_windows', '#1AA6C9', 'Style', 'Quiet is the calm, structured Owestar look. Soft is lilac and pastel. Match device uses Liquid Glass on Apple and Material elsewhere.', `<div class="seg inline" role="group" aria-label="Style">${[['quiet', 'Quiet'], ['soft', 'Soft'], ['auto', 'Match device'], ['glass', 'Liquid Glass'], ['material', 'Material']].map(([k, l]) => `<button data-a="style" data-s="${k}" aria-pressed="${st.style === k}">${l}</button>`).join('')}</div>`)}
-    </div>
+    ${appearanceCard()}
     ${notifySettings()}
     <div class="sec">Messages</div><div class="card setgroup">
       <div class="setrow"><div class="si" style="--c:#5E5CE6">${ms('forum')}</div><div class="grow"><div class="st">Chat server</div><div class="sd">${S.settings.chatServer ? esc(S.settings.chatServer) : 'Not set up yet'} · end-to-end encrypted</div></div><button class="gbtn sm" data-a="nav" data-v="chat">${S.settings.chatServer ? 'Open Messages' : 'Set up'}</button></div>

@@ -3,7 +3,7 @@ addEventListener('load', () => setTimeout(() => {
   try {
     if (localStorage.getItem('owestar.premium.preview') !== '1') {
       if (typeof route !== 'undefined' && route.v === 'welcome') { const b = document.querySelector('[data-a=startempty]'); if (b) b.click(); }
-      S.settings.proPreview = false; if (S.settings.notify) S.settings.notify.asked = true; save();
+      S.settings.proPreview = false; S.settings.style = 'glass'; S.settings.mode = 'light'; if (S.settings.notify) S.settings.notify.asked = true; save();
       localStorage.setItem('owestar.premium.preview', '1');
     }
     modal = null; go({ v: 'pro', from: 'home' });
