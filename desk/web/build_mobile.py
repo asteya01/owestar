@@ -26,7 +26,7 @@ def app_html(plat):
     pre = f"<script>window.__PRO_PREVIEW=true;window.__PLAT='{plat}';window.__FRAMED=window.parent!==window;document.documentElement.classList.add('plat-{plat}');</script>"
     html = html.replace('</head>', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' + pre + '</head>', 1)
     post = ("<script>\nif(S.settings.platV!==3){S.settings.style='quiet';S.settings.accent=6;S.settings.platV=3;save();render();}\n</script>"
-            '<script>' + open(ROOT + '/desk/web/phone_notes.js').read() + '</script>')
+            '<script>' + open(ROOT + '/desk/web/phone_notes.js').read().replace('%ICON_URI%', 'data:image/png;base64,' + __import__('base64').b64encode(open(ROOT + '/desk/app/icon-192.png','rb').read()).decode()) + '</script>')
     a, s, z = html.rpartition('</body>')
     return a + post + s + z if s else html + post
 

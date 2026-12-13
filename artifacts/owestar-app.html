@@ -1595,8 +1595,175 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 .asep{flex:none;width:1px;height:20px;background:var(--line,#ECEAE6);margin:0 4px}
 .actday{padding:14px 18px 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
 
+/* ===== Minimal pass (from the design-skills video): one anchor, one signature, flat tiles, calm accents ===== */
+.skip{position:fixed;left:12px;top:-60px;z-index:99999;background:var(--t1);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px;outline:2px solid var(--p);outline-offset:2px}
+/* signature: the balance line. Green is what's coming to you, rust is what you owe, drawn to scale. */
+.qbar{flex:1 0 100%;display:flex;gap:3px;height:6px;margin-bottom:12px}
+.qbar i{display:block;height:6px;min-width:6px;border-radius:3px;transform-origin:left;animation:qbarin .5s var(--spring) both}
+.qbar i.pos{background:light-dark(#16794A,#4CC38A)}.qbar i.neg{background:light-dark(#B4471B,#F0845A)}
+@keyframes qbarin{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* quick actions: flat tiles that line up instead of ragged pills */
+.quiet .qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.quiet .qacts .qa{height:auto;min-height:72px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;text-align:left;border-radius:12px;background:var(--s1)}
+.quiet .qacts .qa svg,.quiet .qacts .qa .ms{color:var(--p)}
+@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* the demo card is a quiet surface, not a dashed alert */
+.card.setup.sample{border:1px solid var(--line);background:var(--s1)}
+@media(prefers-reduced-motion:reduce){.qbar i{animation:none}}
+
+/* ===== Safe areas: iPhone Dynamic Island and notch, landscape, home indicator ===== */
+.screen{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+.screen:not(.wide) .bar{padding-top:calc(10px + var(--sat))}
+.macwin:not(.wide) .bar{padding-top:32px}
+.screen:not(.macwin) .bar{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}
+.fab{right:calc(20px + var(--sar));bottom:calc(24px + var(--sab))}
+.screen .toast{bottom:calc(28px + var(--sab))}
+.plat-ios .quiet:not(.wide) .tabs{left:calc(16px + var(--sal));right:calc(16px + var(--sar));bottom:calc(10px + var(--sab))}
+@media(orientation:landscape){.screen{padding-left:var(--sal);padding-right:var(--sar)}}
+/* ---- home engagement + richer empty states ---- */
+.eact{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.empty>span{max-width:34ch;line-height:1.45}
+.hnext{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--s1);margin:0 0 12px}
+.hnext b{display:block;font-size:16px;font-weight:600;color:var(--t1)}
+.hnext .grow>span{display:block;color:var(--t2);font-size:14px;line-height:1.45}
+.hnic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:light-dark(#EFEBFB,#241E3D);color:#5E43C8}
+.hnext.pos .hnic{background:light-dark(#E3F3EA,#14291F);color:#16794A}
+.hnext.neg .hnic{background:light-dark(#FAEBE3,#33201A);color:#B4471B}
+.hnact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hglance{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;background:var(--s1);margin:0 0 12px}
+.hcell{padding:12px 10px;text-align:center;border-left:1px solid var(--line);min-width:0}
+.hcell:first-child{border-left:0}
+.hcell b{display:block;font-size:20px;font-weight:650;color:var(--t1)}
+.hcell span{font-size:12px;color:var(--t2);line-height:1.3;display:block}
+.htip{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:light-dark(#F3F1EC,#17171A);margin:0 0 12px;color:var(--t2)}
+.htip b{display:block;font-size:14px;font-weight:600;color:var(--t1)}
+.htip span{font-size:13px;line-height:1.4}
+.htip .lnk{flex:none;white-space:nowrap}
+@media(max-width:480px){.hglance{grid-template-columns:repeat(2,1fr)}.hcell:nth-child(3){border-left:0}.hcell:nth-child(n+3){border-top:1px solid var(--line)}.htip{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.hnext{animation:hin .3s var(--spring) both}@keyframes hin{from{opacity:0;transform:translateY(6px)}}}
+/* ---- meters ---- */
+.mtr{margin:8px 0 2px}
+.mtr-bar{position:relative;height:8px;border-radius:99px;background:light-dark(#E7E9F4,#25273D)}
+.mtr-bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#5E43C8,#7B62E6);transition:width .7s var(--spring)}
+.mtr-bar.warn i{background:linear-gradient(90deg,#B4471B,#D9693A)}
+.mtr-bar em{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;border-radius:2px;background:var(--t1)}
+.mtr-cap{position:relative;height:20px;margin-top:6px;font-size:12.5px;color:var(--t2)}
+.mtr-cap.tight{height:18px;margin:4px 0 0}
+.mtr-cap span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tripchip+.mtr{margin:10px 14px 4px}
+/* ---- calendar ---- */
+.calwrap{max-width:720px;margin:0 auto}
+.calhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.caltitle{flex:1;min-width:150px;font-size:28px;letter-spacing:-.02em;color:var(--t1)}
+.caltitle b{font-weight:700}.caltitle span{font-weight:400;color:var(--t3)}
+.calnav{display:flex;gap:4px}
+.calseg{display:inline-flex;padding:3px;border-radius:12px;background:light-dark(#EDEBF5,#1C1C22);gap:2px}
+.calseg.full{display:flex;margin-bottom:6px}.calseg.full button{flex:1;justify-content:center}
+.calseg button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:10px;font-weight:550;font-size:13.5px;color:var(--t2);transition:background .2s,color .2s,transform .35s var(--spring)}
+.calseg button[aria-pressed=true]{background:var(--s1);color:var(--t1);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.calcard{border:1px solid var(--line);border-radius:12px;background:var(--s1);padding:10px 8px 8px;margin-bottom:14px;overflow:hidden}
+.calwk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--t3);font-weight:600;padding:2px 0 6px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.calgrid.inr{animation:calr .32s var(--spring)}.calgrid.inl{animation:call .32s var(--spring)}
+@keyframes calr{from{opacity:0;transform:translateX(18px)}}@keyframes call{from{opacity:0;transform:translateX(-18px)}}
+.calday{position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;border-radius:12px;color:var(--t1);transition:background .15s}
+.calday:hover{background:light-dark(#F3F1FA,#1E1E26)}
+.calday.out .cdn{color:var(--t3);opacity:.55}.calday.wk .cdn{color:var(--t2)}
+.cdn{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;transition:background .2s,color .2s,transform .35s var(--spring)}
+.calday.today .cdn{color:#5E43C8;font-weight:700;box-shadow:inset 0 0 0 1.5px #5E43C8}
+.calday.sel .cdn{background:#5E43C8;color:#fff;font-weight:650;box-shadow:none;transform:scale(1.04)}
+.cdots{display:flex;gap:3px;height:6px;margin-top:3px}
+.cd{display:inline-block;width:5px;height:5px;border-radius:50%;background:#5E43C8}
+.cd.bill,.cd.repeat{background:#E8A020}.cd.pay{background:#16794A}.cd.event{background:#4DA8FE}.cd.deadline{background:#B4471B}
+.caltrip{position:absolute;left:0;right:0;bottom:3px;height:4px;background:#16794A;opacity:.35}
+.caltrip.f{left:8px;border-radius:4px 0 0 4px}.caltrip.l{right:8px;border-radius:0 4px 4px 0}.caltrip.f.l{border-radius:4px}
+.callegend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 8px 2px;font-size:12px;color:var(--t2)}.callegend span{display:inline-flex;align-items:center;gap:6px}
+.calagh{font-size:13px;font-weight:600;color:var(--t2);margin:14px 4px 8px}
+.calic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;background:light-dark(#EFEBFB,#241E3D);color:#5E43C8}
+.calic.g{background:light-dark(#E3F3EA,#14291F);color:#16794A}.calic.o{background:light-dark(#FCF0D9,#33280F);color:#B7791A}.calic.b{background:light-dark(#E4F1FF,#14263A);color:#2D7FD6}.calic.r{background:light-dark(#FAEBE3,#33201A);color:#B4471B}
+.calmeters{padding-bottom:8px;margin-bottom:6px}.calmeter{padding:10px 16px 4px;cursor:pointer;border-radius:12px}.calmeter+.calmeter{border-top:1px solid var(--line)}
+@media(max-width:480px){.calday{height:50px}.calseg button span:not(.ms){display:none}.calseg.full button span{display:inline}.caltitle{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.calgrid.inr,.calgrid.inl{animation:none}}
+.calday,.calseg button{background:transparent;border:0;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.calday:focus-visible,.calseg button:focus-visible{outline:2px solid #5E43C8;outline-offset:1px}
+.calseg button[aria-pressed=true]{background:var(--s1)}
+.calday.sel{background:transparent}
+/* ---- Pip ---- */
+.pip{display:inline-block;line-height:0;flex:none;--px:0;--py:0}
+.pip svg{overflow:visible}
+.pip-all{animation:pipbob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.pip-eye{transform-box:fill-box;transform-origin:50% 50%;animation:pipblink 5.2s infinite}
+.pip-eye:nth-of-type(2){animation-delay:.02s}
+.pip-pupil{transform:translate(calc(var(--px) * 5px),calc(var(--py) * 4px));transition:transform .18s ease-out}
+.pip-ear{transform-box:fill-box;transform-origin:50% 100%;animation:pipear 7s infinite}.pip-ear.r{animation-delay:.25s}
+.pip-wingL,.pip-wingR{transform-box:fill-box;transition:transform .4s var(--spring)}.pip-wingL{transform-origin:70% 10%}.pip-wingR{transform-origin:30% 10%}
+.pip-cheer .pip-all{animation:piphop 1.1s var(--spring) infinite}
+.pip-cheer .pip-wingL{transform:rotate(38deg)}.pip-cheer .pip-wingR{transform:rotate(-38deg)}
+@keyframes pipbob{50%{transform:translateY(-3px)}}
+@keyframes pipblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes pipear{0%,90%,100%{transform:rotate(0)}94%{transform:rotate(-7deg)}97%{transform:rotate(3deg)}}
+@keyframes piphop{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-14px) scale(.98,1.03)}55%{transform:translateY(0) scale(1.03,.96)}}
+.eicon.haspip,.hnic.haspip{background:none;width:auto;height:auto}
+.empty .eicon.haspip{padding:6px 18px 0;border-radius:50%;background:radial-gradient(closest-side,light-dark(#EEE9FC,#2A2250),transparent)}
+.hnic.haspip{width:52px;height:54px;background:none;flex:none}
+.welpip{display:flex;justify-content:center;margin:0 0 6px}
+#pipsay{position:fixed;left:14px;bottom:calc(86px + var(--sab,0px));z-index:70;display:flex;align-items:flex-end;gap:8px;animation:pipin .5s var(--spring);pointer-events:none}
+#pipsay.out{opacity:0;transform:translateY(10px);transition:.3s}
+.pipbub{background:var(--s1);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:10px 14px;font-size:14px;font-weight:550;color:var(--t1);box-shadow:0 8px 24px rgb(0 0 0/.16);max-width:210px;margin-bottom:12px}
+@keyframes pipin{from{opacity:0;transform:translateY(18px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.pip *{animation:none!important}}
+.hnext.hello{background:linear-gradient(135deg,light-dark(#F1ECFF,#211B3F),light-dark(#E6F1FF,#14233A));border-color:transparent}
+.hnext.hello .hnic.haspip{width:64px;height:68px}
+/* ---- Talk to Pip ---- */
+#pipfab{position:fixed;left:14px;bottom:calc(84px + var(--sab,0px));z-index:60;width:58px;height:58px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 30% 25%,#F1ECFF,#CFC2FF 70%);box-shadow:0 8px 22px rgb(94 67 200/.38),0 0 0 3px light-dark(#fff,#0E0E10);cursor:pointer;transition:transform .35s var(--spring),opacity .2s}
+#pipfab.notab{bottom:22px;left:22px}
+#pipfab:hover{transform:scale(1.07) rotate(-3deg)}#pipfab:active{transform:scale(.95)}
+#pipfab.hide{opacity:0;pointer-events:none;transform:scale(.6)}
+#pipfab .pip{margin-top:2px}
+.pfdot{position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#16794A;box-shadow:0 0 0 2px #fff}
+#pipback{position:fixed;inset:0;z-index:79;background:rgb(0 0 0/.4);opacity:0;transition:opacity .25s}#pipback.in{opacity:1}
+#pipchat{position:fixed;z-index:80;display:flex;flex-direction:column;background:var(--s1);color:var(--t1);border:1px solid var(--line);box-shadow:0 24px 60px rgb(0 0 0/.35);left:0;right:0;bottom:0;height:min(86vh,720px);border-radius:16px 16px 0 0;padding-bottom:var(--sab,0px);transform:translateY(100%);transition:transform .38s var(--spring)}
+#pipchat.in{transform:none}
+@media(min-width:860px){#pipback{display:none}#pipchat{left:auto;right:22px;bottom:22px;width:400px;height:min(640px,calc(100vh - 44px));border-radius:16px;transform:translateY(24px) scale(.97);opacity:0;transition:transform .35s var(--spring),opacity .2s}#pipchat.in{transform:none;opacity:1}}
+.pchd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
+.pchd b{display:block;font-size:16px}.pchd span:not(.pip):not(.ms){font-size:12.5px;color:var(--t2)}
+.pchd>.pip,.pcav,.pipav{background:radial-gradient(circle at 30% 25%,#F1ECFF,#CFC2FF 70%);border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;flex:none}
+.pchd>.pip{width:40px;height:40px}
+.pcmsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.pcrow{display:flex;gap:8px;align-items:flex-end;max-width:92%}.pcrow.u{align-self:flex-end;flex-direction:row-reverse}
+.pcav{width:30px;height:30px}.pcav .pip{width:30px!important;height:30px!important}
+.pcb{padding:10px 13px;border-radius:14px 14px 14px 4px;background:light-dark(#F1EEF9,#222029);font-size:14.5px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.pcrow.u .pcb{background:#5E43C8;color:#fff;border-radius:14px 14px 4px 14px}
+.pcacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pcact{height:32px;padding:0 12px;border-radius:99px;border:1px solid light-dark(#CFC2FF,#4A3F80);background:var(--s1);color:#5E43C8;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;transition:transform .35s var(--spring)}.pcact:hover{transform:translateY(-1px)}
+.pccard{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.pcdots{display:flex;gap:4px;padding:14px}.pcdots i{width:7px;height:7px;border-radius:50%;background:var(--t3);animation:pcd 1s infinite}.pcdots i:nth-child(2){animation-delay:.15s}.pcdots i:nth-child(3){animation-delay:.3s}
+@keyframes pcd{40%{transform:translateY(-4px);opacity:.5}}
+.pcchips{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 8px;flex:none;scrollbar-width:none}.pcchips::-webkit-scrollbar{display:none}
+.pcchip{flex:none;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.pcchip:hover{color:var(--t1);border-color:#5E43C8}
+.pcform{display:flex;gap:8px;padding:8px 14px 14px;flex:none}.pcform .field{flex:1}
+.pipmount.embedded{display:flex;flex-direction:column;height:100%;min-height:0;flex:1}.cconv .pipmount{background:var(--s1)}
+.crow.pinned .pipav{width:44px;height:44px}.crow.pinned .pipav .pip{width:44px!important;height:44px!important}
+.crow.pinned{border-bottom:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){#pipchat,#pipfab{transition:none}.pcdots i{animation:none}}
+#pipchat,#pipfab,#pipsay,#pipback{color-scheme:light dark;--s1:light-dark(#FFFFFF,#16161A);--line:light-dark(#E4E2EC,#2A2A33);--t1:light-dark(#141317,#F5F5F7);--t2:light-dark(#5A5A66,#A6A6B2);--t3:light-dark(#8A8A96,#6E6E7A);--spring:cubic-bezier(.22,1.28,.36,1)}
+#pipchat .field{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#F7F6FB,#1E1E26);color:var(--t1);font:inherit;font-size:15px;outline:none}
+#pipchat .field:focus{border-color:#5E43C8}
+#pipchat .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t1);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+#pipchat .gbtn.sm{height:32px;padding:0 12px;font-size:13px}
+#pipchat .gbtn.pro{background:#5E43C8;border-color:#5E43C8;color:#fff}
+#pipchat .gbtn.ghost{background:transparent}
+#pipchat .pcform .gbtn{width:44px;height:44px;padding:0;border-radius:12px;flex:none}
+#pipchat .icon{width:36px;height:36px;border:0;background:transparent;color:var(--t2);border-radius:10px;display:grid;place-items:center;cursor:pointer}#pipchat .icon:hover{background:light-dark(#F1EEF9,#222029)}
+#pipchat .faint{color:var(--t2);font-size:12.5px}
+.mft .gbtn.evdel{margin-right:auto;color:#B4471B}
+.screen:not(.wide) .mft .gbtn.evdel{margin-right:0}
+.screen:not(.wide) .mft .gbtn:not(.pro){flex:1 1 0;min-width:0}
+
 </style>
-<meta name="theme-color" content="#2F7BFF"><link rel="apple-touch-icon" href="data:image/png;base64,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"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>
+<meta name="theme-color" content="#050611"><link rel="apple-touch-icon" href="data:image/png;base64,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"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Owestar"></head><body>
+<a class="skip" href="#app" onclick="event.preventDefault();var a=document.getElementById('app');a.setAttribute('tabindex','-1');a.focus()">Skip to content</a>
 <div id="app" class="screen"></div>
 <!-- receipt scanner engine is loaded by the full app -->
 <script>
@@ -3937,21 +4104,21 @@ const VOICE = {
   owedBody: (f, a, n) => n >= 3 ? `These nudges about ${f} don’t seem to be landing. We’ll stop for now. One tap still sends a friendly request.`
     : pick([`It’s been a week. That ${a} is starting to unpack its bags. Send ${f} a friendly nudge?`,
       `One tap sends ${f} your pay link. No awkward text required.`,
-      `Owie drafted a very polite request. You just have to press send.`], f + n),
+      `Pip drafted a very polite request. You just have to press send.`], f + n),
   oweTitle: (f, a) => pick([`You owe ${f} ${a}`, `${f}’s ${a} is waiting on you`], f),
   oweBody: (f, a, n) => n >= 3 ? `We’ve mentioned ${f} a few times, so we’ll go quiet. You know where to find us.`
-    : pick([`Square up in one tap and stay ${f}’s favourite person.`, `Ten seconds now beats a “hey, did you get my message?” later.`, `Pay it, forget it. Owie will do a little spin.`], f + n),
+    : pick([`Square up in one tap and stay ${f}’s favourite person.`, `Ten seconds now beats a “hey, did you get my message?” later.`, `Pay it, forget it. Pip will do a little spin.`], f + n),
   billTitle: (l, d) => d === 0 ? `${l} is due today` : `${l} is due tomorrow`,
   billBody: (share, grp, d, logged) => d === 0 ? `Your share is ${share}. Sort it now and the group chat stays about memes.` + (logged ? '' : ' Tap to split it.')
     : pick([`Your share is ${share}. Do it today and future you owes you one.`, `${share} for ${grp}. Ten seconds today saves a “did you pay?” tomorrow.`], grp) + (logged ? '' : ' Tap to split it.'),
   budget80: (g, left, days) => [`${g} is at 80% of its budget`, days ? `${left} left for ${days} days. Tacos, not lobster.` : `${left} left. Still plenty, just not lobster plenty.`],
-  budgetOver: (g, over) => [`${g} just went over budget`, `By ${over}. No judgement. Owie has also ordered dessert before.`],
+  budgetOver: (g, over) => [`${g} just went over budget`, `By ${over}. No judgement. Pip has also ordered dessert before.`],
   confirmed: (n, a) => [`${n} got your ${a}`, `Confirmed. That one’s officially off your plate.`],
   plusOne: n => `${n} gave your message a +1`,
-  test: ['Owie says hi', 'This is what an Owestar notification looks like. We keep them rare and worth opening.'],
+  test: ['Pip says hi', 'This is what an Owestar notification looks like. We keep them rare and worth opening.'],
   on: ['You’re in', 'We’ll only ping you when money moves, a bill is due or someone needs you. Promise.'],
   square: (n, a) => pick([`You and ${n} are square.`, `All square with ${n}.`, `${n} and you: even.`], n),
-  squareSub: a => pick([`${a} settled. Nobody has to bring it up again.`, `${a} settled. Owie approves.`, `${a} settled. Friendship intact.`], a),
+  squareSub: a => pick([`${a} settled. Nobody has to bring it up again.`, `${a} settled. Pip approves.`, `${a} settled. Friendship intact.`], a),
 };
 
 </script>
@@ -4771,10 +4938,12 @@ const LOGO = (s, live) => `<span class="flogo" aria-hidden="true" style="width:$
 
 // Payment methods. Owestar never holds money: it opens the payment app with the amount filled in, then records the payment.
 const enc = encodeURIComponent;
+// People paste a profile link or a handle with spaces; keep just the name so the pay link always opens the right person.
+const payHandle = (h, strip) => String(h || '').trim().replace(strip, '').split(/[?#\/]/)[0].trim();
 const PAY = {
-  venmo: { label: 'Venmo', color: '#008CFF', hint: '@username', link: (h, a, n) => `https://venmo.com/${enc(h.replace(/^@/, ''))}?txn=pay&amount=${a}&note=${enc(n)}` },
-  paypal: { label: 'PayPal', color: '#003087', hint: 'PayPal.Me name', link: (h, a) => `https://paypal.me/${enc(h.replace(/^.*paypal\.me\//i, ''))}/${a}` },
-  cashapp: { label: 'Cash App', color: '#00C244', hint: '$cashtag', link: (h, a) => `https://cash.app/$${enc(h.replace(/^\$/, ''))}/${a}` },
+  venmo: { label: 'Venmo', color: '#008CFF', hint: '@username', link: (h, a, n) => `https://venmo.com/${enc(payHandle(h, /^https?:\/\/(www\.)?venmo\.com\/(u\/)?/i).replace(/^@/, ''))}?txn=pay&amount=${a}&note=${enc(n)}` },
+  paypal: { label: 'PayPal', color: '#003087', hint: 'PayPal.Me name', link: (h, a) => `https://paypal.me/${enc(payHandle(h, /^(https?:\/\/)?(www\.)?paypal\.(me|com\/paypalme)\//i))}/${a}` },
+  cashapp: { label: 'Cash App', color: '#00C244', hint: '$cashtag', link: (h, a) => `https://cash.app/$${enc(payHandle(h, /^(https?:\/\/)?cash\.app\//i).replace(/^\$/, ''))}/${a}` },
   revolut: { label: 'Revolut', color: '#191C1F', hint: 'revolut.me name', link: (h) => `https://revolut.me/${enc(h.replace(/^@/, ''))}` },
   monzo: { label: 'Monzo', color: '#FF4F40', hint: 'monzo.me name', link: (h, a, n) => `https://monzo.me/${enc(h)}/${a}?d=${enc(n)}` },
   upi: { label: 'UPI', color: '#5F259F', hint: 'name@bank', link: (h, a, n) => `upi://pay?pa=${enc(h)}&am=${a}&tn=${enc(n)}&cu=INR` },
@@ -4919,7 +5088,7 @@ let route = { v: S.welcomed ? 'home' : 'welcome' }, sheet = null, modal = null, 
 let plan = 'year', range = 'month', searching = false, query = '', fquery = '';
 const G = () => S.groups.find(g => g.id === route.g);
 const name = (g, id) => (g.members.find(m => m.id === id) || { name: 'Someone' }).name;
-const me = g => g.members[0].id;
+const me = g => { const m = S.mine && S.mine[g.id]; return m && g.members.some(x => x.id === m) ? m : g.members[0].id; };
 const share = (e, id) => { try { return splitAmount(e.amount, e.type, e.values)[id] || 0; } catch (err) { return 0; } };
 const paidBy = (e, id) => payersOf(e)[id] || 0;
 const effect = (e, id) => paidBy(e, id) - share(e, id);
@@ -4950,8 +5119,8 @@ const tile = (cat, size, settle) => { const c = catOf(cat); const col = settle ?
 const badge = (g, size) => `<div class="badge" style="--c:${GCOLORS[g.color % GCOLORS.length]};width:${size}px;height:${size}px;border-radius:${Math.round(size * .3)}px">${ms(GICONS[g.icon % GICONS.length], Math.round(size * .52))}</div>`;
 const balCell = (c, cur, you = true) => c === 0 ? `<div class="r"><div class="lab">settled up</div><div class="amt faint" style="font-size:14px">—</div></div>` :
   `<div class="r"><div class="lab">${c > 0 ? (you ? "you're owed" : 'gets back') : (you ? 'you owe' : 'owes')}</div><div class="amt ${c > 0 ? 'pos' : 'neg'}">${esc(formatMoney(Math.abs(c), cur))}</div></div>`;
-const TOP = ['home', 'groups', 'friends', 'activity', 'chat', 'rent', 'owe', 'total'];
-const NAV = [['home', 'Home', 'home'], ['friends', 'Friends', 'group'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
+const TOP = ['home', 'groups', 'friends', 'activity', 'chat', 'rent', 'cal', 'owe', 'total'];
+const NAV = [['home', 'Home', 'home'], ['friends', 'Friends', 'group'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['cal', 'Calendar', 'calendar_month'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
 function bar(title, back, extra = '', always = false) {
   return `<div class="bar">${back ? `<button class="icon" data-a="back" aria-label="Back" title="Back (Esc)">${ms('arrow_back_ios_new', 18)}</button>` : '<span class="barpad"></span>'}<h3 class="${always ? 'always' : ''}">${esc(title)}</h3><div class="baracts">${extra}</div></div>`;
 }
@@ -4959,7 +5128,7 @@ const large = t => `<h1 class="large">${esc(t)}</h1>`;
 const fab = (label, act, dis, icon = 'add') => `<button class="gbtn pro fab" data-a="${act}" ${dis ? 'disabled' : ''}>${ms(icon, 20)} ${esc(label)}</button>`;
 const body = (inner, narrow) => `<div class="body"><div class="content${narrow ? ' narrow' : ''}">${inner}</div></div>`;
 const chead = (title, act = '') => `<div class="chead"><h4>${esc(title)}</h4>${act}</div>`;
-const empty = (icon, title, text, btn = '') => `<div class="empty"><div class="eicon">${ms(icon)}</div><b>${esc(title)}</b><span>${esc(text)}</span>${btn}</div>`;
+const empty = (icon, title, text, btn = '') => `<div class="empty"><div class="eicon${typeof pipFor === 'function' && pipFor(icon) ? ' haspip' : ''}">${(typeof pipFor === 'function' && pipFor(icon)) || ms(icon)}</div><b>${esc(title)}</b><span>${esc(text)}</span>${btn ? `<div class="eact">${btn}</div>` : ''}</div>`;
 
 // ---------- balances ----------
 // Your simplified debts with one friend, per group. n > 0: they owe you.
@@ -4995,6 +5164,8 @@ function welcome() {
       <div class="ordiv"><span>or sign up to sync your devices</span></div>
       ${typeof socialButtons === 'function' ? socialButtons() : ''}
       <button class="gbtn wide-btn ghost" data-a="linkcode" style="margin-top:10px">${ms('devices')} I already use ${BRAND}</button>
+      <label class="gbtn wide-btn ghost" style="margin-top:8px;cursor:pointer">${ms('swap_horiz')} Switching from Splitwise? Import a group<input type="file" id="s-import" accept=".csv,text/csv" hidden></label>
+      <div class="faint" style="text-align:center;margin-top:6px">In Splitwise, open a group, choose Export as spreadsheet, then pick the file here.</div>
       <div class="faint" style="text-align:center;margin-top:14px">No account or password needed to start. Your data stays on your devices.</div></div></div></div>`;
 }
 
@@ -5015,7 +5186,7 @@ function home() {
   const quietGreet = `<section class="qhome"><div class="qtop"><div><div class="qdate">${esc(today)}</div><div class="qhi">${hi}${first ? ', ' + esc(first) : ''}.</div></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></div>
     <div class="qlabel">${netAll > 0 ? 'Overall, you’re owed' : netAll < 0 ? 'Overall, you owe' : 'You’re all square'}</div>
     <div class="qhero num ${netAll > 0 ? 'pos' : netAll < 0 ? 'neg' : ''}" data-roll>${netAll ? heroAmt(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)])))) : '<span class="qsq" style="display:inline-flex;vertical-align:middle;margin-right:.25em">' + owMark(34) + '</span>Even'}</div>
-    <div class="qsplit"><button data-a="nav" data-v="owe"><i class="qd pos"></i><span>Owed to you</span><b class="num">${esc(totals(dt))}</b></button><button data-a="nav" data-v="owe"><i class="qd neg"></i><span>You owe</span><b class="num">${esc(totals(ot))}</b></button><span class="qnote">${netAll > 0 ? `Across ${plural(owedGroups || 1, 'group')}. Nothing you need to do.` : netAll < 0 ? 'One tap clears it. Nobody has to ask.' : 'Nothing open. Enjoy it.'}</span></div>
+    <div class="qsplit">${(() => { const a = Object.values(dt).reduce((x, y) => x + y, 0), b = Object.values(ot).reduce((x, y) => x + y, 0); return Object.keys({ ...dt, ...ot }).length === 1 && a + b > 0 ? `<span class="qbar" role="img" aria-label="Owed to you ${esc(totals(dt))}, you owe ${esc(totals(ot))}"><i class="pos" style="flex:${a}"></i><i class="neg" style="flex:${b}"></i></span>` : ''; })()}<button data-a="nav" data-v="owe"><i class="qd pos"></i><span>Owed to you</span><b class="num">${esc(totals(dt))}</b></button><button data-a="nav" data-v="owe"><i class="qd neg"></i><span>You owe</span><b class="num">${esc(totals(ot))}</b></button><span class="qnote">${netAll > 0 ? `Across ${plural(owedGroups || 1, 'group')}. Nothing you need to do.` : netAll < 0 ? 'One tap clears it. Nobody has to ask.' : 'Nothing open. Enjoy it.'}</span></div>
     <div class="qacts"><button class="qa" data-a="nav" data-v="owe">${ms('handshake', 18)} Settle up</button><button class="qa" data-a="scan">${ms('document_scanner', 18)} Scan a bill</button><button class="qa" data-a="addfriend">${ms('person_add', 18)} Add friend</button><button class="qa" data-a="nav" data-v="rent">${ms('apartment', 18)} Split rent</button><button class="qa" data-a="quick">${ms('bolt', 18)} Quick add</button></div></section>`;
   const greet = isQuiet() ? quietGreet : soft ? `<section class="greet"><div><div class="geyebrow"><i></i>A little clarity, a lot less awkward</div><h1>Life’s better shared${first ? ', ' + esc(first) : ''} <span class="gstar" aria-hidden="true" style="display:inline-flex;vertical-align:middle">${owMark(26)}</span></h1><p>${hi}. Here’s where you stand, with none of the guesswork.</p></div><button class="gbtn pro gadd" data-a="quickadd" ${S.groups.length ? '' : 'disabled'}>${ms('add')} Add expense</button></section>
     <div class="trio"><div class="pc lil"><div class="pch"><span>Your total balance</span><i>${ms('account_balance_wallet', 18)}</i></div><b class="num">${sign}${esc(totals(Object.fromEntries(Object.entries(nt).map(([c, v]) => [c, Math.abs(v)]))))}</b><p>${netAll > 0 ? 'A little peace of mind.' : netAll < 0 ? 'Nothing a quick settle-up can’t fix.' : 'Everyone’s square. Nice.'}</p></div>
@@ -5033,10 +5204,10 @@ function home() {
       ${soft && S.groups.length ? `<div class="shead"><h2>Your groups <span class="cntp">${S.groups.length}</span></h2><button class="lnk" data-a="nav" data-v="groups">View all groups ${ms('arrow_forward', 16)}</button></div>${groupCards(S.groups.slice(0, 4)).replace(/<button class="gcard gnew"[\s\S]*?<\/button><\/div>$/, '</div>')}` : ''}
       <div class="card flush" ${soft && S.groups.length ? 'hidden' : ''}>${chead('Groups', `<button class="lnk" data-a="newgroup">${ms('add', 16)} New group</button>`)}
         ${S.groups.length ? S.groups.map(g => `<div class="lrow tap" data-a="open" data-id="${g.id}" tabindex="0" role="button">${badge(g, 40)}<div class="grow"><div class="t ell">${esc(g.name)}</div><div class="s row" style="gap:8px">${avs(g)}<span>${plural(g.expenses.filter(e => !e.settle).length, 'expense')}</span></div></div>${balCell(netBalances(g)[me(g)] || 0, g.cur)}</div>`).join('')
-          : empty('groups', 'No groups yet', 'Make one for a trip, your flat or a night out.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} New group</button>`)}</div>
+          : empty('groups', 'Start with a group', 'A group keeps a trip, your flat or a night out in one place and works out who pays whom.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">${ms('play_circle')} See how it works</button>`)}</div>
       <div class="card flush">${chead('Recent activity', `<button class="lnk" data-a="nav" data-v="activity">See all</button>`)}
         ${recent.length ? recent.slice(0, 6).map(([g, e]) => { const f = effect(e, me(g));
-          return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'Nothing yet', 'Expenses you add show up here.')}</div>
+          return `<div class="lrow tap" data-a="open" data-id="${g.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ` <span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}` : esc(e.desc)}</div><div class="s">${e.settle ? 'Payment' : esc(name(g, mainPayer(e))) + ' paid'} · ${esc(g.name)} · ${rel(e.date)}</div></div>${f ? `<div class="amt ${f > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f), g.cur))}</div>` : ''}</div>`; }).join('') : empty('receipt_long', 'No activity yet', 'Add an expense and it lands here, with who paid and who owes.', S.groups.length ? `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>` : '')}</div>
     </div>
     <div class="col">
       ${S.chats.length ? `<div class="card flush">${chead('Messages', `<button class="lnk" data-a="nav" data-v="chat">Open</button>`)}${S.chats.slice().sort((a, b) => ((b.msgs[b.msgs.length - 1] || {}).ts || b.created) - ((a.msgs[a.msgs.length - 1] || {}).ts || a.created)).slice(0, 3).map(c => { const st = chatStatus(c); return `<div class="lrow tap" data-a="openchat" data-id="${c.id}">${chatAvatar(c, 36)}<div class="grow"><div class="t ell">${esc(c.name)}</div><div class="cst ${st.cls} ell" style="font-size:12.5px;color:var(--t2)">${esc(st.text)}</div></div>${c.unread ? `<span class="udot">${c.unread}</span>` : chatBalance(c)}</div>`; }).join('')}</div>` : ''}
@@ -5046,7 +5217,7 @@ function home() {
         <div style="padding:6px 12px 10px"><button class="gbtn ghost sm" data-a="addfriend" style="width:100%">${ms('person_add')} Add a friend</button></div></div>
       <div class="card flush">${chead('Coming up', `<button class="lnk" data-a="nav" data-v="rent">Manage</button>`)}
         ${soon.length ? soon.map(([b, d]) => { const g = S.groups.find(x => x.id === b.g); return `<div class="lrow tap" data-a="nav" data-v="rent">${tile(b.kind === 'sub' ? guessCategory(b.label) : /rent/i.test(b.label) ? 'rent' : 'utilities', 36)}<div class="grow"><div class="t ell">${esc(b.label)}</div><div class="s">${d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : 'In ' + d + ' days'} · ${esc(g ? g.name : '')}</div></div><div class="amt" style="font-size:14px">${esc(formatMoney(b.amount, g ? g.cur : '$'))}</div></div>`; }).join('')
-          : empty('event_repeat', 'No repeating bills', 'Add rent, internet or a shared subscription.')}</div>
+          : empty('event_repeat', 'No bills coming up', 'Add rent, internet or a subscription once. Owestar reminds you and splits it every month.', S.groups.length ? `<button class="gbtn sm tonal" data-a="newbill" data-k="bill">${ms('add')} Add a bill</button>` : '')}</div>
     </div></div>`) + fab('Add expense', 'quickadd', !S.groups.length);
 }
 
@@ -5060,7 +5231,7 @@ function friendsScreen() {
     <input class="field" id="fq" placeholder="Search friends" aria-label="Search friends" value="${esc(fquery)}">
     <div class="card flush">${list.length ? list.map(([f, b]) => { const gs = b.per.map(p => p.g.name); const methods = PAYKEYS.filter(k => f.pay && f.pay[k]);
       return `<div class="lrow tap" data-a="friend" data-id="${f.id}" tabindex="0" role="button">${av(f.name)}<div class="grow"><div class="t ell">${esc(f.name)}</div><div class="s ell">${gs.length ? esc(gs.join(', ')) : 'Not in a group yet'}${methods.length ? ' · ' + esc(methods.map(k => PAY[k].label).join(', ')) : ''}</div></div>${b.net ? `<div class="r"><div class="lab">${b.net > 0 ? 'owes you' : 'you owe'}</div><div class="amt ${b.net > 0 ? 'pos' : 'neg'}">${esc(totals(Object.fromEntries(Object.entries(b.tot).map(([c, v]) => [c, Math.abs(v)]))))}</div></div>` : '<div class="r"><div class="lab">settled up</div></div>'}${ms('chevron_right', 18)}</div>`; }).join('')
-      : empty('group', q ? 'No friends match' : 'No friends yet', q ? 'Try another name.' : 'Add the people you share costs with.', q ? '' : `<button class="gbtn pro sm" data-a="addfriend">${ms('person_add')} Add friend</button>`)}</div>
+      : empty('group', q ? 'No friends match' : 'No friends yet', q ? 'Try another name.' : 'Add the people you share costs with. They don’t need the app to be included.', q ? '' : `<button class="gbtn pro sm" data-a="addfriend">${ms('person_add')} Add friend</button>`)}</div>
   `) + fab('Add friend', 'addfriend', false, 'person_add');
 }
 
@@ -5133,7 +5304,7 @@ function group() {
     <div class="dash"><div class="col">
       ${quickBar(g)}
       ${searching ? `<input class="field" id="q" placeholder="Search expenses, people or categories" aria-label="Search" value="${esc(query)}" style="margin:0">` : ''}
-      <div class="card flush">${ex.length ? rows : empty(q ? 'search' : 'receipt_long', q ? 'No matches' : 'No expenses yet', q ? `Nothing matches “${q}”.` : 'Add the first expense or scan a bill.')}</div>
+      <div class="card flush">${ex.length ? rows : empty(q ? 'search' : 'receipt_long', q ? 'No matches' : 'No expenses yet', q ? `Nothing matches “${q}”.` : 'Type it like a text (“dinner 42”), snap the receipt, or add it by hand.', q ? '' : `<button class="gbtn pro sm" data-a="add">${ms('add')} Add expense</button><button class="gbtn ghost sm" data-a="scan">${ms('document_scanner')} Scan a bill</button>`)}</div>
     </div><div class="col aside">
       <div class="card flush">${chead('Balances', `<button class="lnk" data-a="explain" data-m="${m}" title="See exactly how your balance is worked out">${ms('calculate', 16)} Why this number?</button>`)}${g.members.map(x => `<div class="lrow tap" data-a="explain" data-m="${x.id}" title="See how ${esc(x.name)}'s balance is worked out">${av(x.name)}<div class="grow"><div class="t ell">${esc(x.name)}</div></div>${balCell(net[x.id] || 0, g.cur, x.id === m)}</div>`).join('')}
         <div style="padding:8px 14px 14px;display:flex;gap:8px"><button class="gbtn pro sm grow" data-a="settle" ${tr.length ? '' : 'disabled'}>${ms('handshake')} Settle up</button><button class="gbtn sm grow" data-a="remind">${ms('notifications_active')} Remind</button></div></div>
@@ -5170,7 +5341,7 @@ function addScreen() {
     <div class="card" style="text-align:center;padding:22px 20px 16px">
       <div style="display:flex;justify-content:center;margin-bottom:6px">${tile(form.cat, 52)}</div>
       <div class="amountbox"><button class="curbtn" data-a="pickcur" title="Paid in another currency?">${esc(foreign ? (CURRENCIES[form.cur] || form.cur + ' ') : g.cur)}${ms('keyboard_arrow_down', 16)}</button><input class="field big" id="f-amount" inputmode="decimal" enterkeyhint="next" placeholder="0.00" aria-label="Amount" value="${esc(form.amountRaw != null ? form.amountRaw : form.amount)}" autocomplete="off">${calcHint(form.amountRaw, (G() || {}).cur)}</div>
-      ${foreign ? `<div class="fxrow"><span>1 ${esc(form.cur)} =</span><input class="field mini" id="f-rate" inputmode="decimal" placeholder="rate" value="${esc(form.rate)}" aria-label="Exchange rate"><span>${esc(groupCode(g))}</span><button class="gbtn sm tonal" data-a="getrate">${ms('sync_alt', 16)} Today's rate</button>${amt > 0 ? `<b class="num">= ${esc(formatMoney(amt, g.cur))}</b>` : ''}</div><div class="faint" style="margin-bottom:8px">Everyone settles in ${esc(groupCode(g))}, so no one has to do the conversion.</div>` : ''}
+      ${foreign ? `<div class="fxrow"><span>1 ${esc(form.cur)} =</span><input class="field mini" id="f-rate" inputmode="decimal" placeholder="rate" value="${esc(form.rate)}" aria-label="Exchange rate"><span>${esc(groupCode(g))}</span><button class="gbtn sm tonal" data-a="getrate">${ms('sync_alt', 16)} Today's rate</button>${amt > 0 ? `<b class="num">= ${esc(formatMoney(amt, g.cur))}</b>` : ''}</div><div class="faint" style="margin-bottom:8px">Everyone settles in ${esc(groupCode(g))}, so no one has to do the conversion.</div>${(() => { const lk = (g.rates || {})[form.cur]; return lk && +lk === +form.rate ? `<div class="faint" style="margin-bottom:8px">${ms('lock', 14)} Trip rate: 1 ${esc(form.cur)} = ${esc(String(lk))} ${esc(groupCode(g))} for every expense in this group. <button class="lnk" data-a="rateunlock" style="padding:0">Unlock</button></div>` : `<div style="margin-bottom:10px"><button class="chip" data-a="ratelocktog" aria-pressed="${!!form.ratelock}" style="padding:4px 12px">${ms('lock', 14)} Use this rate for the whole trip</button></div>`; })()}` : ''}
       <input class="field descin" id="f-desc" enterkeyhint="done" placeholder="What was it for?" aria-label="What was it for?" value="${esc(form.desc)}" autocomplete="off" style="margin:8px 0 12px">
       <div class="chips" role="group" aria-label="Category">${[...new Set([form.cat, ...QUICK_CATS])].map(k => `<button class="chip" style="--cc:${catOf(k).color}" data-a="cat" data-c="${k}" aria-pressed="${form.cat === k}">${tile(k, 24)}${esc(catOf(k).label)}</button>`).join('')}<button class="chip" data-a="allcats">${ms('apps', 18)} All categories</button></div>
     </div>
@@ -5193,7 +5364,7 @@ function addScreen() {
     <div class="sec">Details</div>
     <div class="card"><label class="row" style="cursor:pointer;margin-bottom:12px"><span class="muted grow" style="font-size:14px">Date</span><input type="date" id="f-date" value="${esc(form.date)}" class="datein"></label>
       <textarea class="field" id="f-notes" placeholder="Notes (optional)" aria-label="Notes" style="margin-bottom:10px">${esc(form.notes)}</textarea>
-      ${form.id ? '' : `<label class="row" style="margin-bottom:12px"><span class="muted grow" style="font-size:14px">${ms('event_repeat', 16)} Repeat</span><select id="f-repeat" class="datein">${[['', 'Never'], ...Object.entries(EVERY).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<option value="${k}" ${(form.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      ${form.id && ((G() || { expenses: [] }).expenses.find(x => x.id === form.id) || {}).repeatOf ? '' : `<label class="row" style="margin-bottom:12px"><span class="muted grow" style="font-size:14px">${ms('event_repeat', 16)} Repeat</span><select id="f-repeat" class="datein">${[['', 'Never'], ...Object.entries(EVERY).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<option value="${k}" ${(form.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <div class="actions"><label class="gbtn sm" style="cursor:pointer">${ms('attach_file')} ${form.receipt ? 'Replace receipt' : 'Attach receipt'}<input type="file" id="f-receipt" accept="image/*" hidden></label>${form.receipt ? `<button class="gbtn sm" data-a="viewreceipt">${ms('image')} View receipt</button>` : ''}</div></div>
     ${form.id ? expenseTalk(g, g.expenses.find(x => x.id === form.id)) : ''}
     ${form.id ? `<div class="formfoot" style="justify-content:center"><button class="gbtn sm" data-a="dupform">${ms('content_copy')} Duplicate</button><button class="gbtn sm danger" data-a="delform">${ms('delete')} Delete expense</button></div>` : ''}
@@ -5243,8 +5414,8 @@ function rentScreen() {
   const bills = S.bills.filter(b => b.kind !== 'sub').map(card).join(''), subs = S.bills.filter(b => b.kind === 'sub').map(card).join('');
   return bar('Rent & subscriptions', false, (S.bills || []).length ? `<button class="gbtn sm" data-a="billsics" title="Add every bill to your calendar, repeating, with a reminder the day before">${ms('event', 18)} Add to calendar</button>` : '') + body(`${large('Rent & subs')}
     <div class="stats" style="margin-bottom:20px"><div class="stat"><div class="k">Your share each month</div><div class="stat-v">${esc(totals(mine))}</div></div><div class="stat"><div class="k">Monthly bills</div><div class="stat-v">${S.bills.filter(b => b.kind !== 'sub').length}</div></div><div class="stat"><div class="k">Subscriptions</div><div class="stat-v">${S.bills.filter(b => b.kind === 'sub').length}</div></div></div>
-    <div class="stack"><div class="card flush">${chead('Monthly bills', `<button class="lnk" data-a="newbill" data-k="bill">${ms('add', 16)} Add bill</button>`)}${bills || empty('home', 'No bills yet', 'Add rent, internet or any bill that repeats each month.')}</div>
-    <div class="card flush">${chead('Shared subscriptions', `<button class="lnk" data-a="newbill" data-k="sub">${ms('add', 16)} Add subscription</button>`)}${subs || empty('smart_toy', 'No subscriptions yet', 'Share AI tools, streaming, music, software or gym memberships.')}</div></div>
+    <div class="stack"><div class="card flush">${chead('Monthly bills', `<button class="lnk" data-a="newbill" data-k="bill">${ms('add', 16)} Add bill</button>`)}${bills || empty('home', 'No bills yet', 'Add rent, internet or any bill that repeats each month. Then split it in one tap.', `<button class="gbtn sm tonal" data-a="newbill" data-k="bill">${ms('add')} Add a bill</button>`)}</div>
+    <div class="card flush">${chead('Shared subscriptions', `<button class="lnk" data-a="newbill" data-k="sub">${ms('add', 16)} Add subscription</button>`)}${subs || empty('smart_toy', 'No subscriptions yet', 'Share AI tools, streaming, music, software or a gym membership and see what each person owes.', `<button class="gbtn sm tonal" data-a="newbill" data-k="sub">${ms('add')} Add a subscription</button>`)}</div></div>
   `) + fab('Add', 'newbill', !S.groups.length);
 }
 function billForm() {
@@ -5277,14 +5448,14 @@ function oweScreen() {
     <div class="stats" style="margin-bottom:20px"><div class="stat"><div class="k">You owe</div><div class="stat-v ${Object.values(ot).some(Boolean) ? 'neg' : ''}">${esc(totals(ot))}</div></div><div class="stat"><div class="k">You're owed</div><div class="stat-v ${Object.values(dt).some(Boolean) ? 'pos' : ''}">${esc(totals(dt))}</div></div><div class="stat"><div class="k">Payments recorded</div><div class="stat-v">${hist.length}</div></div></div>
     ${noMe && owed.length ? `<div class="card row" style="margin-bottom:20px;background:var(--p-soft);border-color:transparent">${ms('account_balance_wallet', 22)}<div class="grow"><b>Get paid faster</b><div class="muted">Add your Venmo, PayPal or bank details so requests include a pay link.</div></div><button class="gbtn pro sm" data-a="mypay">Add details</button></div>` : ''}
     <div class="dash even"><div class="col">
-      <div class="card flush">${chead('You owe')}${owe.length ? owe.map(x => row(x, true)).join('') : empty('verified', 'You owe nobody', 'Nice. Nothing to pay right now.')}</div>
+      <div class="card flush">${chead('You owe')}${owe.length ? owe.map(x => row(x, true)).join('') : empty('verified', 'You owe nobody', 'Nothing to pay right now. Enjoy it.')}</div>
     </div><div class="col">
-      <div class="card flush">${chead('Owed to you')}${owed.length ? owed.map(x => row(x, false)).join('') : empty('savings', 'Nobody owes you', 'When friends owe you, they show up here.')}</div>
+      <div class="card flush">${chead('Owed to you')}${owed.length ? owed.map(x => row(x, false)).join('') : empty('savings', 'Nobody owes you', 'When a friend owes you, they show up here with a one-tap reminder.')}</div>
     </div></div>
     <div class="sec">Payment history</div>
     <div class="card flush">${hist.length ? hist.slice(0, 40).map(([g, e]) => { const from = name(g, mainPayer(e)), to = name(g, Object.keys(e.values)[0]).replace(/^You$/, 'you'), m = me(g), out = mainPayer(e) === m, inn = Object.keys(e.values)[0] === m;
       return `<div class="lrow">${tile('general', 36, true)}<div class="grow"><div class="t ell">${esc(from)} paid ${esc(to)}${e.method ? `<span class="pill">${esc(METHODS[e.method] || e.method)}</span>` : ''}</div><div class="s ell">${esc(g.name)} · ${sdate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</div></div><div class="amt ${inn ? 'pos' : out ? 'neg' : ''}" style="font-size:14px">${inn ? '+' : out ? '−' : ''}${esc(formatMoney(e.amount, g.cur))}</div><button class="icon del" data-a="undopay" data-g="${g.id}" data-id="${e.id}" aria-label="Delete payment" title="Delete payment">${ms('close', 16)}</button></div>`; }).join('')
-      : empty('payments', 'No payments yet', 'Payments you make or receive are listed here.')}</div>
+      : empty('payments', 'No payments yet', 'When you pay a friend or get paid back, it’s logged here so the balance stays honest.')}</div>
   `);
 }
 
@@ -5524,7 +5695,7 @@ function topbar() {
   const active = k => v === k || (k === 'groups' && ['group', 'add', 'settle', 'newgroup'].includes(v)) || (k === 'friends' && ['friend', 'friendedit'].includes(v)) || (k === 'rent' && v === 'bill');
   const owe = S.friends.filter(f => friendBal(f).net).length, nm = (typeof myName === 'function' && myName()) || S.me.name || '';
   const ini = (nm && nm !== 'You' ? nm : 'Me').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
+  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['cal', 'Calendar', 'calendar_month'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
   return `<header class="thead"><button class="tbrand" data-a="nav" data-v="home" aria-label="${BRAND} home">${wordmark(26)}</button><span class="tsep" aria-hidden="true">/</span><span class="tcrumb ell">${esc(sec)}</span><span class="grow"></span>
     <button class="tsearch" data-a="quick">${ms('search', 18)}<span>Search or add anything…</span><kbd>${MODK}K</kbd></button>
     <button class="ticon" data-a="saverstart" title="Night screen" aria-label="Night screen">${ms('bedtime', 20)}</button>
@@ -5544,7 +5715,7 @@ function groupCards(list) {
 }
 function groupsScreen() {
   return bar('My groups', false, `<button class="gbtn sm" data-a="newgroup">${ms('add')} New group</button>`) + body(`${large('My groups')}
-    ${S.groups.length ? groupCards(S.groups) : empty('groups', 'No groups yet', 'Make one for a trip, your flat or a night out.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} New group</button>`)}`);
+    ${S.groups.length ? groupCards(S.groups) : empty('groups', 'Start with a group', 'A group keeps a trip, your flat or a night out in one place and works out who pays whom.', `<button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">${ms('play_circle')} See how it works</button>`)}`);
 }
 function sidebar() {
   const v = route.v, active = k => v === k || (k === 'home' && ['group', 'add', 'settle', 'newgroup'].includes(v)) || (k === 'friends' && ['friend', 'friendedit'].includes(v)) || (k === 'rent' && v === 'bill') || (k === 'settings' && v === 'pro');
@@ -5566,13 +5737,13 @@ function render() {
   if (v === 'welcome') main = welcome();
   else if (v === 'scan') main = scanScreen();
   else if (v === 'chat') main = chatScreen();
-  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
+  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, cal: (typeof calScreen === 'function' ? calScreen : home), bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
   const showSide = wide() && v !== 'welcome';
   // On wide windows the main action sits in the toolbar instead of floating.
   if (showSide) { const m = main.match(/<button class="gbtn pro fab"([\s\S]*?)<\/button>$/); if (m) { main = main.slice(0, m.index); const btn = `<button class="gbtn pro tbprimary"${m[1]}</button>`; const at = main.indexOf('<div class="baracts">'); if (at >= 0) { const end = main.indexOf('</div></div>', at); main = main.slice(0, end) + btn + main.slice(end); } } }
   const top = showSide && isSoft();
   let h = '<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>' + (top ? topbar() : showSide ? sidebar() : '') + `<main class="main">${typeof healthBanner === 'function' ? healthBanner() : ''}${main}`;
-  if (!showSide && TOP.includes(v) && !(v === 'chat' && route.c)) h += `<nav class="tabs" aria-label="Main">${NAV.filter(([k]) => k !== 'rent').map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-pressed="${v === k}">${ms(v === k ? i : i + '_o', 22)}${l.split(' ')[0]}${k === 'chat' && unreadTotal() ? `<span class="ubadge tab">${unreadTotal()}</span>` : ''}</button>`).join('')}</nav>`;
+  if (!showSide && TOP.includes(v) && !(v === 'chat' && route.c)) h += `<nav class="tabs" aria-label="Main">${NAV.filter(([k]) => k !== 'rent' && k !== 'cal').map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-pressed="${v === k}">${ms(v === k ? i : i + '_o', 22)}${l.split(' ')[0]}${k === 'chat' && unreadTotal() ? `<span class="ubadge tab">${unreadTotal()}</span>` : ''}</button>`).join('')}</nav>`;
   h += toastHTML();
   h += '</main>';
   if (sheet) h += `<div class="sheet" data-a="close"><div class="panel" role="dialog">${sheet.title ? `<div class="ptitle">${esc(sheet.title)}</div>` : ''}${sheet.head || ''}<div class="opts">${sheet.opts.map((o, i) => `<button class="opt ${o.danger ? 'dang' : ''}" data-a="pick" data-i="${i}">${o.icon ? ms(o.icon, 19) : ''}${o.html || esc(o.label)}</button>`).join('')}</div><button class="opt cancel" data-a="close">Cancel</button></div></div>`;
@@ -5725,6 +5896,7 @@ function saveExpense(dup, force) {
   Object.keys(values).forEach(k => values[k] <= 0 && delete values[k]);
   const payers = form.multi ? Object.fromEntries(Object.entries(form.paid).map(([k, x]) => [k, parseMoney(x) || 0]).filter(([, x]) => x > 0)) : { [form.paidBy]: amt };
   const e = { id: dup ? uid() : (form.id || uid()), desc: form.desc.trim(), amount: amt, payers, type, values, unit, adj, date: form.date ? new Date(form.date + 'T12:00').getTime() : Date.now(), cat: form.cat, notes: form.notes.trim(), receipt: form.receipt || null, items: form.items || null, extras: form.extras || null, origCur: foreign ? form.cur : null, origAmount: foreign ? parseMoney(form.amount) : null, rate: foreign ? parseFloat(form.rate) : null };
+  if (foreign && form.ratelock && +form.rate > 0) { g.rates = { ...(g.rates || {}), [form.cur]: +form.rate }; g.upd = Date.now(); }
   const i = g.expenses.findIndex(x => x.id === e.id);
   // Every change is written down, so nothing about an expense ever changes silently.
   const who = (typeof myName === 'function' && myName()) || 'You', old = i >= 0 ? g.expenses[i] : null;
@@ -5733,7 +5905,7 @@ function saveExpense(dup, force) {
   if (old && old.comments) e.comments = old.comments;
   if (i >= 0) g.expenses[i] = e; else g.expenses.push(e);
   if (form.makeDef && !(form.type in MORE_TYPES)) { g.defSplit = { type: form.type, inc: { ...form.inc }, v: { ...form.v } }; }
-  if (form.repeat && !form.id && !dup) { (g.repeats = g.repeats || []).push({ id: uid(), desc: e.desc, amount: e.amount, payers: e.payers, type: e.type, values: e.values, unit: e.unit, adj: e.adj, cat: e.cat, every: form.repeat, next: nextDate(e.date, form.repeat) }); e.repeatOf = g.repeats[g.repeats.length - 1].id; }
+  if (form.repeat && !dup && !(form.id && (g.expenses.find(x => x.id === form.id) || {}).repeatOf)) { (g.repeats = g.repeats || []).push({ id: uid(), desc: e.desc, amount: e.amount, payers: e.payers, type: e.type, values: e.values, unit: e.unit, adj: e.adj, cat: e.cat, every: form.repeat, next: nextDate(e.date, form.repeat) }); e.repeatOf = g.repeats[g.repeats.length - 1].id; }
   save(); budgetCheck(g, spentBefore); postExpenseToChat(g, e, i >= 0); const back_ = route.from && route.from.v === 'chat' ? route.from : { v: 'group', g: g.id }; go(back_); say(dup ? `Added another “${e.desc}” to ${g.name}` : i >= 0 ? `Saved changes to “${e.desc}”` : `Added “${e.desc}” to ${g.name}`);
 }
 function catSheet() {
@@ -5785,7 +5957,9 @@ app.addEventListener('click', ev => {
   if (a === 'sharegroup') { const sg = (modal && modal.g && S.groups.find(x => x.id === modal.g)) || G(); return openShare(sg); }
   if (a === 'copyshare') return copy(modal.link, 'Link copied. Paste it in your group chat.');
   if (a === 'copysummary') return copy(summary(S.groups.find(x => x.id === modal.g)), 'Summary copied.');
-  if (a === 'pickcur') { const gc = groupCode(g); sheet = { title: 'Paid in which currency?', opts: [gc, ...Object.keys(CURRENCIES).filter(c => c !== gc)].map(c => ({ html: `<b style="width:44px">${c}</b><span class="grow">${esc(CURRENCIES[c].trim())}</span>${c === gc ? '<span class="faint">group currency</span>' : ''}`, fn: () => { if (form.cur !== c) { form.cur = c; form.rate = ''; if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } } })) }; return render(); }
+  if (a === 'pickcur') { const gc = groupCode(g); sheet = { title: 'Paid in which currency?', opts: [gc, ...Object.keys(CURRENCIES).filter(c => c !== gc)].map(c => ({ html: `<b style="width:44px">${c}</b><span class="grow">${esc(CURRENCIES[c].trim())}</span>${c === gc ? '<span class="faint">group currency</span>' : ''}`, fn: () => { if (form.cur !== c) { form.cur = c; form.rate = ''; const lk = (g.rates || {})[c]; if (lk) form.rate = String(lk); else if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } } })) }; return render(); }
+  if (a === 'ratelocktog') { form.ratelock = !form.ratelock; render(); return; }
+  if (a === 'rateunlock') { if (g.rates) { delete g.rates[form.cur]; g.upd = Date.now(); } form.ratelock = false; save(); render(); return; }
   if (a === 'getrate') { const gc = groupCode(g), from = form.cur; t.disabled = true; fxRate(from, gc).then(r => { if (form && form.cur === from && r) { form.rate = String(+(+r).toFixed(6)); render(); } }).catch(() => { say("Couldn't fetch a rate. Type it in."); render(); }); return; }
   if (a === 'rmmember') { const eg = S.groups.find(x => x.id === form.id), i = eg.members.findIndex(m => m.id === t.dataset.id); const [rm] = eg.members.splice(i, 1); save(); say(`Removed ${rm.name} from ${eg.name}`, () => { eg.members.splice(i, 0, rm); save(); }); return; }
   if (a === 'back') back();
@@ -5968,7 +6142,7 @@ app.addEventListener('change', async ev => {
   if (t.id === 's-restore' && t.files[0]) { try { const d = JSON.parse(await t.files[0].text()); if (!d.groups) throw new Error('not a backup'); S = d; S.settings = Object.assign(demo().settings, S.settings || {}); S.friends = S.friends || []; S.me = S.me || { name: 'You', pay: {} }; S.me.pay = S.me.pay || {}; syncFriends(); save(); go({ v: 'home' }); say('Backup restored'); } catch (e) { say('That file is not an Owestar backup.'); } }
   if (t.id === 's-import' && t.files[0]) {
     try { const nm = t.files[0].name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ').replace(/\s*\d{4}.*$/, '').trim(); const { g, n, skipped } = importSplitwise(await t.files[0].text(), nm || undefined);
-      const done = () => { S.groups.unshift(g); syncFriends(); save(); go({ v: 'group', g: g.id }); say(`Imported ${n} expense${n === 1 ? '' : 's'} into ${g.name}${skipped ? ` (${skipped} rows skipped)` : ''}`); };
+      const done = () => { S.welcomed = true; S.groups.unshift(g); syncFriends(); save(); go({ v: 'group', g: g.id }); say(`Imported ${n} expense${n === 1 ? '' : 's'} into ${g.name}${skipped ? ` (${skipped} rows skipped)` : ''}`); };
       sheet = { title: 'Which one of these is you?', opts: g.members.map(m => ({ html: `${av(m.name, 1)}<span>${esc(m.name)}</span>`, fn: () => { claimMe(g, m.id); setTimeout(done); } })) }; render(); }
     catch (e) { say(e.message); }
   }
@@ -7158,7 +7332,7 @@ window.beforeSave = () => { if (track(true) && S.sync && S.sync.key) SY.dirty = 
 window.onSaved = () => { if (SY.dirty && S.sync && S.sync.key) { clearTimeout(SY.timer); SY.timer = setTimeout(push, 1500); } };
 
 // ---------- what gets synced, and how two copies combine ----------
-const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
+const payload = s => ({ v: 1, groups: s.groups, bills: s.bills || [], events: s.events || [], friends: s.friends || [], customCats: s.customCats || [], me: s.me, tomb: s.tomb || {}, mine: s.mine || {}, chats: (s.chats || []).map(chatMeta), myDevs: s.myDevs || [], devices: (s.sync && s.sync.devices) || [], proId: (s.pro && s.pro.id) || null });
 function mergeList(la, ra, keyOf, tomb, inner) {
   const map = new Map(); (la || []).forEach(x => map.set(x.id, x));
   (ra || []).forEach(r => { const l = map.get(r.id); if (!l) map.set(r.id, r); else if (inner) map.set(r.id, inner(l, r)); else if ((r.upd || 0) > (l.upd || 0)) map.set(r.id, r); });
@@ -7173,9 +7347,11 @@ function mergeInto(L, R) {
   });
   L.groups.forEach(g => { g.members = mergeList(g.members, [], m => 'm:' + g.id + ':' + m.id, tomb); g.expenses = mergeList(g.expenses, [], e => 'e:' + e.id, tomb); });
   L.bills = mergeList(L.bills, R.bills, b => 'b:' + b.id, tomb);
+  L.events = mergeList(L.events || [], R.events || [], v => 'v:' + v.id, tomb);
   L.friends = mergeList(L.friends, R.friends, f => 'f:' + f.id, tomb);
   const cats = new Map(); [...(L.customCats || []), ...(R.customCats || [])].forEach(c => cats.set(c.id || c.name || JSON.stringify(c), c)); L.customCats = [...cats.values()];
   if (R.me && ((R.me.upd || 0) > ((L.me && L.me.upd) || 0))) L.me = R.me;
+  L.mine = { ...(R.mine || {}), ...(L.mine || {}) };
   L.myDevs = [...new Set([...(L.myDevs || []), ...(R.myDevs || []), S.devId])];
   // Pro follows the account: a purchase on one device unlocks every device signed in to it.
   if (R.proId && (!L.pro || !L.pro.id)) { L.pro = { id: R.proId }; setTimeout(() => typeof refreshPro === 'function' && refreshPro(), 300); }
@@ -7437,7 +7613,7 @@ async function socialFinish(j) {
   try {                                                         // a new sign-in: file this device's account under it
     if (!S.welcomed) { S.welcomed = true; S.groups = S.groups || []; }
     await ensureAccount(SOC.server);
-    const r = await fetchT(`${SOC.server}/auth/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, key: S.sync.key }) }, 12000);
+    const r = await fetchT(`${SOC.server}/auth/claim`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state, key: S.sync.key, vid: (await vault()).id }) }, 12000);
     const k = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(k.error || 'claim');
     note(); modal = null; if (route.v === 'welcome') go({ v: 'home' }); else render();
@@ -7590,6 +7766,209 @@ function claimCard(g) {
 function claimClose() { const C = SC && SC.claim; if (C) { C.done = true; try { C.ws && C.ws.close(); } catch (e) { /* closed */ } } }
 
 </script><script>
+/* Shared groups: "Invite people" (a link and a QR code) and "Join this group".
+   A shared group gets its own end-to-end encrypted vault on the server, keyed by a secret that lives only in the
+   invite link. Everyone who has the link reads and writes the same group, with the same item-by-item merge as
+   account sync, so edits made offline by two people both survive. No account is needed to join.
+   The server only ever sees ciphertext. "Stop sharing" erases the vault; everybody keeps their own copy. */
+
+const GS = { timer: 0, busy: {}, hash: new Map(), gk: new Map(), join: null, poll: 0 };
+S.mine = S.mine || {};          // which member of each shared group is you on this account: { groupId: memberId }
+S.tombG = S.tombG || {};        // which group each deleted item belonged to, so deletions travel with the group
+
+const gsKey = g => aesKey('owestar-groupkey:', g.share.k);
+const gsSlot = g => slotId('owestar-group:', g.share.k);
+const gsSrv = g => (g.share.s || syncServer() || '').replace(/\/+$/, '');
+async function gsApi(g, method, body, rev) {
+  const id = await gsSlot(g);
+  const r = await fetchT(gsSrv(g) + `/v/${id}` + (method === 'GET' ? `?rev=${rev || 0}` : ''), { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }, 15000);
+  let j = null; try { j = await r.json(); } catch (e) { /* empty */ }
+  if (r.status >= 500) throw Object.assign(new Error('server'), { status: r.status });
+  return { status: r.status, j };
+}
+const gsStable = o => Array.isArray(o) ? '[' + o.map(gsStable).join(',') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).filter(k => o[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + gsStable(o[k])).join(',') + '}' : JSON.stringify(o);
+function gsTomb(g) {
+  const t = {};
+  Object.entries(S.tomb || {}).forEach(([k, v]) => { if (k === 'g:' + g.id || k.startsWith('m:' + g.id + ':') || S.tombG[k] === g.id) t[k] = v; });
+  return t;
+}
+// The group as it is shared: no personal fields, no sync bookkeeping.
+function gsPayload(g) {
+  const c = JSON.parse(JSON.stringify(g)); c.share = { k: g.share.k, s: g.share.s };
+  c.members.sort((a, b) => (a.id < b.id ? -1 : 1)); c.expenses.sort((a, b) => (a.id < b.id ? -1 : 1));
+  return { v: 1, group: c, tomb: gsTomb(g) };
+}
+const gsHash = g => fnv(gsStable(gsPayload(g)));
+
+// ---------- merging what others changed ----------
+function gsMerge(g, R) {
+  const tomb = S.tomb = S.tomb || {};
+  Object.entries(R.tomb || {}).forEach(([k, t]) => { if (!(tomb[k] >= t)) { tomb[k] = t; if (!k.startsWith('g:') && !k.startsWith('m:')) S.tombG[k] = g.id; } });
+  const r = R.group, top = (r.upd || 0) > (g.upd || 0) ? r : g;
+  const members = mergeList(g.members, r.members, m => 'm:' + g.id + ':' + m.id, tomb);
+  const expenses = mergeList(g.expenses, r.expenses, e => 'e:' + e.id, tomb);
+  const idx = S.groups.indexOf(g), share = g.share;
+  const merged = { ...top, share, members, expenses };
+  if (idx >= 0) S.groups[idx] = merged;
+  return merged;
+}
+function gsActivity(g, before) {
+  const had = new Set(before), fresh = g.expenses.filter(e => !had.has(e.id) && !e.settle);
+  if (!fresh.length) return;
+  const e = fresh[fresh.length - 1], payer = Object.keys(e.payers || {})[0], who = payer ? name(g, payer) : 'Someone';
+  const title = g.name, body = fresh.length > 1 ? `${fresh.length} new expenses` : `${payer === me(g) ? 'You' : who} added ${e.desc} · ${formatMoney(e.amount, g.cur)}`;
+  if (!document.hidden) say(`${title}: ${body}`); else if (typeof notify === 'function') notify(title, body, { v: 'group', g: g.id }, 'gs-' + g.id);
+}
+
+// ---------- pull and push ----------
+async function gsPull(g, quiet) {
+  if (!g.share || !NET.online) return;
+  const { status, j } = await gsApi(g, 'GET', null, g.share.rev || 0);
+  if (status === 404 || (status === 200 && j.rev === 0 && g.share.rev)) { if (j && j.rev === 0 && g.share.rev) { g.share.gone = true; } return; }
+  if (status !== 200) throw new Error('pull ' + status);
+  if (j.same || !j.rev) return;
+  const R = await unpackJSON(await gsKey(g), j), before = g.expenses.map(e => e.id);
+  const merged = gsMerge(g, R);
+  merged.share.rev = j.rev; merged.share.gone = false;
+  const remoteHash = fnv(gsStable({ v: 1, group: (() => { const c = JSON.parse(JSON.stringify(R.group)); c.members.sort((a, b) => (a.id < b.id ? -1 : 1)); c.expenses.sort((a, b) => (a.id < b.id ? -1 : 1)); return c; })(), tomb: R.tomb || {} }));
+  GS.hash.set(g.id, remoteHash);
+  const tmp = window.onSaved; window.onSaved = null; save(); window.onSaved = tmp;
+  gsActivity(merged, before);
+  syncFriends(); render();
+  if (gsHash(merged) !== remoteHash) gsPush(merged);
+}
+async function gsPush(g) {
+  if (!g.share || !NET.online || GS.busy[g.id]) return;
+  GS.busy[g.id] = true;
+  try {
+    const aes = await gsKey(g);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const cur = S.groups.find(x => x.id === g.id); if (!cur) return;
+      const sealed = await packJSON(aes, gsPayload(cur));
+      const { status, j } = await gsApi(cur, 'PUT', { base: cur.share.rev || 0, ...sealed });
+      if (status === 200) { cur.share.rev = j.rev; GS.hash.set(cur.id, gsHash(cur)); cur.share.seeded = true; break; }
+      if (status === 409) { if (j && j.rev) { const R = await unpackJSON(aes, j); const m = gsMerge(cur, R); m.share.rev = j.rev; } else cur.share.rev = 0; continue; }
+      if (status === 413) { say('This group is too big to share. Archive old expenses and try again.'); break; }
+      throw new Error('push ' + status);
+    }
+    const tmp = window.onSaved; window.onSaved = null; save(); window.onSaved = tmp;
+  } catch (e) { /* offline or server hiccup: the next change or poll retries */ } finally { GS.busy[g.id] = false; }
+}
+function gsDirty() { return S.groups.filter(g => g.share && !g.share.gone && GS.hash.get(g.id) !== gsHash(g)); }
+function gsSoon() { clearTimeout(GS.timer); GS.timer = setTimeout(() => { gsDirty().forEach(gsPush); }, 1200); }
+async function gsPollAll(quiet) {
+  for (const g of S.groups.filter(x => x.share && !x.share.gone)) { try { await gsPull(g, quiet); } catch (e) { /* try again next time */ } }
+  gsDirty().forEach(gsPush);
+}
+// remember which group each expense belongs to, so a deletion can be shared too
+function gsRemember() { S.groups.forEach(g => g.expenses.forEach(e => GS.gk.set('e:' + e.id, g.id))); }
+gsRemember();
+{ const _bs = window.beforeSave;
+  window.beforeSave = function () { const r = _bs ? _bs.apply(this, arguments) : undefined; try { Object.keys(S.tomb || {}).forEach(k => { if (k.startsWith('e:') && !S.tombG[k] && GS.gk.has(k)) S.tombG[k] = GS.gk.get(k); }); gsRemember(); } catch (e) { /* ignore */ } return r; }; }
+{ const _os = window.onSaved; window.onSaved = function () { if (_os) _os.apply(this, arguments); gsSoon(); }; }
+S.groups.forEach(g => { if (g.share) GS.hash.set(g.id, null); });
+setInterval(() => { if (!document.hidden) gsPollAll(false); }, 20000);
+window.addEventListener('focus', () => gsPollAll(false));
+window.addEventListener('online', () => gsPollAll(false));
+setTimeout(() => gsPollAll(true), 1500);
+
+// ---------- invite ----------
+const gsLink = g => { const blob = bytesToB64u(new TextEncoder().encode(JSON.stringify({ s: gsSrv(g), k: g.share.k, n: g.name, t: 'gshare', f: myName() || '' }))); return `${siteBase()}/join#${blob}`; };
+async function gsStart(g) {
+  if (!syncServer() && !claimServer()) { say('Set up Owestar sync first (Settings → Your account). Sharing a group uses the same server.'); return; }
+  // Friends must see your real name, not "You".
+  const own = g.members.find(m => m.id === me(g));
+  if (own && /^you$/i.test(own.name)) {
+    if (myName()) { own.name = myName(); own.upd = Date.now(); g.upd = Date.now(); save(); }
+    else { GS.ask = g.id; modal = { kind: 'html', html: gsNameModal }; render(); setTimeout(() => document.getElementById('gs-me')?.focus(), 40); return; }
+  }
+  // Sample groups use fixed ids that every copy of the app shares, so give a shared group its own id first.
+  if (!g.share && !/^[0-9a-z]{12,}$/.test(String(g.id).replace(/^g/, ''))) { const old = g.id; g.id = 'g' + uid(); (S.chats || []).forEach(c => { if (c.gid === old) c.gid = g.id; }); if (route && route.g === old) route.g = g.id; save(); }
+  if (!g.share) { g.share = { k: bytesToB64u(crypto.getRandomValues(new Uint8Array(24))), s: (syncServer() || claimServer()).replace(/\/+$/, ''), rev: 0 }; save(); await gsPush(g); }
+  GS.invite = g.id; modal = { kind: 'html', html: gsInviteModal }; render();
+}
+function gsNameModal() {
+  return `<div class="modal"><div class="mpanel" style="max-width:420px" role="dialog" aria-label="Your name"><div class="mhd"><b class="grow">What should friends call you?</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div><div class="mbd">
+    <div class="muted" style="margin-bottom:12px">People who join will see this name next to what you paid.</div>
+    <input class="field" id="gs-me" placeholder="Your name" autocomplete="name" style="margin:0 0 12px"><button class="gbtn pro wide-btn" data-a="gsname">Continue</button></div></div></div>`;
+}
+function gsInviteModal() {
+  const g = S.groups.find(x => x.id === GS.invite); if (!g || !g.share) return '';
+  const link = gsLink(g); let qr = '';
+  if (window.qrcode) { try { const q = qrcode(0, 'L'); q.addData(link); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 2, scalable: true }); } catch (e) { /* too long for a QR */ } }
+  const n = g.members.length;
+  return `<div class="modal"><div class="mpanel" style="max-width:440px" role="dialog" aria-label="Invite people to ${esc(g.name)}"><div class="mhd"><b class="grow">Invite people to ${esc(g.name)}</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div><div class="mbd">
+    <div class="muted" style="margin-bottom:12px">Anyone with this link can see and add expenses in <b>${esc(g.name)}</b>. They don’t need an account, and everything stays end-to-end encrypted. Changes show up for everyone within seconds.</div>
+    ${qr ? `<div class="lqr" style="margin:0 auto 12px;max-width:190px;background:#fff;border-radius:12px;padding:8px" role="img" aria-label="QR code for the invite link">${qr}</div>` : ''}
+    <input class="field" readonly value="${esc(link)}" aria-label="Invite link" onclick="this.select()" id="gs-link">
+    <div class="actions" style="justify-content:center;margin:12px 0 4px"><button class="gbtn pro" data-a="gscopy">${ms('content_copy')} Copy link</button>${navigator.share ? `<button class="gbtn" data-a="gsshare">${ms('ios_share')} Share…</button>` : ''}</div>
+    <div class="faint" style="text-align:center;margin-top:8px">${n} ${n === 1 ? 'person' : 'people'} in this group</div>
+    <div class="faint" style="text-align:center;margin-top:14px"><button class="lnk" data-a="gsstop">Stop sharing this group</button></div></div></div></div>`;
+}
+// ---------- join ----------
+async function joinSharedGroup(d) {
+  const have = S.groups.find(x => x.share && x.share.k === d.k);
+  if (have) { go({ v: 'group', g: have.id }); say('You’re already in this group.'); return have; }
+  const tmp = { share: { k: d.k, s: String(d.s || '').replace(/\/+$/, '') } };
+  say('Opening the invite…');
+  try {
+    const { status, j } = await gsApi(tmp, 'GET', null, 0);
+    if (status !== 200 || !j || !j.rev) { say('That invite isn’t valid any more. Ask for a new link.'); return null; }
+    const R = await unpackJSON(await gsKey(tmp), j);
+    GS.join = { d, R, rev: j.rev, name: '' }; modal = { kind: 'html', html: gsJoinModal }; render();
+  } catch (e) { say(NET.online ? 'Couldn’t open that invite. Check the link and try again.' : 'You’re offline. Connect to the internet to join.'); }
+  return null;
+}
+function gsJoinModal() {
+  const J = GS.join; if (!J) return '';
+  const g = J.R.group, mine = (typeof myName === 'function' ? myName() : '') || '';
+  return `<div class="modal"><div class="mpanel" style="max-width:440px" role="dialog" aria-label="Join ${esc(g.name)}"><div class="mhd"><b class="grow">Join ${esc(g.name)}</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div><div class="mbd">
+    <div class="muted" style="margin-bottom:12px">${J.d.f ? esc(J.d.f) + ' invited you. ' : ''}You’ll see everything in this group and your changes sync for everyone. Which one is you?</div>
+    <div class="stack" style="gap:8px">${g.members.map(m => `<button class="pickrow" style="margin:0;width:100%;text-align:left" data-a="gsjoin" data-m="${esc(m.id)}">${av(m.name, 0, 36)}<div class="grow"><b>${esc(m.name)}</b></div>${ms('arrow_forward', 18)}</button>`).join('')}</div>
+    <div class="ordiv"><span>or</span></div>
+    <label class="flabel" for="gs-name">I’m not on the list</label>
+    <input class="field" id="gs-name" placeholder="Your name" value="${esc(mine)}" autocomplete="name" style="margin:0 0 10px">
+    <button class="gbtn pro wide-btn" data-a="gsjoin" data-m="">${ms('person_add')} Add me to the group</button></div></div></div>`;
+}
+async function gsJoinNow(memberId) {
+  const J = GS.join; if (!J) return;
+  const g = JSON.parse(JSON.stringify(J.R.group)); g.share = { k: J.d.k, s: J.d.s, rev: J.rev, seeded: true };
+  let id = memberId;
+  if (!id) {
+    const nm = ((document.getElementById('gs-name') || {}).value || '').trim();
+    if (!nm) { say('Type your name so everyone knows who you are.'); return; }
+    id = 'm' + uid(); g.members.push({ id, name: nm, upd: Date.now() }); g.upd = Date.now();
+    if (typeof myName === 'function' && !myName() && S.me) S.me.name = nm;
+  }
+  if (S.groups.some(x => x.id === g.id)) { modal = null; go({ v: 'group', g: g.id }); return; }
+  Object.entries(J.R.tomb || {}).forEach(([k, t]) => { if (!(S.tomb[k] >= t)) { S.tomb[k] = t; if (!k.startsWith('g:') && !k.startsWith('m:')) S.tombG[k] = g.id; } });
+  S.groups.unshift(g); S.mine[g.id] = id; GS.join = null; modal = null; gsRemember();
+  save(); syncFriends(); go({ v: 'group', g: g.id }); say(`Joined ${g.name}`, null, { icon: 'group_add' });
+  if (!memberId) gsPush(S.groups.find(x => x.id === g.id));
+  else GS.hash.set(g.id, null);
+}
+{ const _ji = joinInvite;
+  joinInvite = async function (text) { const d = parseInvite(text); if (d && d.t === 'gshare') return joinSharedGroup(d); return _ji.apply(this, arguments); }; }
+
+// the web app can be opened straight from an invite link: .../app/#join=<invite>
+function gsFromHash() { const h = location.hash || ''; if (/^#join=/.test(h)) { const v = h.slice(1); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => joinInvite(v), 900); } }
+gsFromHash(); window.addEventListener('hashchange', gsFromHash);
+
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
+  if (a === 'ginvite') { e.stopPropagation(); const g = S.groups.find(x => x.id === (t.dataset.g || route.g)); if (g) gsStart(g); }
+  else if (a === 'gsname') { e.stopPropagation(); const v = ((document.getElementById('gs-me') || {}).value || '').trim(); const g = S.groups.find(x => x.id === GS.ask); if (!v) { say('Type your name first.'); return; } S.me.name = v; S.me.upd = Date.now(); save(); modal = null; if (g) gsStart(g); }
+  else if (a === 'gscopy') { e.stopPropagation(); const g = S.groups.find(x => x.id === GS.invite); if (g) copy(gsLink(g), 'Invite link copied'); }
+  else if (a === 'gsshare') { e.stopPropagation(); const g = S.groups.find(x => x.id === GS.invite); if (g) navigator.share({ title: `Join ${g.name} on Owestar`, text: `Join ${g.name} on Owestar to split expenses together.`, url: gsLink(g) }).catch(() => {}); }
+  else if (a === 'gsstop') { e.stopPropagation(); const g = S.groups.find(x => x.id === GS.invite); if (!g) return;
+    gsApi(g, 'DELETE').catch(() => {}); delete g.share; delete S.mine[g.id]; GS.hash.delete(g.id); save(); modal = null; render(); say('Stopped sharing. Everyone keeps their own copy.'); }
+  else if (a === 'gsjoin') { e.stopPropagation(); gsJoinNow(t.dataset.m || ''); }
+}, true);
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); return out; }; }
+// "Invite" button in the group's balance card
+{ const _g = group; group = function () { const h = _g.apply(this, arguments); if (typeof h !== 'string') return h; return h.replace('data-a="remind">' + ms('notifications_active') + ' Remind</button></div>', 'data-a="remind">' + ms('notifications_active') + ' Remind</button><button class="gbtn sm grow" data-a="ginvite" data-g="' + (route.g || '') + '">' + ms('person_add') + ' Invite</button></div>'); }; }
+
+</script><script>
 /* Time savers: a default split per group, expenses that repeat on their own, and adding shared costs straight
    from a bank statement. */
 
@@ -7606,7 +7985,8 @@ function runRepeats() {
   S.groups.forEach(g => (g.repeats || []).forEach(r => {
     let guard = 0;
     while (r.next <= Date.now() && guard++ < 60) {
-      g.expenses.push({ id: uid(), desc: r.desc, amount: r.amount, payers: r.payers, type: r.type, values: r.values, unit: r.unit || null, adj: r.adj || null, date: r.next, cat: r.cat, notes: '', repeatOf: r.id, hist: [{ ts: Date.now(), by: 'Owestar', what: `Added automatically (${EVERY[r.every][0].toLowerCase()})` }] });
+      if (g.expenses.some(x => x.id === 'r' + r.id + '-' + r.next)) { r.next = nextDate(r.next, r.every); continue; }   // another device already added this one
+      g.expenses.push({ id: 'r' + r.id + '-' + r.next, desc: r.desc, amount: r.amount, payers: r.payers, type: r.type, values: r.values, unit: r.unit || null, adj: r.adj || null, date: r.next, cat: r.cat, notes: '', repeatOf: r.id, hist: [{ ts: Date.now(), by: 'Owestar', what: `Added automatically (${EVERY[r.every][0].toLowerCase()})` }] });
       r.next = nextDate(r.next, r.every); added++;
     }
   }));
@@ -7882,7 +8262,7 @@ settingsScreen = function () {
 };
 function extrasClick(a, t) {
   if (saverClick(a)) return true;
-  if (a === 'pickcur') { const g = G(), gc = groupCode(g); currencyModal('Paid in which currency?', form.cur || gc, c => { if (form.cur !== c) { form.cur = c; form.rate = ''; if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } }, (form.cur || gc) === gc ? 'group currency' : ''); return true; }
+  if (a === 'pickcur') { const g = G(), gc = groupCode(g); currencyModal('Paid in which currency?', form.cur || gc, c => { if (form.cur !== c) { form.cur = c; form.rate = ''; const lk = (g.rates || {})[c]; if (lk) form.rate = String(lk); else if (c !== gc) setTimeout(() => app.querySelector('[data-a=getrate]')?.click(), 30); } }, (form.cur || gc) === gc ? 'group currency' : ''); return true; }
   if (a === 'curpick') { const fn = modal && modal.pick; modal = null; if (fn) fn(t.dataset.c); render(); return true; }
   if (a === 'lockon' || a === 'lockchange') { lockModal(); return true; }
   if (a === 'lockoff') { delete S.settings.lock; save(); render(); say('App lock is off'); return true; }
@@ -7935,7 +8315,7 @@ function activityScreen() {
   return bar('Activity', false, '') + body(`${large('Activity')}
     <div class="actbar"><input class="field" id="act-q" placeholder="Search expenses, people or groups" value="${esc(ACT.q)}" aria-label="Search activity" autocomplete="off"></div>
     <div class="achips" role="group" aria-label="Filter">${chip(ACT.k === 'all', 'actk', 'all', 'Everything')}${chip(ACT.k === 'exp', 'actk', 'exp', 'Expenses')}${chip(ACT.k === 'pay', 'actk', 'pay', 'Payments')}<span class="asep"></span>${chip(ACT.g === 'all', 'actg', 'all', 'All groups')}${S.groups.map(g => chip(ACT.g === g.id, 'actg', g.id, g.name)).join('')}</div>
-    <div class="card flush">${rows || empty(q ? 'search_off' : 'receipt_long', q ? 'Nothing found' : 'Nothing yet', q ? 'Try a different word, or clear the filters.' : 'Expenses and payments you add show up here.')}</div>
+    <div class="card flush">${rows || empty(q ? 'search_off' : 'receipt_long', q ? 'Nothing found' : 'No activity yet', q ? 'Try a different word, or clear the filters.' : 'Every expense and payment shows up here, newest first.', q || !S.groups.length ? '' : `<button class="gbtn pro sm" data-a="quickadd">${ms('add')} Add expense</button>`)}</div>
     ${list.length > 200 ? `<div class="muted" style="padding:10px 4px">Showing the latest 200 of ${list.length}.</div>` : ''}`);
 }
 function activityClick(a, t) {
@@ -8632,7 +9012,7 @@ if (typeof window.phoneBanner === 'function') { const _pb = window.phoneBanner; 
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 // ---------- screen transitions ----------
-const NAV_TOP = new Set(['home', 'groups', 'friends', 'owe', 'total', 'rent', 'settings', 'welcome', 'insights']);
+const NAV_TOP = new Set(['home', 'groups', 'friends', 'owe', 'total', 'rent', 'settings', 'welcome', 'insights', 'cal']);
 const depth = r => !r ? 0 : NAV_TOP.has(r.v) || (r.v === 'chat' && !r.c) ? 0 : ['add', 'settle', 'scan', 'why', 'edit'].includes(r.v) ? 2 : 1;
 const sameRoute = (a, b) => a && b && a.v === b.v && a.g === b.g && a.f === b.f && a.c === b.c && a.id === b.id;
 let ghostNow = null;
@@ -8784,6 +9164,162 @@ if (typeof settingsScreen === 'function') {
   };
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a=haptoggle]'); if (!t) return; e.stopPropagation(); S.settings.haptics = S.settings.haptics === false; save(); render(); if (S.settings.haptics) haptic('success'); }, true);
+
+</script><script>
+// Owestar Island: a black pill that grows out of the iPhone Dynamic Island, hangs under the notch on older iPhones,
+// and sits as a notch tab at the top of the Mac window. Shows your balance, flashes confirmations, opens quick actions.
+// Display only: it never changes data. Setting: S.settings.island = 'auto' (default) | 'on' | 'off'.
+(function () {
+  const CSS = `
+.owi{position:fixed;left:50%;top:var(--owi-top,0);z-index:9500;transform:translateX(-50%);box-sizing:border-box;background:#000;color:#fff;overflow:hidden;cursor:pointer;
+  width:var(--owi-w);height:var(--owi-h);border-radius:var(--owi-r);font:500 13px/1 "DM Sans",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-app-region:no-drag;
+  transition:width .5s cubic-bezier(.22,1.28,.36,1),height .5s cubic-bezier(.22,1.28,.36,1),border-radius .5s cubic-bezier(.22,1.28,.36,1),opacity .3s;outline:none;user-select:none}
+.owi.island{--owi-top:11px;--owi-w:236px;--owi-h:37px;--owi-r:20px}
+.owi.island.flash{--owi-w:304px}
+.owi.island.open{--owi-w:min(374px,calc(100vw - 16px));--owi-h:196px;--owi-r:38px}
+.owi.tab{--owi-top:0px;--owi-w:136px;--owi-h:28px;--owi-r:0 0 16px 16px}
+.owi.tab.flash{--owi-w:216px}
+.owi.tab.open{--owi-w:min(374px,calc(100vw - 16px));--owi-h:196px;--owi-r:0 0 34px 34px}
+.owi.hidden{opacity:0;pointer-events:none}
+.owi:focus-visible{box-shadow:0 0 0 2px #8A55FC}
+.owi-c{position:absolute;inset:0 0 auto 0;height:var(--owi-ch,37px);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:10px;transition:opacity .2s}
+.owi.tab .owi-c{--owi-ch:28px;justify-content:center}
+.owi.open .owi-c{opacity:0;pointer-events:none}
+.owi-m{display:flex;align-items:center;flex:none}
+.owi-gap{flex:0 0 118px}.owi.tab .owi-gap{display:none}
+.owi-r{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:108px}
+.owi.tab .owi-r{max-width:96px;margin-left:8px}
+.owi-r.pos{color:#4CC38A}.owi-r.neg{color:#F0845A}
+.owi.flash .owi-r{color:#fff;max-width:170px}
+.owi.flash .owi-m{animation:owipop .5s cubic-bezier(.22,1.28,.36,1)}
+@keyframes owipop{from{transform:scale(.6)}to{transform:scale(1)}}
+.owi-x,.owi-act{opacity:0;pointer-events:none;transition:opacity .15s}
+.owi-x{position:absolute;left:0;right:148px;top:0;padding:54px 0 18px 22px}
+.owi.tab .owi-x{padding-top:40px}
+.owi.open .owi-x,.owi.open .owi-act{opacity:1;pointer-events:auto;transition:opacity .3s .12s}
+.owi-lab{font-size:12px;color:#A9A6B4;margin-bottom:2px}
+.owi-amt{font-size:34px;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.05}
+.owi-amt small{font-size:.5em;opacity:.6;margin-left:1px;vertical-align:.45em}
+.owi-bar{display:flex;gap:3px;height:4px;margin:10px 0 8px}.owi-bar i{display:block;height:4px;min-width:4px;border-radius:2px}
+.owi-bar .pos{background:#4CC38A}.owi-bar .neg{background:#F0845A}
+.owi-st{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#A9A6B4}.owi-st b{color:#fff;font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+.owi-act{position:absolute;right:16px;top:52px;display:flex;flex-direction:column;gap:6px}.owi.tab .owi-act{top:40px}
+.owi-act button{all:unset;box-sizing:border-box;cursor:pointer;height:34px;padding:0 14px;border-radius:17px;background:#1c1c21;color:#fff;font:600 13px/34px "DM Sans",system-ui,sans-serif;text-align:center;min-width:104px;transition:transform .2s cubic-bezier(.22,1.28,.36,1),background .15s}
+.owi-act button:first-child{background:linear-gradient(135deg,#8A55FC,#4DA8FE)}
+.owi-act button:active{transform:scale(.95)}.owi-act button:focus-visible{box-shadow:0 0 0 2px #fff}
+.owi .owimark{display:inline-flex;height:20px}.owi .owimark svg{height:20px;width:auto}
+@media(prefers-reduced-motion:reduce){.owi,.owi-c,.owi-x{transition:none}.owi.flash .owi-m{animation:none}}
+`;
+  let host = null, doc = document, el = null, mode = null, flashT = 0, autoT = 0, built = false, probeH = 0;
+
+  function measureTop() {
+    try { const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(p); const h = p.offsetHeight; p.remove(); return h; } catch (e) { return 0; }
+  }
+  function detect() {
+    // Phone preview shell (same origin): the pill is drawn on the shell's screen, over its simulated Dynamic Island.
+    try {
+      if (window.parent !== window) {
+        const ds = window.parent.document.querySelector('.dev-screen');
+        if (ds && !window.parent.document.querySelector('.dev.land, .land .dev-screen') && window.__PLAT !== 'android' && !/plat-and/.test(document.documentElement.className + document.body.className)) {
+          const isl = window.parent.document.querySelector('.sbar .isl');
+          if (isl && isl.style.width === '124px') return { mode: 'island', host: ds, doc: window.parent.document, preview: true };
+        }
+        if (ds) return null;
+      }
+    } catch (e) { /* cross-origin: fall through */ }
+    if (typeof DESK !== 'undefined' && DESK && typeof PLATFORM !== 'undefined' && PLATFORM === 'darwin') return { mode: 'tab', host: document.body, doc: document };
+    probeH = measureTop();
+    if (/iP(hone|od)/.test(navigator.userAgent) && probeH >= 51) return { mode: 'island', host: document.body, doc: document };
+    if (/iP(hone|od)/.test(navigator.userAgent) && probeH >= 40) return { mode: 'tab', host: document.body, doc: document };
+    if (S.settings && S.settings.island === 'on') return { mode: matchMedia('(max-width:700px)').matches ? 'island' : 'tab', host: document.body, doc: document };
+    return null;
+  }
+  const setting = () => (S.settings && S.settings.island) || 'auto';
+  function data() {
+    const { ot, dt, nt } = allTotals();
+    const net = Object.values(nt).reduce((a, b) => a + b, 0), a = Object.values(dt).reduce((x, y) => x + y, 0), b = Object.values(ot).reduce((x, y) => x + y, 0);
+    const single = Object.keys({ ...dt, ...ot }).length <= 1;
+    return { net, a, b, single, dt, ot, nt };
+  }
+  const money = o => totals(Object.fromEntries(Object.entries(o).map(([c, v]) => [c, Math.abs(v)])));
+  function short(s) { return s.replace(/([.,]\d{2})(?!.*\d)/, ''); }
+  function view() {
+    const d = data(), cls = d.net > 0 ? 'pos' : d.net < 0 ? 'neg' : '';
+    const full = d.net ? money(d.nt) : 'Square', sign = d.net > 0 ? '+' : d.net < 0 ? '−' : '';
+    const m = full.match(/^(.*?)(\d[\d,]*)([.,]\d{2})?$/), big = m && d.net ? `${esc(m[1])}${esc(m[2])}<small>${esc(m[3] || '')}</small>` : esc(full);
+    return `<div class="owi-c"><span class="owi-m owimark">${typeof owMark === 'function' ? owMark(20, true) : ''}</span><span class="owi-gap"></span><span class="owi-r ${cls}" data-owi="r">${d.net ? sign + esc(short(full)) : 'Square'}</span></div>
+<div class="owi-x"><div class="owi-lab">${d.net > 0 ? 'You’re owed overall' : d.net < 0 ? 'You owe overall' : 'Everyone square'}</div><div class="owi-amt">${big}</div>
+${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:${d.a}"></i><i class="neg" style="flex:${d.b}"></i></div>` : '<div style="height:22px"></div>'}
+<div class="owi-st"><span>Owed<b>${esc(short(totals(d.dt)))}</b></span><span>You owe<b>${esc(short(totals(d.ot)))}</b></span></div></div>
+<div class="owi-act"><button data-oi="add">Add expense</button><button data-oi="settle">Settle up</button><button data-oi="scan">Scan a bill</button></div>`;
+  }
+  function press(a) { const app = document.getElementById('app'); if (!app) return; const b = document.createElement('button'); b.dataset.a = a; b.hidden = true; app.appendChild(b); b.click(); b.remove(); }
+  function collapse() { if (!el) return; el.classList.remove('open'); el.setAttribute('aria-expanded', 'false'); clearTimeout(autoT); }
+  function toggle(open) {
+    if (!el) return; open = open === undefined ? !el.classList.contains('open') : open;
+    el.classList.toggle('open', open); el.setAttribute('aria-expanded', String(open)); clearTimeout(autoT);
+    if (open) { refresh(); autoT = setTimeout(collapse, 9000); }
+    if (typeof haptic === 'function') haptic('tap');
+  }
+  function build() {
+    const cfg = detect(); if (!cfg || setting() === 'off') return false;
+    doc = cfg.doc; host = cfg.host; mode = cfg.mode;
+    if (!doc.getElementById('owi-css')) { const s = doc.createElement('style'); s.id = 'owi-css'; s.textContent = CSS; doc.head.appendChild(s); }
+    el = doc.createElement('div'); el.className = 'owi ' + mode; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', 'Owestar balance'); el.setAttribute('aria-expanded', 'false');
+    if (cfg.preview) el.style.position = 'absolute';
+    host.appendChild(el); built = true; refresh();
+    el.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-oi]');
+      if (b) { e.stopPropagation(); const k = b.dataset.oi; collapse(); if (k === 'add') press(S.groups.length ? 'quickadd' : 'newgroup'); else if (k === 'settle') go({ v: 'owe' }); else if (k === 'scan') press('scan'); return; }
+      toggle();
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } if (e.key === 'Escape') collapse(); });
+    doc.addEventListener('pointerdown', e => { if (el && el.classList.contains('open') && !el.contains(e.target)) collapse(); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+    return true;
+  }
+  function refresh() {
+    if (!built || !el) return;
+    const flashing = el.classList.contains('flash'), keep = flashing ? el.querySelector('[data-owi=r]') : null, msg = keep ? keep.textContent : null;
+    const html = view(); if (html === el._h && !flashing) return; el._h = html;
+    el.innerHTML = html;
+    if (flashing && msg) el.querySelector('[data-owi=r]').textContent = msg;
+  }
+  function flash(msg) {
+    if (!built || !el || el.classList.contains('open') || !msg) return;
+    el.classList.add('flash'); const r = el.querySelector('[data-owi=r]'); if (r) { r.className = 'owi-r'; r.textContent = String(msg).replace(/\s+/g, ' ').slice(0, 26); }
+    clearTimeout(flashT); flashT = setTimeout(() => { el && el.classList.remove('flash'); refresh(); }, 2600);
+  }
+  function sync() {
+    const land = !!(el && host && host.closest && host.closest('.land')), want = setting() !== 'off' && !land && !(typeof route !== 'undefined' && (route.v === 'welcome')) && !document.getElementById('saver');
+    if (!built) { if (want && !build()) return; }
+    if (!el) return; el.classList.toggle('hidden', !want);
+    // app headers keep clear of the pill on the notch tab
+    document.documentElement.classList.toggle('has-island', built && want);
+    if (!el.classList.contains('open') && !el.classList.contains('flash')) refresh();
+  }
+  let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); };
+  { const _r = render; render = function () { const r = _r.apply(this, arguments); later(); return r; }; }
+  { const _s = say; say = function (msg) { const r = _s.apply(this, arguments); try { if (typeof msg === 'string') flash(msg); } catch (e) { /* ignore */ } return r; }; }
+  // settings row
+  // Offered only where the device has something to hug: a Dynamic Island, a notch, or the Mac app.
+  const supported = () => { try { const c = detect(); if (c) return true; } catch (e) { /* ignore */ } return /iP(hone|od)/.test(navigator.userAgent) && (probeH >= 40 || (screen.width >= 390 && screen.height >= 844 && !!S.settings)); };
+  window.islandSettingsRow = () => {
+    if (!supported() && setting() !== 'off') return '';
+    const on = setting() !== 'off';
+    return `<div class="setrow"><div class="si" style="--c:#050611">${ms('bolt')}</div><div class="grow"><div class="st">${PLATFORM === 'darwin' && typeof DESK !== 'undefined' && DESK ? 'Notch tab' : 'Dynamic Island'}</div><div class="sd">A live pill by the ${PLATFORM === 'darwin' && typeof DESK !== 'undefined' && DESK ? 'top of the window' : 'Dynamic Island or notch'}. Tap it for your balance and quick actions.</div></div><button class="toggle" data-a="islandset" data-k="${on ? 'off' : 'auto'}" aria-pressed="${on}" aria-label="Dynamic Island"><i></i></button></div>`;
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-a="islandset"]'); if (!t) return; e.stopPropagation();
+    S.settings.island = t.dataset.k; save();
+    if (el && setting() === 'off') { el.remove(); el = null; built = false; document.documentElement.classList.remove('has-island'); }
+    render(); setTimeout(sync, 60);
+  }, true);
+  window.__owiDebug = () => ({ built, mode, probeH, cls: el && el.className });
+  setTimeout(sync, 400); setInterval(sync, 1500);
+  // settings row: after the appearance row, before Profile photo
+  { const _st = settingsScreen; settingsScreen = function () { const h = _st.apply(this, arguments); if (typeof h !== 'string' || h.includes('Owestar Island')) return h; const i = h.indexOf('>Light or dark<'); if (i < 0) return h; const j = h.lastIndexOf('<div class="setrow"', i); return j < 0 ? h : h.slice(0, j) + window.islandSettingsRow() + h.slice(j); }; }
+})();
 
 </script>
 <script>
@@ -9409,6 +9945,7 @@ function budgetsCard() {
   const bar = k => { const lim = B[k], used = sp[k] || 0, pct = lim ? used / lim : 0, cls = pct >= 1 ? 'over' : pct >= .8 ? 'warn' : '', pace = dayOf / days;
     return `<button class="bgrow" data-a="budgetedit" data-k="${esc(k)}">${k === 'all' ? `<span class="bgic">${ms('savings', 18)}</span>` : tile(k, 30)}<div class="grow"><div class="row"><b class="grow">${k === 'all' ? 'Everything' : esc(catOf(k).label)}</b><span class="num ${cls}">${esc(M$(used))} <span class="faint">of ${esc(M$(lim))}</span></span></div>
       <div class="bgbar ${cls}"><i style="width:${Math.min(100, pct * 100).toFixed(1)}%"></i><em style="left:${(pace * 100).toFixed(1)}%" title="Where you’d be at an even pace"></em></div>
+      ${typeof meterHTML === 'function' ? `<div class="mtr-cap tight"><span style="left:${Math.max(14, Math.min(86, pace * 100)).toFixed(1)}%">Now: day ${dayOf} of ${days}</span></div>` : ''}
       <div class="faint" style="font-size:12px">${pct >= 1 ? `${esc(M$(used - lim))} over` : `${esc(M$(lim - used))} left · ${esc(M$(Math.max(0, lim - used) / Math.max(1, days - dayOf + 1)))} a day for the rest of ${MONTHS[m]}`}</div></div></button>`; };
   return `<div class="card budgets"><div class="row" style="margin-bottom:6px"><b class="grow">${ms('savings', 18)} Monthly budgets</b>${isMax() ? '' : '<span class="gold max">Max</span>'}<button class="lnk" data-a="budgetedit" data-k="">${ms('add', 16)} Add</button></div>
     ${keys.length ? keys.map(bar).join('') : `<div class="muted" style="padding:6px 0 4px">Set a monthly limit for everything, or just food and going out. Owestar tells you at 80% and when you go over.</div>`}</div>`;
@@ -9888,6 +10425,495 @@ document.addEventListener('click', e => {
   else if (a === 'quickkeytoggle') { e.stopPropagation(); S.settings.quickKey = S.settings.quickKey === false; save();
     if (DESK.setQuickKey) DESK.setQuickKey(S.settings.quickKey !== false).then(() => DESK.quickKey()).then(k => { DESK_KEY = k; render(); }); render(); }
 }, true);
+
+</script><script>
+/* Delete my account and data (required by the App Store and Google Play, and expected by privacy law).
+   What it does, in order: erases the synced vault on the server, removes the Apple/Google sign-in link, leaves shared
+   groups (other people keep their copy), then erases everything stored on this device and restarts.
+   It does not cancel a paid plan: the plan lives with Stripe, so the screen sends you to "Manage plan" first. */
+
+const ACC = { open: false, busy: false, err: '', typed: '' };
+
+function accRow() {
+  return `<div class="setrow"><div class="si" style="--c:#D92D20">${ms('delete')}</div><div class="grow"><div class="st">Delete my account and data</div><div class="sd">Erases your synced data from our server and everything on this device. This can’t be undone.</div></div><button class="gbtn sm danger" data-a="accdelete">Delete</button></div>`;
+}
+function accModal() {
+  const paid = typeof isPro === 'function' && isPro(), synced = !!(S.sync && S.sync.key), shared = S.groups.filter(g => g.share).length;
+  const ok = ACC.typed.trim().toUpperCase() === 'DELETE' && !ACC.busy;
+  return `<div class="modal"><div class="mpanel" style="max-width:460px" role="dialog" aria-label="Delete my account and data"><div class="mhd"><b class="grow">Delete my account and data</b>${ACC.busy ? '' : `<button class="icon" data-a="accclose" aria-label="Close">${ms('close')}</button>`}</div><div class="mbd">
+    <div class="muted" style="margin-bottom:10px">This permanently erases:</div>
+    <ul class="perks" style="margin:0 0 12px;padding-left:18px"><li>every group, expense, friend and setting on this device</li>${synced ? '<li>your synced copy on the Owestar server, and your Apple or Google sign-in link</li>' : ''}${shared ? `<li>your place in ${shared} shared group${shared === 1 ? '' : 's'}. Other people keep their copy.</li>` : ''}</ul>
+    ${paid ? `<div class="warnbox" style="margin:0 0 12px">${ms('info', 18)}<span>Your paid plan isn’t cancelled automatically. <button class="lnk" data-a="proportal" style="padding:0">Manage or cancel it first</button>, or you’ll keep being billed.</span></div>` : ''}
+    <div class="faint" style="margin-bottom:12px">Want a copy first? <button class="lnk" data-a="backup" style="padding:0">Download a backup</button>.</div>
+    <label class="flabel" for="acc-t">Type DELETE to confirm</label>
+    <input class="field" id="acc-t" value="${esc(ACC.typed)}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin:0 0 10px" ${ACC.busy ? 'disabled' : ''}>
+    ${ACC.err ? `<div class="ferr" role="alert">${esc(ACC.err)}</div>` : ''}
+    <div class="actions" style="justify-content:flex-end"><button class="gbtn" data-a="accclose" ${ACC.busy ? 'disabled' : ''}>Cancel</button><button class="gbtn pro danger" data-a="accgo" ${ok ? '' : 'disabled'}>${ACC.busy ? '<span class="spin"></span> Deleting…' : ms('delete') + ' Delete everything'}</button></div></div></div></div>`;
+}
+async function accDelete() {
+  ACC.busy = true; ACC.err = ''; render();
+  try {
+    if (S.sync && S.sync.key) {
+      if (!NET.online) throw new Error('You’re offline. Connect to the internet so your synced data is erased too.');
+      const v = await vault();
+      const r = await api(`/v/${v.id}`, 'DELETE');
+      if (r.status !== 200) throw new Error('The server couldn’t erase your data. Please try again.');
+      if ((S.sync.linked || []).length) { try { await fetchT(syncServer() + '/auth/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ vid: v.id }) }, 12000); } catch (e) { /* the link holds only a locked key for a vault that no longer exists */ } }
+    }
+    for (const c of (S.chats || [])) { const cur = typeof CONN !== 'undefined' && CONN[c.id]; if (cur && cur.ws) { cur.ws.onclose = null; try { cur.ws.close(); } catch (e) { /* closed */ } } }
+    await accWipeLocal();
+    location.reload();
+  } catch (e) { ACC.busy = false; ACC.err = e && e.message && !/^(Failed|Network|Load)/.test(e.message) ? e.message : 'Couldn’t reach the server. Check your connection and try again.'; render(); }
+}
+async function accWipeLocal() {
+  try { Object.keys(localStorage).filter(k => k.startsWith('owestar')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); } catch (e) { /* ignore */ }
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* ignore */ }
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* ignore */ }
+  window.onSaved = null; window.beforeSave = null; window.save = () => {};   // nothing may write the data back before the restart
+}
+{ const _st = settingsScreen; settingsScreen = function () { const h = _st.apply(this, arguments); if (typeof h !== 'string' || h.includes('Delete my account and data')) return h; return h.replace('data-a="wipe">Erase</button></div>', 'data-a="wipe">Erase</button></div>' + accRow()); }; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
+  if (a === 'accdelete') { e.stopPropagation(); ACC.typed = ''; ACC.err = ''; ACC.busy = false; modal = { kind: 'html', html: accModal }; render(); setTimeout(() => document.getElementById('acc-t')?.focus(), 40); }
+  else if (a === 'accclose') { e.stopPropagation(); if (!ACC.busy) { modal = null; render(); } }
+  else if (a === 'accgo') { e.stopPropagation(); if (ACC.typed.trim().toUpperCase() === 'DELETE') accDelete(); }
+}, true);
+document.addEventListener('input', e => { if (e.target && e.target.id === 'acc-t') { ACC.typed = e.target.value; const b = document.querySelector('[data-a=accgo]'); if (b) b.disabled = ACC.typed.trim().toUpperCase() !== 'DELETE' || ACC.busy; } }, true);
+
+// One gentle reminder to save the account key, the only way back in after losing every device.
+setInterval(() => { try { if (S.sync && S.sync.key && !S.settings.keyNudged && !document.hidden && S.sync.last) { S.settings.keyNudged = true; save(); say('Sync is on. Save your account key (Settings → Your account). It’s the only way back in if you lose your phone.', null, { icon: 'key' }); } } catch (e) { /* ignore */ } }, 20000);
+
+</script><script>
+// Home engagement: a "next up" nudge, an at-a-glance strip, a streak, and a tip of the day.
+// Wraps home(); adds nothing to storage except S.settings.tipSeen (which tips were dismissed today).
+const HOME_TIPS = [
+  ['bolt', 'Type it like a text', 'Press Quick add and write “dinner 42 with Sam”. Owestar works out the rest.', 'quick', 'Try Quick add'],
+  ['document_scanner', 'Scan a receipt', 'Snap a bill and tap the items each person had. No maths at the table.', 'scan', 'Scan a bill'],
+  ['link', 'Invite by link', 'Friends join in a browser with no account. Everyone sees the same balances.', 'invite', 'Invite friends'],
+  ['event_repeat', 'Never chase rent again', 'Add rent or a subscription once and Owestar reminds you each month.', 'bills', 'Add a bill'],
+  ['payments', 'Pay in one tap', 'Venmo, PayPal or Cash App opens with the amount filled in. Then tap “Yes, record it”.', 'owe', 'Settle up'],
+  ['currency_exchange', 'Travelling?', 'Lock one exchange rate for the whole trip so every expense uses the same one.', 'groups', 'Open a group'],
+  ['lock', 'Back up your account key', 'It is the only way to get your data back on a new phone. Save it somewhere safe.', 'settings', 'Open Settings'],
+];
+function homeStats() {
+  const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), p0 = new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime();
+  let n = 0, nPrev = 0, paid = 0; const wk = new Set(); const weekOf = t => Math.floor((t - 3 * 864e5) / (7 * 864e5));
+  S.groups.forEach(g => g.expenses.forEach(e => {
+    if (e.settle) { if (e.date >= m0) paid++; } else { if (e.date >= m0) n++; else if (e.date >= p0) nPrev++; }
+    wk.add(weekOf(e.date));
+  }));
+  let w = weekOf(Date.now()), streak = 0; if (!wk.has(w)) w--; while (wk.has(w)) { streak++; w--; }
+  const square = S.groups.filter(g => g.expenses.length && !(netBalances(g)[me(g)] || 0)).length;
+  return { n, nPrev, paid, streak, square };
+}
+function homeNudge() {
+  if (!S.groups.length) return null;
+  const real = S.groups.reduce((a, g) => a + g.expenses.filter(e => !e.settle).length, 0);
+  if (!real) return { icon: 'add_circle', t: 'Add your first expense', s: 'It takes about ten seconds. Type it, scan it or tap it in.', a: [['quickadd', 'Add expense', 1], ['scan', 'Scan a bill']] };
+  const nets = S.friends.map(f => [f, friendBal(f)]).filter(([, b]) => b.net);
+  const owedMe = nets.filter(([, b]) => b.net > 0).sort((a, b) => b[1].net - a[1].net)[0];
+  const iOwe = nets.filter(([, b]) => b.net < 0).sort((a, b) => a[1].net - b[1].net)[0];
+  const amt = b => esc(totals(Object.fromEntries(Object.entries(b.tot).map(([c, v]) => [c, Math.abs(v)]))));
+  if (iOwe) return { icon: 'south_west', neg: 1, t: `You owe ${esc(iOwe[0].name)} ${amt(iOwe[1])}`, s: 'Pay in one tap and the balance squares itself.', a: [['payfriend', 'Pay ' + esc(iOwe[0].name), 1, iOwe[0].id]] };
+  if (owedMe) return { icon: 'north_east', pos: 1, t: `${esc(owedMe[0].name)} owes you ${amt(owedMe[1])}`, s: 'A friendly nudge usually does it. Open their page to remind them.', a: [['friend', 'Open ' + esc(owedMe[0].name), 1, owedMe[0].id]] };
+  const solo = S.groups.find(g => !g.share && g.members.length > 1 && !(typeof isDemoGroup === 'function' && isDemoGroup(g)));
+  if (solo && !S.settings.nudgeInvite) return { icon: 'link', t: `Bring friends into ${esc(solo.name)}`, s: 'Share a link or QR. They see live balances with no account.', a: [['ginvite', 'Invite', 1, solo.id], ['hidenudge', 'Not now']] };
+  if (!(S.sync && S.sync.key)) return { icon: 'lock', t: 'Keep your data safe', s: 'Turn on sync so a lost phone is never a lost tab.', a: [['nav', 'Open Settings', 1, 'settings']] };
+  return { icon: 'verified', pos: 1, t: 'Everyone’s square', s: 'Nothing to chase today. Next dinner, you’ll be ready.', a: [['quickadd', 'Add expense']] };
+}
+function homeCards() {
+  if (!S.groups.length) return typeof pipOn === 'function' && pipOn() ? `<section class="hnext hello"><span class="hnic haspip">${pip(64, 'cheer')}</span><div class="grow"><b>Hi, I’m Pip.</b><span>Make a group and I’ll keep the tally. Trips, rent, dinners, anything shared.</span><div class="hnact"><button class="gbtn pro sm" data-a="newgroup">${ms('add')} Make a group</button><button class="gbtn ghost sm" data-a="demostart">See how it works</button></div></div></section>` : '';
+  const nd = homeNudge(); if (!nd) return '';
+  const st = homeStats(), btn = ([a, l, pri, id]) => `<button class="gbtn ${pri ? 'pro' : 'ghost'} sm" data-a="${a}" ${a === 'ginvite' ? `data-g="${id}"` : a === 'nav' ? `data-v="${id}"` : id ? `data-id="${id}"` : ''}>${esc(l)}</button>`;
+  const delta = st.n - st.nPrev, cell = (n, l) => `<div class="hcell"><b class="num">${n}</b><span>${l}</span></div>`;
+  const tip = HOME_TIPS[Math.floor(Date.now() / 864e5) % HOME_TIPS.length];
+  const tipBtn = tip[3] === 'invite' ? (S.groups[0] ? `<button class="lnk" data-a="ginvite" data-g="${S.groups[0].id}">${esc(tip[4])}</button>` : '') : tip[3] === 'bills' ? (S.groups.length ? `<button class="lnk" data-a="newbill" data-k="bill">${esc(tip[4])}</button>` : '') : tip[3] === 'groups' || tip[3] === 'settings' || tip[3] === 'owe' ? `<button class="lnk" data-a="nav" data-v="${tip[3]}">${esc(tip[4])}</button>` : `<button class="lnk" data-a="${tip[3]}">${esc(tip[4])}</button>`;
+  return `<section class="hnext ${nd.pos ? 'pos' : nd.neg ? 'neg' : ''}"><span class="hnic ${typeof pipOn === 'function' && pipOn() ? 'haspip' : ''}">${typeof pipOn === 'function' && pipOn() ? pip(52, nd.pos ? 'cheer' : '') : ms(nd.icon, 22)}</span><div class="grow"><b>${nd.t}</b><span>${nd.s}</span><div class="hnact">${nd.a.map(btn).join('')}</div></div></section>
+  <section class="hglance" aria-label="This month">${cell(st.n, st.n === 1 ? 'expense this month' : 'expenses this month')}${cell(st.paid, st.paid === 1 ? 'payment settled' : 'payments settled')}${st.square ? cell(st.square, st.square === 1 ? 'group square' : 'groups square') : cell(S.friends.length, S.friends.length === 1 ? 'friend' : 'friends')}${st.streak > 1 ? cell(st.streak + ' wk', 'keeping up') : cell(delta >= 0 ? '+' + delta : '−' + Math.abs(delta), 'vs last month')}</section>
+  <section class="htip">${ms(tip[0], 20)}<div class="grow"><b>${esc(tip[1])}</b><span>${esc(tip[2])}</span></div>${tipBtn}</section>`;
+}
+{
+  const _h = home;
+  home = function () {
+    let h = _h.apply(this, arguments); if (typeof h !== 'string') return h;
+    let cards = ''; try { cards = homeCards(); } catch (e) { return h; }
+    if (!cards) return h;
+    return h.replace(/(<div class="dash">\s*<div class="col">)/, m => m + cards);
+  };
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a=hidenudge]'); if (t) { S.settings.nudgeInvite = true; save(); render(); } });
+}
+
+</script><script>
+// Pip, the Owestar mascot: a great horned owl in a violet scarf. Original art, drawn here as SVG.
+// pip(size, mood) returns markup. Moods: '' (idle), 'cheer' (wings up, hops), 'sleep' (eyes closed).
+// Pip's eyes follow the pointer. Settings → Pip turns him off (S.settings.pip === false).
+let PIPN = 0;
+const pipOn = () => !(S.settings && S.settings.pip === false);
+function pip(size = 120, mood = '', view = '') {
+  const u = 'pp' + (++PIPN), eye = x => `<g class="pip-eye"><circle cx="${x}" cy="172" r="30" fill="url(#${u}e)" stroke="#E0A31B" stroke-width="3"/><g class="pip-pupil"><circle cx="${x + 1}" cy="173" r="15" fill="#15121B"/><circle cx="${x + 7}" cy="166" r="5.5" fill="#fff"/><circle cx="${x - 5}" cy="180" r="2.4" fill="#fff" opacity=".8"/></g></g>`;
+  const bars = [[150, 288], [188, 300], [226, 288]].map(([x, y]) => `<path d="M${x - 24} ${y}q24 14 48 0M${x - 22} ${y + 22}q22 13 44 0M${x - 20} ${y + 44}q20 12 40 0" />`).join('');
+  return `<span class="pip ${mood ? 'pip-' + mood : ''}" style="width:${size}px;height:${view ? size : size * 1.05}px" role="img" aria-label="Pip the owl"><svg viewBox="${view || '0 0 400 420'}" width="100%" height="100%">
+<defs>
+<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A8878"/><stop offset="1" stop-color="#6A5748"/></linearGradient>
+<linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7E6858"/><stop offset="1" stop-color="#4E3F36"/></linearGradient>
+<radialGradient id="${u}d" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#E2A468"/><stop offset=".7" stop-color="#C07A43"/><stop offset="1" stop-color="#8F5330"/></radialGradient>
+<radialGradient id="${u}e" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE56B"/><stop offset="1" stop-color="#FFB817"/></radialGradient>
+<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A6BFF"/><stop offset="1" stop-color="#4DA8FE"/></linearGradient>
+<linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6EBDA"/><stop offset="1" stop-color="#E2CDB0"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="404" rx="108" ry="12" fill="#000" opacity=".22"/>
+<g class="pip-all">
+<g class="pip-tail"><path d="M168 372 L160 408 L186 392Z M232 372 L240 408 L214 392Z M200 376 L200 412 " fill="#5A4A3F"/></g>
+<ellipse cx="200" cy="278" rx="116" ry="124" fill="url(#${u}b)"/>
+<g class="pip-wingL"><ellipse cx="96" cy="288" rx="34" ry="88" fill="url(#${u}w)" transform="rotate(10 96 288)"/><g fill="#CDB89C" opacity=".75"><ellipse cx="88" cy="258" rx="7" ry="4"/><ellipse cx="102" cy="296" rx="7" ry="4"/><ellipse cx="86" cy="326" rx="6" ry="3.5"/></g></g>
+<g class="pip-wingR"><ellipse cx="304" cy="288" rx="34" ry="88" fill="url(#${u}w)" transform="rotate(-10 304 288)"/><g fill="#CDB89C" opacity=".75"><ellipse cx="312" cy="258" rx="7" ry="4"/><ellipse cx="298" cy="296" rx="7" ry="4"/><ellipse cx="314" cy="326" rx="6" ry="3.5"/></g></g>
+<ellipse cx="200" cy="318" rx="76" ry="90" fill="url(#${u}c)"/>
+<g fill="none" stroke="#8B6B52" stroke-width="5" stroke-linecap="round" opacity=".7">${bars}</g>
+<g class="pip-ear l"><path d="M104 130 Q84 64 118 28 Q146 66 158 104Z" fill="#4E3F36"/><path d="M118 108 Q108 72 120 50 Q136 74 142 100Z" fill="#C98550"/></g>
+<g class="pip-ear r"><path d="M296 130 Q316 64 282 28 Q254 66 242 104Z" fill="#4E3F36"/><path d="M282 108 Q292 72 280 50 Q264 74 258 100Z" fill="#C98550"/></g>
+<ellipse cx="200" cy="168" rx="118" ry="96" fill="url(#${u}b)"/>
+<g fill="#CDB89C" opacity=".6"><ellipse cx="116" cy="118" rx="9" ry="4.5"/><ellipse cx="284" cy="118" rx="9" ry="4.5"/><ellipse cx="170" cy="96" rx="8" ry="4"/><ellipse cx="232" cy="94" rx="8" ry="4"/><ellipse cx="200" cy="84" rx="7" ry="3.5"/></g>
+<ellipse cx="150" cy="176" rx="64" ry="60" fill="url(#${u}d)" stroke="#4A3328" stroke-width="5"/><ellipse cx="250" cy="176" rx="64" ry="60" fill="url(#${u}d)" stroke="#4A3328" stroke-width="5"/>
+<path d="M200 130 L176 160 L200 206 L224 160Z" fill="#F6EBDA" stroke="#4A3328" stroke-width="3" stroke-linejoin="round"/>
+${eye(150)}${eye(250)}
+<path d="M114 142 Q150 120 182 146 Q150 134 114 142Z M286 142 Q250 120 218 146 Q250 134 286 142Z" fill="#3A2A22"/>
+<path d="M188 188 Q200 180 212 188 Q208 220 200 228 Q192 220 188 188Z" fill="#46424F"/><path d="M194 190 Q200 186 205 190" stroke="#8D88A0" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="200" cy="244" rx="34" ry="20" fill="#FBF6EC" stroke="#4A3328" stroke-width="3"/>
+<path d="M248 296 q26 2 32 44 q-18 10 -34 -2Z" fill="url(#${u}s)"/><path d="M92 262 Q200 296 308 262 L312 292 Q200 330 88 292Z" fill="url(#${u}s)"/><path d="M92 262 Q200 296 308 262" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+<path d="M200 270 q4 14 20 18 q-16 4 -20 20 q-4 -16 -20 -20 q16 -4 20 -18Z" fill="#FFE08A" transform="translate(0,6)"/>
+<path d="M152 392 q-4 12 -26 12 M166 396 q0 12 -20 16 M248 392 q4 12 26 12 M234 396 q0 12 20 16" stroke="#3A2A22" stroke-width="7" fill="none" stroke-linecap="round"/>
+</g></svg></span>`;
+}
+function pipFor(icon) { if (!pipOn()) return ''; return ({ groups: 1, group: 1, receipt_long: 1, event_repeat: 1, home: 1, smart_toy: 1, payments: 1, event: 1, verified: 'cheer', savings: 1 })[icon] ? pip(icon === 'verified' ? 96 : 104, icon === 'verified' ? 'cheer' : '') : ''; }
+// his eyes follow you
+{ let raf = 0; document.addEventListener('pointermove', e => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const r = document.documentElement.style; r.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(2)); r.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(2)); }); }, { passive: true }); }
+// a small cheer from the corner on a good moment
+function pipSay(text, mood = 'cheer') {
+  if (!pipOn()) return; document.getElementById('pipsay')?.remove();
+  const el = document.createElement('div'); el.id = 'pipsay'; el.setAttribute('role', 'status'); el.innerHTML = `${pip(64, mood)}<div class="pipbub">${esc(text)}</div>`; document.body.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 3200);
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a=pipset]'); if (!t) return; e.stopPropagation(); S.settings.pip = t.dataset.k === 'on'; save(); render(); if (S.settings.pip) setTimeout(() => pipSay('Hi, I’m Pip. I’ll keep you square.', 'cheer'), 250); }, true);
+{ const _st = settingsScreen; settingsScreen = function () { const h = _st.apply(this, arguments); if (typeof h !== 'string' || h.includes('Pip, your mascot')) return h; const i = h.indexOf('>Light or dark<'); if (i < 0) return h; const j = h.lastIndexOf('<div class="setrow"', i); if (j < 0) return h;
+  const row = `<div class="setrow"><div class="si" style="--c:#8F5330">${ms('auto_awesome')}</div><div class="grow"><div class="st">Pip, your mascot</div><div class="sd">A friendly owl in empty screens and on good moments.</div></div><button class="toggle" data-a="pipset" data-k="${pipOn() ? 'off' : 'on'}" aria-pressed="${pipOn()}" aria-label="Pip"><i></i></button></div>`;
+  return h.slice(0, j) + row + h.slice(j); }; }
+{ const _sq = squareMoment; squareMoment = function (who, amount) { _sq.apply(this, arguments); if (pipOn()) setTimeout(() => pipSay('Square! Nicely done.', 'cheer'), 900); }; }
+{ const _w = welcome; welcome = function () { const h = _w.apply(this, arguments); if (typeof h !== 'string' || !pipOn()) return h; return h.replace('<h2 class="wh">', `<div class="welpip">${pip(150, 'cheer')}</div><h2 class="wh">`); }; }
+
+</script><script>
+// Talk to Pip. A helper that lives inside Owestar: it reads your own balances, groups, bills and deadlines on this device,
+// knows how every feature works, and can add an expense you type in plain words. There are no message limits and nothing
+// leaves your device. It is not a general chatbot: when it can't do something it says so, in a different way each time.
+const PIP_HEAD = '70 6 260 260';
+S.pipChat = S.pipChat || [];
+const PC = { open: false, think: false, last: -1 };
+const pcPick = (a, key) => { let i; do { i = Math.floor(Math.random() * a.length); } while (a.length > 1 && PC[key] === i); PC[key] = i; return a[i]; };
+const pcMoney = (b, cur) => esc(totals(Object.fromEntries(Object.entries(b).map(([c, v]) => [c, Math.abs(v)]))));
+const pcFirst = () => ((typeof myName === 'function' && myName()) || '').split(' ')[0];
+const PC_CHIPS = ['What’s my balance?', 'Who owes me?', 'What’s coming up?', 'How do I invite friends?', 'Scan a receipt', 'Is my data private?'];
+const PC_NO = [
+  q => `That one’s outside my nest. I know your money, your groups and how Owestar works, so try me on those.`,
+  q => `Hm, I can’t help with “${q.slice(0, 40)}” yet. I’m good at balances, bills, trips and settling up.`,
+  q => `I don’t have that one. I’m an owl of one trick: keeping you square. Ask me about that instead.`,
+  q => `Not something I can do from here, and I’d rather say so than guess. Want to see what I can do?`,
+  q => `I looked everywhere in my feathers and came up empty on that. Balances, bills and how-tos are my thing.`,
+  q => `Good question, wrong owl. I only know Owestar and your own numbers. Shall we start there?`,
+  q => `I can’t answer that one right now. Here is what I’m really good at, though.`,
+  q => `Whoo knows? Not me, on that one. Ask me about your tab, a trip, or how to do something in the app.`,
+];
+function pcSummary() {
+  const { dt, ot } = allTotals(), nets = S.friends.map(f => [f, friendBal(f)]).filter(([, b]) => b.net);
+  const owed = nets.filter(([, b]) => b.net > 0).length, owe = nets.filter(([, b]) => b.net < 0).length;
+  return { dt, ot, owed, owe, any: Object.keys(dt).length || Object.keys(ot).length };
+}
+function pcList(sign) {
+  const rows = S.friends.map(f => [f, friendBal(f)]).filter(([, b]) => sign > 0 ? b.net > 0 : b.net < 0).sort((a, b) => Math.abs(b[1].net) - Math.abs(a[1].net)).slice(0, 5);
+  return rows;
+}
+const pcAmt = b => esc(totals(Object.fromEntries(Object.entries(b.tot).map(([c, v]) => [c, Math.abs(v)]))));
+function pcUpcoming() {
+  const out = [], today = new Date(); today.setHours(0, 0, 0, 0);
+  (S.bills || []).forEach(b => { const d = new Date(today.getFullYear(), today.getMonth(), b.due); if (d < today) d.setMonth(d.getMonth() + 1); const n = Math.round((d - today) / 864e5); const g = S.groups.find(x => x.id === b.g); if (n <= 14) out.push([n, `${b.label} (${formatMoney(b.amount, g ? g.cur : '$')})`]); });
+  (S.events || []).forEach(ev => { const end = ev.end || ev.start, n = Math.round((new Date(end + 'T00:00') - today) / 864e5); if (n >= 0 && n <= 14) out.push([n, `${ev.title}${ev.kind === 'deadline' ? ' (deadline)' : ''}`]); });
+  return out.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([n, t]) => `${n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'In ' + n + ' days'}: ${t}`);
+}
+const PC_TOPICS = [
+  [/\b(scan|receipt|photo of (a |the )?bill|ocr)\b/, () => ({ t: 'Tap the camera, snap the bill, then tap the items each person had. The photo is read on your device, so nothing is uploaded. You can also just type it like a text, such as “dinner 84 paid by Sam”.', acts: [['Scan a bill', 'scan']] })],
+  [/\b(invite|share (a |the )?(group|link)|qr|join (a |the )?group|friends? (to )?join|add (my )?friends?)\b/, () => ({ t: S.groups.length ? 'Open a group and tap Invite. You get a link and a QR code. Friends join in their browser with no account, and everyone sees the same live balances. “Stop sharing” erases the shared copy.' : 'First make a group, then tap Invite inside it for a link and QR code. Friends join without an account.', acts: S.groups.length ? [['Invite to ' + S.groups[0].name, 'ginvite', S.groups[0].id]] : [['Make a group', 'newgroup']] })],
+  [/\b(settle|pay (back|someone|him|her|them)|venmo|paypal|cash ?app|send money)\b/, () => ({ t: 'Open Owe & pay, pick the person and tap Pay. Venmo, PayPal or Cash App opens with the amount already filled in. When you come back, tap “Yes, record it” and the balance squares itself. Owestar tracks it. It never moves money itself.', acts: [['Owe & pay', 'nav', 'owe']] })],
+  [/\b(rent|bills?|subscriptions?|recurring|repeat(ing)?|monthly)\b/, () => ({ t: 'Rent & subs keeps your monthly bills and shared subscriptions. Add one once, and Owestar reminds you and splits it each month. Any expense can also repeat daily, weekly or monthly.', acts: [['Rent & subs', 'nav', 'rent']] })],
+  [/\b(calendar|deadline|due date|schedule|trip day)\b/, () => ({ t: 'The Calendar shows bills, expenses, payments and trips as dots. Add your own events and deadlines too. A deadline gets a meter: the bar is how far along you are and the black tick is where today falls.', acts: [['Open Calendar', 'nav', 'cal']] })],
+  [/\b(currency|exchange rate|foreign|euros?|trip rate|abroad)\b/, () => ({ t: 'Pick a currency on any expense and enter the rate. Turn on “Use this rate for the whole trip” and every later expense in that currency starts with it, so the numbers stay consistent.' })],
+  [/\b(export|backup|csv|pdf|report|download my data)\b/, () => ({ t: 'Settings has a full backup and CSV export. Pro adds trip reports as PDF, and Max adds a yearly statement.', acts: [['Open Settings', 'nav', 'settings']] })],
+  [/\b(sync|new phone|lost (my )?phone|account key|restore|another device)\b/, () => ({ t: 'Turn on sync in Settings and save your account key somewhere safe. On a new phone, sign in with that key and everything comes back. The key is the only way to restore, so don’t lose it.', acts: [['Open Settings', 'nav', 'settings']] })],
+  [/\b(delete (my )?(account|data)|erase|wipe)\b/, () => ({ t: 'Settings → Delete my account and data erases your synced copy and everything on this device. It asks you to type DELETE first. A paid plan is cancelled separately under Manage plan.', acts: [['Open Settings', 'nav', 'settings']] })],
+  [/\b(price|pricing|cost|pro\b|max\b|premium|upgrade|free)\b/, () => ({ t: 'Splitting, scanning, chat, sync and exports are free forever. Pro is $15 a year (trip reports, reminders, all themes). Max is $24.99 a year and adds Family sharing, budgets, a subscription check-up and a yearly statement.', acts: [['See plans', 'nav', 'pro']] })],
+  [/\b(privacy|private|secure|security|encrypt|safe|data|who can see)\b/, () => ({ t: 'Your groups stay on your device. Synced data and chat are end-to-end encrypted, so even we can’t read them. No ads, no trackers, and we never sell data. The full policy is on the website.', acts: [['Read the privacy policy', 'url', '/privacy.html']] })],
+  [/\b(terms|legal|conditions)\b/, () => ({ t: 'The terms of use are short and in plain English.', acts: [['Read the terms', 'url', '/terms.html']] })],
+  [/\b(help|support|contact|bug|problem|not working|broken)\b/, () => ({ t: 'I can answer most things right here. For anything else, the Help page has guides and a way to reach a person.', acts: [['Open Help', 'url', '/help.html']] })],
+  [/\b(dark mode|theme|colou?rs?|island|notch|screen ?saver|night)\b/, () => ({ t: 'Settings → Appearance has light and dark, themes, the Dynamic Island switch (on supported devices) and the screen saver.', acts: [['Open Settings', 'nav', 'settings']] })],
+  [/\b(undo|deleted|restore (an? )?expense|got deleted|accidentally)\b/, () => ({ t: 'Every delete has an Undo for a few seconds. After that, Settings → Recently deleted keeps expenses for 30 days (a year with Max).', acts: [['Open Settings', 'nav', 'settings']] })],
+  [/\b(chat|message|messages|text my)\b/, () => ({ t: 'Messages gives each group an end-to-end encrypted chat. You can react, reply by swiping, and share expenses right in the conversation.', acts: [['Open Messages', 'nav', 'chat']] })],
+  [/\b(splitwise|import)\b/, () => ({ t: 'In Splitwise, open a group and choose Export as spreadsheet. Then pick the file under “Switching from Splitwise?” on the welcome screen, or in Settings.', acts: [['Open Settings', 'nav', 'settings']] })],
+  [/\b(demo|how does (it|this) work|tour|tutorial)\b/, () => ({ t: 'There’s a one-minute demo with made-up friends. Nothing is saved.', acts: [['Watch the demo', 'demostart']] })],
+];
+function pipBrain(q) {
+  const low = q.toLowerCase().trim().replace(/\bhows\b/g, 'how is').replace(/\bwhats\b/g, 'what is').replace(/\bur\b/g, 'your').replace(/\bu\b/g, 'you').replace(/\br\b/g, 'are').replace(/[?!.]+$/g, ''), name = pcFirst();
+  if (/^(hi|hello|hey|yo|hiya|sup|good (morning|afternoon|evening)|howdy)\b/.test(low)) return { t: pcPick([`Hi${name ? ' ' + name : ''}! Ready when you are.`, `Hello${name ? ', ' + name : ''}. Who do we need to square up today?`, `Hey${name ? ' ' + name : ''}! Ask me anything about your money or how Owestar works.`], 'g'), chips: true };
+  if (/\b(thanks|thank you|thx|cheers|ty)\b/.test(low)) return { t: pcPick(['Anytime!', 'Happy to help. Everyone square.', 'You’re welcome. Hoot hoot.', 'My pleasure.'], 't') };
+  if (/\b(who are you|your name|what are you|what can you do|what do you do)\b/.test(low) || /^help\??$/.test(low)) return { t: 'I’m Pip. I live inside Owestar and I know your balances, groups, bills and deadlines. I can add an expense from a sentence, tell you who owes whom, and explain any feature. I’m not a general chatbot, and I’ll tell you when something is beyond me.', chips: true };
+  if (/\b(how (is|are) (you|your)( day| doing| going| been)?|how('?s| is) it going|how you doing|what is up|wassup|you good|you ok(ay)?)\b/.test(low) || /^(sup|wyd|what are you (up to|doing))$/.test(low)) return { t: pcPick(['Doing great, thanks for asking! Mostly perched here watching balances. How’s your day?', 'Pretty good. Nobody owes anybody anything strange today, which makes an owl happy. How about you?', 'Wonderful, I just got a fresh coat of feathers. How’s yours going?', 'Can’t complain. Everyone’s square in my corner of the tree. How are you?'], 'sm'), chips: true };
+  if (/\b(are you (real|an? ai|a bot|a robot|human|alive|chatgpt|claude)|is this (ai|a bot))\b/.test(low)) return { t: 'I’m Pip, a little owl-shaped helper that lives inside Owestar. Not a person, and not a general chatbot, but I know your balances and every feature.' };
+  if (/\b(good ?night|goodnight|gn|bye|see you|cya|later|gtg)\b/.test(low)) return { t: pcPick(['Night night! I’ll keep watch over your balances.', 'See you soon. Stay square!', 'Bye for now. Hoot if you need me.'], 'by') };
+  if (/\b(i am|i\'?m|im|feeling) (so |really |very )?(bored|sad|tired|stressed|anxious|angry|upset)\b/.test(low)) return { t: pcPick(['Sorry to hear that. Money stuff can wear anyone out. If it helps, I can check that nothing is owed or overdue.', 'That sounds like a lot. I’m here. Want me to show what’s coming up, so nothing surprises you?'], 'mo'), chips: true };
+  if (/\b(i am|i\'?m|im) (so |really |very )?(good|great|fine|happy|well|ok|okay|awesome)\b/.test(low)) return { t: pcPick(['Love to hear it!', 'Great! Let’s keep it that way.', 'Nice. Hoot hoot!'], 'ok') };
+  if (/\b(favou?rite|do you (sleep|eat|like|have)|where do you live|how old|your (age|birthday|home))\b/.test(low)) return { t: pcPick(['I live in the corner of your screen, I’m fond of sunflower seeds, and I never sleep on a bill. Anything money-related I can help with?', 'Small owl, big opinions about splitting evenly. Want to put me to work?'], 'fv') };
+  if (/\b(joke|funny|make me laugh)\b/.test(low)) return { t: pcPick(['Why did the owl split the bill? Because it’s a hoot to be square.', 'I’d tell you a money joke, but you’d probably owe me one back.', 'What do owls say at the end of dinner? “Whoo’s paying?”'], 'j') };
+  if (/\b(love you|you.?re (great|awesome|cute|the best)|good (owl|bird))\b/.test(low)) return { t: pcPick(['That made my feathers fluff. Thank you!', 'Aw. You’re pretty great yourself.', 'Hoot! Best compliment all day.'], 'l') };
+  if (/\b(what('?s| is)? (the )?(date|day|time)|what time|today.?s date)\b/.test(low)) return { t: `It’s ${new Date().toLocaleString(undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` };
+  if (/\b(who owes me|owes me|owe me)\b/.test(low)) { const r = pcList(1); return r.length ? { t: 'Here’s who owes you:\n' + r.map(([f, b]) => `• ${f.name}: ${pcAmt(b)}`).join('\n'), acts: [['Open ' + r[0][0].name, 'friend', r[0][0].id]], html: 1 } : { t: 'Nobody owes you anything right now. You’re all clear.' }; }
+  if (/\b(what do i owe|who do i owe|i owe|do i owe)\b/.test(low)) { const r = pcList(-1); return r.length ? { t: 'You owe:\n' + r.map(([f, b]) => `• ${f.name}: ${pcAmt(b)}`).join('\n'), acts: [['Pay ' + r[0][0].name, 'payfriend', r[0][0].id]], html: 1 } : { t: 'You don’t owe anyone. Lovely.' }; }
+  if (/\b(balance|where do i stand|net|how much (do|am) i|total)\b/.test(low) && !/\b(budget|spent)\b/.test(low)) { const s = pcSummary(); return s.any ? { t: `Across all your groups, you’re owed ${esc(totals(s.dt))} and you owe ${esc(totals(s.ot))}.`, html: 1, acts: [['Settle up', 'nav', 'owe']] } : { t: 'You’re all square. Nothing owed either way.' }; }
+  if (/\b(coming up|upcoming|due (soon|this week)|what.?s next|deadlines?|this week)\b/.test(low) && !/how/.test(low)) { const u = pcUpcoming(); return u.length ? { t: 'Next two weeks:\n' + u.map(x => '• ' + x).join('\n'), acts: [['Open Calendar', 'nav', 'cal']] } : { t: 'Nothing due in the next two weeks. A quiet stretch.', acts: [['Add a deadline', 'caladd']] }; }
+  if (/\b(how many|how much).*(spent|spend)|spent this month\b/.test(low)) { const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); let n = 0; S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && e.date >= m0) n++; })); return { t: `You’ve logged ${plural(n, 'expense')} this month. Insights has the full breakdown by category.`, acts: [['Open Insights', 'nav', 'total']] }; }
+  // an expense in plain words
+  if (!/^(how|what|why|where|can|could|does|do|is|are|when|which|who|should)\b/.test(low) && /\d/.test(low) && S.groups.length) {
+    const p = parseQuick(q, G()); if (p && p.amount > 0 && p.desc) return { t: `Got it. Add this?`, card: { desc: p.desc, amount: p.amount, g: p.g.id, payer: p.payer, who: p.who, cat: p.cat, date: p.date || null } };
+  }
+  for (const [re, fn] of PC_TOPICS) if (re.test(low)) return fn();
+  return { t: pcPick(PC_NO, 'n')(q), chips: true, no: 1 };
+}
+function pcAdd(card) {
+  const g = S.groups.find(x => x.id === card.g); if (!g) return false;
+  const e = { id: uid(), desc: card.desc, amount: card.amount, payers: { [card.payer]: card.amount }, type: 'equal', values: Object.fromEntries(card.who.map(id => [id, 1])), date: card.date || Date.now(), cat: card.cat, notes: '' };
+  g.expenses.push(e); save(); if (typeof postExpenseToChat === 'function') try { postExpenseToChat(g, e); } catch (x) { }
+  say(`Added ${card.desc} to ${g.name}`, () => { const i = g.expenses.indexOf(e); if (i >= 0) g.expenses.splice(i, 1); save(); render(); });
+  return true;
+}
+// ---- UI ----
+function pcMsgHTML(m) {
+  const mine = m.r === 'u'; let body = esc(m.t).replace(/\n/g, '<br>'); if (m.html) body = m.t.replace(/\n/g, '<br>');
+  const card = m.card && !m.done ? (() => { const g = S.groups.find(x => x.id === m.card.g); return g ? `<div class="pccard"><b>${esc(m.card.desc)}</b> · ${esc(formatMoney(m.card.amount, g.cur))}<div class="faint">${esc(g.name)} · ${esc(name(g, m.card.payer))} paid · split ${m.card.who.length === g.members.length ? 'with everyone' : plural(m.card.who.length, 'way')}</div><div class="pcacts"><button class="gbtn pro sm" data-pc="addcard" data-i="${m.i}">Add it</button><button class="gbtn ghost sm" data-pc="skip" data-i="${m.i}">Not that</button></div></div>` : ''; })() : '';
+  const acts = (m.acts || []).length ? `<div class="pcacts">${m.acts.map(([l, a, d]) => `<button class="pcact" data-pc="act" data-a2="${a}" data-d="${esc(d || '')}">${esc(l)}</button>`).join('')}</div>` : '';
+  return `<div class="pcrow ${mine ? 'u' : 'p'}">${mine ? '' : `<span class="pcav">${pip(30, '', PIP_HEAD)}</span>`}<div class="pcb">${body}${card}${acts}</div></div>`;
+}
+function pcFullHTML(overlay) {
+  const h = S.pipChat.map((m, i) => (m.i = i, pcMsgHTML(m))).join('');
+  const intro = !S.pipChat.length ? `<div class="pcrow p"><span class="pcav">${pip(30, '', PIP_HEAD)}</span><div class="pcb">Hi${pcFirst() ? ' ' + esc(pcFirst()) : ''}, I’m Pip. Ask me about your balances, bills or how anything works. I can even add an expense from a sentence.</div></div>` : '';
+  return `${overlay ? `<div class="pchd">${pip(40, '', PIP_HEAD)}<div class="grow"><b>Pip</b><span>Ask anything. No limits.</span></div><button class="icon" data-pc="clear" title="Clear chat" aria-label="Clear chat">${ms('delete')}</button><button class="icon" data-pc="close" aria-label="Close">${ms('close')}</button></div>` : `<div class="pchd">${pip(40, '', PIP_HEAD)}<div class="grow"><b>Pip</b><span>Ask anything. No limits.</span></div><button class="icon" data-pc="clear" title="Clear chat" aria-label="Clear chat">${ms('delete')}</button></div>`}
+  <div class="pcmsgs" role="log" aria-live="polite">${intro}${h}${PC.think ? `<div class="pcrow p"><span class="pcav">${pip(30, '', PIP_HEAD)}</span><div class="pcb pcdots"><i></i><i></i><i></i></div></div>` : ''}</div>
+  <div class="pcchips">${PC_CHIPS.map(c => `<button class="pcchip" data-pc="chip">${esc(c)}</button>`).join('')}</div>
+  <form class="pcform" autocomplete="off"><input class="field" name="q" placeholder="Ask Pip, or type “dinner 42 paid by Sam”" aria-label="Message Pip" maxlength="300"><button class="gbtn pro" type="submit" aria-label="Send">${ms('send', 18)}</button></form>`;
+}
+function pcMount(el, overlay) {
+  if (!el) return; el.innerHTML = pcFullHTML(overlay);
+  const box = el.querySelector('.pcmsgs'); if (box) box.scrollTop = box.scrollHeight;
+  if (!el.dataset.pcbound) { el.dataset.pcbound = '1';
+    el.addEventListener('submit', e => { e.preventDefault(); const i = el.querySelector('input[name=q]'); const v = i.value.trim(); if (v) pcSend(v, el, overlay); });
+    el.addEventListener('click', e => { const t = e.target.closest('[data-pc]'); if (!t) return; const k = t.dataset.pc;
+      if (k === 'chip') pcSend(t.textContent, el, overlay);
+      else if (k === 'close') pcClose();
+      else if (k === 'clear') { S.pipChat = []; save(); pcMount(el, overlay); }
+      else if (k === 'skip') { const m = S.pipChat[+t.dataset.i]; if (m) { m.done = 1; S.pipChat.push({ r: 'p', t: 'No problem. Tell me again and I’ll try once more.', at: Date.now() }); save(); pcMount(el, overlay); } }
+      else if (k === 'addcard') { const m = S.pipChat[+t.dataset.i]; if (m && m.card) { const ok = pcAdd(m.card); m.done = 1; S.pipChat.push({ r: 'p', t: ok ? `Done. ${m.card.desc} is in. You can undo it from the toast for a few seconds.` : 'That group isn’t there any more.', at: Date.now() }); save(); pcMount(el, overlay); if (ok && typeof haptic === 'function') haptic('success'); } }
+      else if (k === 'act') pcDo(t.dataset.a2, t.dataset.d);
+    });
+  }
+}
+function pcDo(a, d) {
+  if (a === 'url') { window.open((typeof OWESTAR_HOME !== 'undefined' ? OWESTAR_HOME : '') + d, '_blank', 'noopener'); return; }
+  if (PC.open && !document.querySelector('#pipchat.embed')) pcClose();
+  const b = document.createElement('button'); b.dataset.a = a; if (a === 'nav') b.dataset.v = d; else if (a === 'ginvite') b.dataset.g = d; else if (d) b.dataset.id = d; if (a === 'caladd') b.dataset.d = '';
+  b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove();
+}
+function pcSend(text, el, overlay) {
+  S.pipChat.push({ r: 'u', t: text, at: Date.now() }); PC.think = true; save(); pcRemountAll();
+  const r = pipBrain(text), wait = Math.min(1100, 380 + r.t.length * 3);
+  setTimeout(() => { PC.think = false; S.pipChat.push({ r: 'p', t: r.t, at: Date.now(), acts: r.acts, card: r.card, html: r.html });
+    if (S.pipChat.length > 80) S.pipChat = S.pipChat.slice(-80); save(); pcRemountAll(true); }, wait);
+}
+function pcRemountAll(focus) { document.querySelectorAll('#pipchat, .pipmount').forEach(el => { const keep = (el.querySelector('input[name=q]') || {}).value; pcMount(el, el.id === 'pipchat'); const i = el.querySelector('input[name=q]'); if (i && focus) i.focus(); }); }
+function pcOpen() {
+  if (!pipOn() || PC.open) { document.querySelector('#pipchat input[name=q]')?.focus(); return; }
+  PC.open = true; const bk = document.createElement('div'); bk.id = 'pipback'; bk.addEventListener('click', pcClose); document.body.appendChild(bk);
+  const el = document.createElement('div'); el.id = 'pipchat'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chat with Pip'); document.body.appendChild(el); pcMount(el, true);
+  requestAnimationFrame(() => { el.classList.add('in'); bk.classList.add('in'); el.querySelector('input[name=q]')?.focus(); document.getElementById('pipfab')?.classList.add('hide'); });
+}
+function pcClose() { const el = document.getElementById('pipchat'), bk = document.getElementById('pipback'); PC.open = false; el?.classList.remove('in'); bk?.classList.remove('in'); setTimeout(() => { el?.remove(); bk?.remove(); }, 260); document.getElementById('pipfab')?.classList.remove('hide'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && PC.open) pcClose(); });
+// the Pip button, on every screen
+function pcFab() {
+  let f = document.getElementById('pipfab');
+  const show = pipOn() && !(typeof modal !== 'undefined' && modal) && route && route.v !== 'welcome' && !document.getElementById('saver') && !document.querySelector('.scanstage');
+  if (!show) { f?.remove(); return; }
+  if (!f) { f = document.createElement('button'); f.id = 'pipfab'; f.setAttribute('aria-label', 'Talk to Pip'); f.title = 'Talk to Pip'; f.innerHTML = pip(54, '', PIP_HEAD) + '<i class="pfdot"></i>'; f.addEventListener('click', () => { if (typeof wide === 'function' && wide() && route.v === 'chat') { const i = document.querySelector('.pipmount input[name=q]'); if (i) { i.focus(); return; } } pcOpen(); }); document.body.appendChild(f); }
+  f.classList.toggle('hide', PC.open); f.classList.toggle('notab', !!(typeof wide === 'function' && wide()));
+}
+{ const _r = render; render = function () { const r = _r.apply(this, arguments); try { document.querySelectorAll('.pipmount').forEach(el => pcMount(el, false)); pcFab(); } catch (e) { } return r; }; }
+setInterval(() => { try { pcFab(); } catch (e) { } }, 1500);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a=pipopen]'); if (!t) return; e.stopPropagation(); if (typeof wide === 'function' && wide()) { if (route.c) go({ v: 'chat' }); setTimeout(() => document.querySelector('.pipmount input[name=q]')?.focus(), 80); } else pcOpen(); }, true);
+// Messages: Pip is the first conversation, and fills the empty pane on wide screens
+{ const _c = chatScreen; chatScreen = function () { let h = _c.apply(this, arguments); if (typeof h !== 'string' || !pipOn()) return h;
+    const last = S.pipChat[S.pipChat.length - 1], prev = last ? (last.r === 'u' ? 'You: ' : '') + String(last.t).replace(/<[^>]+>/g, '').replace(/\n/g, ' ').slice(0, 60) : 'Ask me about your money or how anything works';
+    const row = `<button class="crow pinned" data-a="pipopen"><span class="pipav">${pip(44, '', PIP_HEAD)}</span><div class="grow"><div class="crt"><span class="t ell">Pip</span><span class="pill">Assistant</span></div><div class="crs"><span class="ell">${esc(prev)}</span></div></div></button>`;
+    const i = h.indexOf('class="chead2"'); if (i >= 0) { const j = h.indexOf('</button></div>', i); if (j >= 0) h = h.slice(0, j + 15) + row + h.slice(j + 15); }
+    h = h.replace(/<div class="cconv"><div class="empty" style="margin:auto">[\s\S]*?Pick a chat[\s\S]*?<\/div><\/div>/, '<div class="cconv"><div class="pipmount embedded"></div></div>');
+    return h; }; }
+
+</script><script>
+// Owestar Calendar + progress meters.
+// The calendar gathers everything dated in the app (bills, expenses, payments, trips, repeats) plus your own
+// events and deadlines (S.events). Deadlines get a meter: the bar is how far along you are, the black tick is where today falls.
+Object.assign(ICONS, {
+  chevron_left: ['0 -960 960 960', '<path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/>'],
+  flag: ['0 -960 960 960', '<path d="M200-120v-680h560l-80 200 80 200H280v280h-80Zm80-360h376l-48-120 48-120H280v240Z"/>'],
+  view_agenda: ['0 -960 960 960', '<path d="M120-440v-80h720v80H120Zm0 200v-80h720v80H120Zm0-400v-80h720v80H120Z"/>'],
+  grid_view: ['0 -960 960 960', '<path d="M120-520v-320h320v320H120Zm0 400v-320h320v320H120Zm400-400v-320h320v320H520Zm0 400v-320h320v320H520ZM200-600h160v-160H200v160Zm400 0h160v-160H600v160Zm0 400h160v-160H600v160Zm-400 0h160v-160H200v160Z"/>'],
+});
+S.events = S.events || [];
+const pad2 = n => String(n).padStart(2, '0'), isoYMD = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`, parseISO = s => new Date(s + 'T00:00');
+const dayDiff = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 864e5);
+const todayISO = () => isoDay(Date.now());
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// ---- the meter: a bar for how far along you are, a black tick for where today falls, a caption under the tick ----
+function meterHTML({ fill = 0, pace = null, label = '', tone = '' }) {
+  const f = Math.max(0, Math.min(1, fill)), p = pace == null ? f : Math.max(0, Math.min(1, pace)), c = Math.max(14, Math.min(86, p * 100));
+  return `<div class="mtr"><div class="mtr-bar ${tone}" role="img" aria-label="${esc(label)}"><i style="width:${(f * 100).toFixed(1)}%"></i>${pace == null ? '' : `<em style="left:${(p * 100).toFixed(1)}%"></em>`}</div><div class="mtr-cap"><span style="left:${c.toFixed(1)}%">${esc(label)}</span></div></div>`;
+}
+function spanInfo(start, end) {                         // where is today inside start..end
+  const total = dayDiff(start, end) + 1, n = dayDiff(start, todayISO()) + 1;
+  return { total, n, before: n < 1, after: n > total, pace: Math.max(0, Math.min(1, (Math.min(Math.max(n, 1), total) - .5) / total)) };
+}
+function eventMeter(ev) {
+  if (!ev.end) return '';
+  const s = spanInfo(ev.start, ev.end), has = ev.kind === 'deadline' && typeof ev.progress === 'number';
+  const prog = has ? ev.progress / 100 : null, behind = has && prog < s.pace - .08 && !s.before;
+  const label = s.before ? `Starts in ${plural(-s.n + 1, 'day')}` : s.after ? (has && ev.progress >= 100 ? 'Done' : `${plural(s.n - s.total, 'day')} past the deadline`) : `Now: day ${s.n} of ${s.total}`;
+  return meterHTML({ fill: has ? prog : Math.max(0, Math.min(1, s.n / s.total)), pace: s.before ? 0 : s.after ? 1 : s.pace, label, tone: behind || (s.after && !(has && ev.progress >= 100)) ? 'warn' : '' });
+}
+function tripMeter(g) {
+  if (!g.trip || !g.trip.start || !g.trip.end) return '';
+  const s = spanInfo(g.trip.start, g.trip.end); if (s.before || s.after) return '';
+  return meterHTML({ fill: s.n / s.total, pace: null, label: `Day ${s.n} of ${s.total}${s.total - s.n ? ` · ${plural(s.total - s.n, 'day')} left` : ' · last day'}` });
+}
+
+// ---- gather everything dated ----
+function calCollect(from, to) {                         // from/to are ISO strings, inclusive
+  const map = {}, put = (d, it) => { if (d >= from && d <= to) (map[d] = map[d] || []).push(it); };
+  S.groups.forEach(g => {
+    g.expenses.forEach(e => put(isoDay(e.date), e.settle
+      ? { type: 'pay', title: `${name(g, mainPayer(e))} paid ${name(g, Object.keys(e.values)[0])}`, sub: g.name, amt: formatMoney(e.amount, g.cur), icon: 'payments', act: 'open', id: g.id }
+      : { type: 'expense', title: e.desc, sub: `${name(g, mainPayer(e))} paid · ${g.name}`, amt: formatMoney(e.amount, g.cur), icon: 'receipt_long', act: 'open', id: g.id, cat: e.cat }));
+    if (g.trip && g.trip.start) { const end = g.trip.end || g.trip.start, tot = dayDiff(g.trip.start, end) + 1;
+      for (let i = 0; i < tot; i++) { const d = isoDay(parseISO(g.trip.start).getTime() + i * 864e5);
+        put(d, { type: 'trip', title: g.name, sub: tot > 1 ? `Trip · day ${i + 1} of ${tot}` : 'Trip', icon: 'flight_takeoff', act: 'open', id: g.id, first: i === 0, last: i === tot - 1 }); } }
+    (g.repeats || []).forEach(r => put(isoDay(r.next), { type: 'repeat', title: r.desc, sub: `Repeats · ${g.name}`, amt: formatMoney(r.amount, g.cur), icon: 'event_repeat', act: 'open', id: g.id }));
+  });
+  const a = parseISO(from), z = parseISO(to);
+  for (let y = a.getFullYear(), m = a.getMonth(); new Date(y, m, 1) <= z; m++) { if (m > 11) { m = 0; y++; }
+    const dim = new Date(y, m + 1, 0).getDate();
+    (S.bills || []).forEach(b => { const g = S.groups.find(x => x.id === b.g), d = Math.min(b.due || 1, dim), done = (b.logged || []).includes(y + '-' + (m + 1));
+      put(isoYMD(y, m, d), { type: 'bill', title: b.label, sub: `${b.kind === 'sub' ? 'Subscription' : 'Bill'}${g ? ' · ' + g.name : ''}${done ? ' · split ✓' : ''}`, amt: formatMoney(b.amount, g ? g.cur : '$'), icon: b.kind === 'sub' ? 'smart_toy' : 'home', act: 'nav', id: 'rent' }); });
+  }
+  (S.events || []).forEach(ev => { const end = ev.end && ev.end >= ev.start ? ev.end : ev.start, tot = dayDiff(ev.start, end) + 1;
+    if (ev.kind === 'deadline') put(end, { type: 'deadline', title: ev.title, sub: ev.note || 'Deadline', icon: 'flag', act: 'evedit', id: ev.id, ev });
+    else for (let i = 0; i < Math.min(tot, 62); i++) put(isoDay(parseISO(ev.start).getTime() + i * 864e5), { type: 'event', title: ev.title, sub: (tot > 1 ? `Day ${i + 1} of ${tot}` : '') + (ev.note ? (tot > 1 ? ' · ' : '') + ev.note : '') || 'Event', icon: 'event', act: 'evedit', id: ev.id, ev });
+  });
+  return map;
+}
+
+// ---- screen ----
+const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: todayISO(), view: 'month', dir: 0, init: false };
+function calGoMonth(delta) { CAL.dir = delta; CAL.m += delta; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } render(); }
+function calItem(it) {
+  const tone = { expense: 'v', pay: 'g', bill: 'o', repeat: 'o', trip: 'g', event: 'b', deadline: 'r' }[it.type];
+  return `<div class="lrow tap calit" data-a="${it.act}" ${it.act === 'nav' ? `data-v="${it.id}"` : `data-id="${it.id}"`} tabindex="0" role="button"><span class="calic ${tone}">${ms(it.icon, 18)}</span><div class="grow"><div class="t ell">${esc(it.title)}</div><div class="s ell">${esc(it.sub)}</div></div>${it.amt ? `<div class="amt num" style="font-size:14px">${esc(it.amt)}</div>` : ''}</div>`;
+}
+function calScreen() {
+  S.events = S.events || [];
+  const { y, m } = CAL, first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), weeks = 6;
+  const from = isoDay(start.getTime()), to = isoDay(start.getTime() + (weeks * 7 - 1) * 864e5), items = calCollect(from, to), today = todayISO();
+  let cells = '';
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), iso = isoYMD(d.getFullYear(), d.getMonth(), d.getDate()), its = items[iso] || [];
+    const kinds = [...new Set(its.filter(x => x.type !== 'trip').map(x => x.type))].slice(0, 3), trip = its.find(x => x.type === 'trip');
+    cells += `<button class="calday ${d.getMonth() !== m ? 'out' : ''} ${iso === today ? 'today' : ''} ${iso === CAL.sel ? 'sel' : ''} ${d.getDay() % 6 === 0 ? 'wk' : ''}" data-a="calday" data-d="${iso}" aria-label="${esc(d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}${its.length ? ', ' + its.length + ' items' : ''}" ${iso === CAL.sel ? 'aria-pressed="true"' : ''}>${trip ? `<i class="caltrip ${trip.first ? 'f' : ''} ${trip.last ? 'l' : ''}"></i>` : ''}<span class="cdn">${d.getDate()}</span><span class="cdots">${kinds.map(k => `<i class="cd ${k}"></i>`).join('')}</span></button>`;
+  }
+  const selItems = items[CAL.sel] || (CAL.sel >= from && CAL.sel <= to ? [] : Object.values(calCollect(CAL.sel, CAL.sel))[0] || []);
+  const selDate = parseISO(CAL.sel), selLabel = CAL.sel === today ? 'Today' : selDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  // the meters: deadlines and events that are running, plus trips that are on right now
+  const running = [...(S.events || []).filter(ev => ev.end && ev.end >= ev.start && (ev.kind === 'deadline' ? !(ev.progress >= 100) || ev.end >= today : ev.end >= today) && ev.start <= isoDay(Date.now() + 60 * 864e5)).map(ev => ({ t: ev.title, k: ev.kind === 'deadline' ? 'Deadline' : 'Event', m: eventMeter(ev), act: `data-a="evedit" data-id="${ev.id}"`, end: ev.end })),
+    ...S.groups.filter(g => g.trip && g.trip.start && g.trip.end && tripMeter(g)).map(g => ({ t: g.name, k: 'Trip', m: tripMeter(g), act: `data-a="open" data-id="${g.id}"`, end: g.trip.end }))].sort((a, b) => a.end < b.end ? -1 : 1);
+  const meters = running.length ? `<div class="card calmeters">${chead('On the clock')}${running.map(r => `<div class="calmeter tap" ${r.act} tabindex="0" role="button"><div class="row"><b class="grow ell">${esc(r.t)}</b><span class="pill">${r.k}</span></div>${r.m}</div>`).join('')}</div>` : '';
+  let agenda = '';
+  if (CAL.view === 'list') {
+    const lf = today, lt = isoDay(Date.now() + 45 * 864e5), up = calCollect(lf, lt), days = Object.keys(up).sort();
+    agenda = days.length ? days.map(d => { const its = up[d].filter(x => x.type !== 'trip' || x.first); return its.length ? `<div class="calagd"><div class="calagh">${esc(d === today ? 'Today' : parseISO(d).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }))}</div><div class="card flush">${its.map(calItem).join('')}</div></div>` : ''; }).join('')
+      : empty('event', 'Nothing in the next 45 days', 'Bills, trips and your own events show up here.', `<button class="gbtn pro sm" data-a="caladd">${ms('add')} Add event</button>`);
+  } else {
+    agenda = `<div class="calagh">${esc(selLabel)}</div><div class="card flush">${selItems.length ? selItems.map(calItem).join('') : empty('event', 'Nothing planned', 'Add a plan, a deadline or a reminder for this day.', `<button class="gbtn pro sm" data-a="caladd" data-d="${CAL.sel}">${ms('add')} Add to ${esc(selLabel === 'Today' ? 'today' : 'this day')}</button>`)}</div>`;
+  }
+  const extra = `<button class="gbtn ghost sm" data-a="caltoday">Today</button><button class="icon" data-a="caladd" aria-label="Add event" title="Add event">${ms('add')}</button>`;
+  return bar('Calendar', false, extra) + body(`<div class="calwrap"><div class="calhead"><div class="caltitle"><b>${MONTHS[m]}</b> <span>${y}</span></div><div class="calseg" role="group" aria-label="View"><button data-a="calview" data-k="month" aria-pressed="${CAL.view === 'month'}">${ms('grid_view', 18)}<span>Month</span></button><button data-a="calview" data-k="list" aria-pressed="${CAL.view === 'list'}">${ms('view_agenda', 18)}<span>Agenda</span></button></div><div class="calnav"><button class="icon" data-a="calprev" aria-label="Previous month">${ms('chevron_left')}</button><button class="icon" data-a="calnext" aria-label="Next month">${ms('chevron_right')}</button></div></div>
+    <div class="calcard"><div class="calwk">${DOW.map(d => `<span>${d}</span>`).join('')}</div><div class="calgrid ${CAL.dir > 0 ? 'inr' : CAL.dir < 0 ? 'inl' : ''}" data-calgrid>${cells}</div>
+    <div class="callegend"><span><i class="cd expense"></i>Expense</span><span><i class="cd bill"></i>Bill</span><span><i class="cd pay"></i>Payment</span><span><i class="cd event"></i>Event</span><span><i class="cd deadline"></i>Deadline</span></div></div>
+    ${meters}<div class="calagenda">${agenda}</div></div>`);
+}
+(function () { const _r = render; render = function () { const r = _r.apply(this, arguments); CAL.dir = 0; return r; }; })();
+
+// ---- editor ----
+function evEditor(id, date, kind, draft) {
+  const ev0 = id ? S.events.find(x => x.id === id) : null, d0 = date || CAL.sel || todayISO(), k = kind || (ev0 ? ev0.kind : 'event');
+  const ev = draft ? { ...(ev0 || {}), title: draft.title, start: draft.start || d0, end: draft.end, note: draft.note, progress: draft.prog === undefined ? (ev0 || {}).progress : parseInt(draft.prog, 10) } : ev0;
+  CAL.form = { id: id || '', kind: k };
+  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="${ev ? 'Edit' : 'New'} plan" style="max-width:440px"><div class="mhd"><b>${ev ? 'Edit' : 'Add to your calendar'}</b></div>
+    <div class="mbd"><div class="calseg full" role="group" aria-label="Type"><button data-a="evkind" data-k="event" aria-pressed="${CAL.form.kind === 'event'}">${ms('event', 18)}<span>Event</span></button><button data-a="evkind" data-k="deadline" aria-pressed="${CAL.form.kind === 'deadline'}">${ms('flag', 18)}<span>Deadline</span></button></div>
+      <label class="flabel" for="ev-title">What is it?</label><input class="field" id="ev-title" maxlength="80" placeholder="${CAL.form.kind === 'deadline' ? 'e.g. Logo project due' : 'e.g. Ski weekend'}" value="${esc(ev ? ev.title : '')}">
+      <div class="row" style="gap:10px"><div class="grow"><label class="flabel" for="ev-start">${CAL.form.kind === 'deadline' ? 'Starts' : 'Date'}</label><input class="field" type="date" id="ev-start" value="${esc(ev ? ev.start : d0)}"></div><div class="grow"><label class="flabel" for="ev-end">${CAL.form.kind === 'deadline' ? 'Due' : 'Ends (optional)'}</label><input class="field" type="date" id="ev-end" value="${esc(ev ? ev.end || '' : CAL.form.kind === 'deadline' ? isoDay(parseISO(d0).getTime() + 4 * 864e5) : '')}"></div></div>
+      ${CAL.form.kind === 'deadline' ? `<label class="flabel" for="ev-prog">How far along? <b id="ev-pv">${ev && typeof ev.progress === 'number' ? ev.progress : 0}%</b></label><input type="range" id="ev-prog" min="0" max="100" step="5" value="${ev && typeof ev.progress === 'number' ? ev.progress : 0}" style="width:100%" oninput="document.getElementById('ev-pv').textContent=this.value+'%'"><div class="faint">The bar shows your progress. The black tick shows where today falls between the start and the due date.</div>` : ''}
+      <label class="flabel" for="ev-note">Note (optional)</label><input class="field" id="ev-note" maxlength="120" value="${esc(ev ? ev.note || '' : '')}"></div>
+    <div class="mft">${ev ? `<button class="gbtn evdel" data-a="evdel" data-id="${ev.id}">Delete</button>` : ''}<button class="gbtn" data-a="closemodal">Cancel</button><button class="gbtn pro" data-a="evsave">Save</button></div></div></div>` };
+  render(); setTimeout(() => document.getElementById('ev-title')?.focus(), 40);
+}
+function evSnapshot() { const g = i => (document.getElementById(i) || {}).value; return { title: g('ev-title'), start: g('ev-start'), end: g('ev-end'), note: g('ev-note'), prog: g('ev-prog') }; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a;
+  if (!/^(cal|ev)/.test(a)) return;
+  if (a === 'calprev') calGoMonth(-1); else if (a === 'calnext') calGoMonth(1);
+  else if (a === 'caltoday') { const n = new Date(); CAL.dir = (n.getFullYear() * 12 + n.getMonth()) - (CAL.y * 12 + CAL.m); CAL.y = n.getFullYear(); CAL.m = n.getMonth(); CAL.sel = todayISO(); render(); }
+  else if (a === 'calday') { const d = t.dataset.d, dt = parseISO(d); CAL.sel = d; if (dt.getMonth() !== CAL.m) { CAL.dir = dt > new Date(CAL.y, CAL.m, 1) ? 1 : -1; CAL.m = dt.getMonth(); CAL.y = dt.getFullYear(); } render(); if (typeof haptic === 'function') haptic('select'); }
+  else if (a === 'calview') { CAL.view = t.dataset.k; render(); }
+  else if (a === 'caladd') { e.stopPropagation(); evEditor('', t.dataset.d); }
+  else if (a === 'evedit') { e.stopPropagation(); evEditor(t.dataset.id); }
+  else if (a === 'evkind') { e.stopPropagation(); const s = evSnapshot(); evEditor(CAL.form.id, s.start, t.dataset.k, s); }
+  else if (a === 'evsave') {
+    e.stopPropagation(); const s = evSnapshot(), kind = CAL.form.kind, title = (s.title || '').trim();
+    if (!title) { say('Give it a name first.'); return; } if (!/^\d{4}-\d{2}-\d{2}$/.test(s.start || '')) { say('Pick a date.'); return; }
+    let start = s.start, end = /^\d{4}-\d{2}-\d{2}$/.test(s.end || '') ? s.end : '';
+    if (kind === 'deadline' && !end) { say('Pick a due date.'); return; } if (end && end < start) [start, end] = [end, start];
+    const rec = { title, start, end, note: (s.note || '').trim(), kind, upd: Date.now() }; if (kind === 'deadline') rec.progress = Math.max(0, Math.min(100, parseInt(s.prog, 10) || 0));
+    if (CAL.form.id) Object.assign(S.events.find(x => x.id === CAL.form.id) || {}, rec, kind === 'deadline' ? {} : { progress: undefined }); else S.events.push({ id: uid(), ...rec });
+    save(); modal = null; CAL.sel = start; const d = parseISO(start); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); render(); say(CAL.form.id ? 'Saved' : kind === 'deadline' ? 'Deadline added' : 'Added to your calendar'); if (typeof haptic === 'function') haptic('success');
+  } else if (a === 'evdel') {
+    e.stopPropagation(); const id = t.dataset.id, i = S.events.findIndex(x => x.id === id); if (i < 0) return; const was = S.events[i]; S.events.splice(i, 1); S.tomb = S.tomb || {}; S.tomb['v:' + id] = Date.now(); save(); modal = null; render();
+    say('Removed', () => { S.events.push(was); delete S.tomb['v:' + id]; save(); render(); });
+  }
+}, true);
+document.addEventListener('keydown', e => {
+  if (route.v !== 'cal' || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || modal) return;
+  if (e.key === 'ArrowLeft') { calGoMonth(-1); e.preventDefault(); } else if (e.key === 'ArrowRight') { calGoMonth(1); e.preventDefault(); }
+});
+{ let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { const g = e.target.closest && e.target.closest('[data-calgrid]'); x0 = g ? e.touches[0].clientX : null; y0 = g ? e.touches[0].clientY : 0; }, { passive: true });
+  document.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) calGoMonth(dx < 0 ? 1 : -1); }, { passive: true }); }
+
+// ---- meters elsewhere: trips in the group header, and the home page quick actions ----
+{ const _g = group; group = function () { const h = _g.apply(this, arguments); if (typeof h !== 'string') return h; const g = S.groups.find(x => x.id === route.g); const m = g ? tripMeter(g) : ''; return m ? h.replace(/(<div class="tripchip">[\s\S]*?<\/div>)/, c => c + m) : h; }; }
+{ const _h = home; home = function () { let h = _h.apply(this, arguments); if (typeof h !== 'string') return h;
+    h = h.split('Split rent</button>').join('Split rent</button>').replace(/(<button class="qa" data-a="nav" data-v="rent">[^]*?Split rent<\/button>)/g, c => c + `<button class="qa" data-a="nav" data-v="cal">${ms('calendar_month', 18)} Calendar</button>`);
+    return h.replace('<button class="icon" data-a="saverstart"', `<button class="icon" data-a="nav" data-v="cal" aria-label="Calendar" title="Calendar">${ms('calendar_month')}</button><button class="icon" data-a="saverstart"`); }; }
 
 </script>
 <script>

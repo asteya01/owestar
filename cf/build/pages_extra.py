@@ -43,9 +43,9 @@ cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <li><b>Pro follows you.</b> Buy once and every device signed in to your account is Pro, or type your license key on any device.</li>
 <li><b>Haptics and motion.</b> Taps you can feel on phones, screens that slide like the platform you're on, and selections that glide.</li>
 <li><b>A new look: Quiet.</b> One calm background, one accent, one big number. Green always means money coming to you, rust always means money you owe.</li>
-<li><b>The square.</b> When a payment brings you and a friend to zero, the star draws itself. Owie may make an appearance.</li>
+<li><b>The square.</b> When a payment brings you and a friend to zero, the star draws itself. Pip may make an appearance.</li>
 <li><b>Notifications with personality.</b> Specific, warm and rare, and they stop nudging when a nudge isn't landing.</li>
-<li><b>Night screen.</b> A big clock, your other time zones and a liquid bar of how much is settled, with Owie floating by.</li>
+<li><b>Night screen.</b> A big clock, your other time zones and a liquid bar of how much is settled, with stars drifting by.</li>
 <li><b>Fixed amounts or percentages of what's left.</b> Type an amount for anyone and everyone you leave blank shares the rest.</li>
 <li><b>A colour for everyone</b>, with their live amount and a bar showing how much of the bill is covered.</li>
 <li><b>157 currencies</b>, searchable by name, code or symbol, at that day's rate.</li>

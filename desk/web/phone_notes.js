@@ -4,7 +4,7 @@
   var IOS = window.__PLAT === 'ios';
   function host() { return document.body; }
   function stack() { var h = host(), s = h.querySelector('.pn-stack'); if (!s) { s = document.createElement('div'); s.className = 'pn-stack full' + (IOS ? ' ios' : ' and'); h.appendChild(s); } return s; }
-  var ICON = '<span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M5.5 8.25l13 7.5M5.5 15.75l13-7.5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg></span>';
+  var ICON = '<span class="pn-ic"><img alt="" src="%ICON_URI%"></span>';
   window.phoneBanner = function (title, body, routeTo) {
     var s = stack(), el = document.createElement('div');
     el.className = 'pn'; el.setAttribute('role', 'alert');
@@ -62,7 +62,7 @@
     '.pn{pointer-events:auto;touch-action:none;cursor:pointer;user-select:none;animation:pnin .55s cubic-bezier(.2,1.3,.4,1) both;transition:transform .3s,opacity .3s}',
     '.pn.out{transform:translateY(-130%)!important;opacity:0!important}',
     '@keyframes pnin{from{transform:translateY(-130%) scale(.96);opacity:0}}',
-    '.pn-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#7B61D9,#5E43C8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.pn-ic svg{width:62%;height:62%;display:block}',
+    '.pn-ic{flex:none;display:block;width:38px;height:38px;border-radius:10px;background:#050611;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.2)}.pn-ic img{display:block;width:100%;height:100%}.pn-ic svg{width:62%;height:62%;display:block}',
     '.ios .pn{display:flex;gap:10px;align-items:center;padding:11px 14px 12px 11px;border-radius:22px;background:rgba(246,244,250,.72);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 30px rgba(30,20,50,.18);color:#1d1b22;font:14px/1.3 "DM Sans",system-ui}',
     '.ios .pn-t{flex:1;min-width:0}.ios .pn-h{display:flex;gap:8px;align-items:baseline}.ios .pn-h b{flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ios .pn-h span{font-size:12.5px;color:rgba(29,27,34,.5)}',
     '.ios .pn-b{color:rgba(29,27,34,.86);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
