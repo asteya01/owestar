@@ -103,7 +103,7 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   - **sync.js**: code sign-in and encrypted sync, plus Continue with Apple/Google.
   - **health.js**, **report.js** (trip report PDF/CSV, Pro), **claim.js** (share links: friends tap their items).
   - **savers.js**, **extras.js**: time savers and extras.
-  - **saver.js** + **saverenv.js**: the screen saver. saverenv.js holds six canvas environments (Galaxy, Aurora, Cyberpunk, Liquid Chrome,
+  - **saver.js** + **saverenv.js**: the screen saver. saverenv.js holds six canvas environments (Galaxy, Aurora, Modern, Liquid Chrome,
     Dreamscape, Energy), each `{id,name,create(W,H)}` returning `{resize,frame(ctx,t,dt)}`. saver.js is the UI: random-not-repeat entry, Prev/Next/Shuffle,
     auto-rotate, cross-fade, clock via Intl (real local zone, 12/24h), NY/London/Tokyo clocks, editable bill progress line, settings panel, adaptive quality.
     Settings live in `S.settings.sv`. Entry points are unchanged: `startSaver()`, `stopSaver()`, `data-a="saverstart"`.

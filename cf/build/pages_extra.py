@@ -52,7 +52,7 @@ page('download.html', 'Download · Owestar', 'Get Owestar for Windows and Linux,
 
 cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <h2>1.3 · December 2026</h2><ul>
-<li><b>A new logo</b> everywhere: a star with its orbit, on the website, the app and every icon.</li><li><b>A far better screen saver</b> with six live environments (Galaxy, Aurora, Cyberpunk, Liquid Chrome, Dreamscape, Energy), a watch-face clock, New York, London and Tokyo times and a bill progress line. Works in landscape too.</li><li><b>Profile photos</b> in messages.</li><li><b>Activity</b>: one searchable feed of every expense and payment across all groups, and <b>Mark all as paid</b> with Undo.</li>
+<li><b>A new logo</b> everywhere: a star with its orbit, on the website, the app and every icon.</li><li><b>A far better screen saver</b> with six live environments (Galaxy, Aurora, Modern, Liquid Chrome, Dreamscape, Energy), a watch-face clock, New York, London and Tokyo times and a bill progress line. Works in landscape too.</li><li><b>Profile photos</b> in messages.</li><li><b>Activity</b>: one searchable feed of every expense and payment across all groups, and <b>Mark all as paid</b> with Undo.</li>
 <li><b>Undo anything.</b> Add, edit, delete or settle and a small bar says what happened, with Undo (and Edit). Ctrl/⌘+Z and Ctrl/⌘+Shift+Z work too.</li>
 <li><b>Recently deleted.</b> Deleted expenses wait 30 days in Settings, one tap from coming back.</li>
 <li><b>Sums in the amount box.</b> Type 84/3 or 24+18.50 and Owestar works it out.</li>
