@@ -4,7 +4,9 @@
    - Old app version: /meta says what's latest and what's the oldest still supported.
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
-const APP_VERSION = (DESK && DESK.version) || '1.2.0';
+// The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
+const WEB_VERSION = '1.3.0';
+const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
 const serverBase = () => (S.settings.chatServer || (S.sync && S.sync.server) || '').replace(/^ws/, 'http').replace(/\/+$/, '');
@@ -48,7 +50,11 @@ const updateState = () => {
   if (m.latest && cmpVer(APP_VERSION, m.latest) < 0) return 'available';
   return null;
 };
-function openDownload() { const url = (NET.meta && NET.meta.download) || (OWESTAR_SITE + '/#platforms'); if (DESK && DESK.openExternal) DESK.openExternal(url); else window.open(url, '_blank', 'noopener'); }
+function openDownload() {
+  // the download page starts the right installer for this computer by itself (and falls back to Install if there isn't one)
+  const url = (NET.meta && NET.meta.download) || (OWESTAR_SITE + '/download.html?auto=1');
+  if (DESK && DESK.openExternal) DESK.openExternal(url); else window.open(url, '_blank', 'noopener');
+}
 
 // One banner at a time, the most important first. Each can be dismissed until the situation changes.
 function healthBanner() {
@@ -62,16 +68,41 @@ function healthBanner() {
   return '';
 }
 
-// ---------- installing the web app ----------
+// ---------- installing the web app (dock, taskbar, home screen) ----------
 let INSTALL = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (route.v === 'settings') render(); });
-addEventListener('appinstalled', () => { INSTALL = null; say('Owestar is installed. Open it from your home screen or dock.'); });
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream, standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (route.v === 'settings') render(); if (/^#install/.test(location.hash) && !standalone) setTimeout(installApp, 50); });
+addEventListener('appinstalled', () => { INSTALL = null; modal = null; render(); say('Owestar is installed. Find it with your other apps, and pin it to your dock or taskbar.', undefined, { icon: 'check', noUndo: true }); });
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isSafariDesk = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) && !isIOS;
+// One tap: install the app right now where the browser allows it, otherwise show the two steps this browser needs.
+function installApp() {
+  if (DESK || standalone) return;
+  if (INSTALL) { const p = INSTALL; p.prompt(); p.userChoice.finally(() => { INSTALL = null; render(); }); return; }
+  const steps = isIOS ? ['Open Owestar in <b>Safari</b>.', 'Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. Owestar opens full screen from your home screen.']
+    : isSafariDesk ? ['In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>.', 'Tap <b>Add</b>. Owestar opens in its own window from your Dock.']
+    : /android/i.test(navigator.userAgent) ? ['Tap the <b>⋮ menu</b> in Chrome.', 'Tap <b>Install app</b> (or <b>Add to Home screen</b>).', 'Owestar appears with your other apps, ready to pin.']
+    : /firefox/i.test(navigator.userAgent) ? ['Firefox can\'t install web apps on computers.', 'Open Owestar in <b>Chrome</b> or <b>Edge</b> and tap Install, or <a href="' + esc(OWESTAR_SITE) + '/download.html">download the desktop app</a>.']
+    : ['Look for the <b>install icon</b> at the right end of the address bar, or open the browser menu and choose <b>Install Owestar</b>.', 'Owestar opens in its own window and shows up in your taskbar or dock. Right-click it to pin.'];
+  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Install Owestar" style="max-width:440px"><div class="mhd">${ms('install_desktop', 20)}<b class="grow">Install Owestar</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><div style="display:flex;justify-content:center;margin:2px 0 14px">${typeof LOGO === 'function' ? LOGO(54) : ''}</div><p class="faint" style="text-align:center;margin:0 0 12px">Opens in its own window, works offline, and sits with your other apps so you can pin it.</p><ol style="margin:0;padding-left:20px;display:grid;gap:8px">${steps.map(x => `<li>${x}</li>`).join('')}</ol></div></div></div>` };
+  render();
+}
+// "Update": desktop app gets the new installer, an installed web app reloads to the newest version, a browser tab installs it.
+async function updateApp() {
+  if (DESK) { openDownload(); return; }
+  if (standalone) {
+    say('Updating Owestar…', undefined, { icon: 'system_update', noUndo: true });
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (e) { /* offline */ }
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* none */ }
+    save(); setTimeout(() => location.reload(), 400); return;
+  }
+  installApp();
+}
 function installSettings() {
   if (DESK || standalone) return '';
-  if (!INSTALL && !isIOS) return '';
-  return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#2F7BFF">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">${isIOS ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'Opens in its own window, works offline, and shows up with your other apps.'}</div></div>${INSTALL ? `<button class="gbtn sm pro" data-a="hinstall">Install</button>` : ''}</div></div>`;
+  return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">Opens in its own window, works offline, and sits with your other apps so you can pin it to your dock, taskbar or home screen.</div></div><button class="gbtn sm pro" data-a="hinstall">Install</button></div></div>`;
 }
+if (/^#install/.test(location.hash) && !standalone) setTimeout(() => { if (!INSTALL) installApp(); }, 1800);
 
 // ---------- Settings: "Fix a problem" ----------
 function troubleSettings() {
@@ -94,9 +125,9 @@ function restoreState(d, label) {
   repairState(S); syncFriends(); save(); go({ v: 'home' }); say(label); connectAll();
 }
 function healthClick(a, t) {
-  if (a === 'hinstall') { if (INSTALL) { INSTALL.prompt(); INSTALL.userChoice.finally(() => { INSTALL = null; render(); }); } return true; }
+  if (a === 'hinstall') { installApp(); return true; }
   if (a === 'hdismiss') { NET.dismissed[t.dataset.k] = 1; render(); return true; }
-  if (a === 'hupdate') { openDownload(); return true; }
+  if (a === 'hupdate') { updateApp(); return true; }
   if (a === 'hstatus') { const u = NET.meta && NET.meta.statusPage; if (u) { if (DESK && DESK.openExternal) DESK.openExternal(u); else window.open(u, '_blank', 'noopener'); } return true; }
   if (a === 'hretry') { NET.online = navigator.onLine !== false; NET.fails = 0; NET.dismissed = {}; say(NET.online ? 'Checking the connection…' : 'Still offline. We’ll retry when you reconnect.'); retryEverything(); checkMeta(true).then(render); return true; }
   if (a === 'hcheckupd') { checkMeta(true).then(() => { say(!serverBase() ? 'Set up a server in Messages to get update checks.' : !NET.meta ? 'Couldn’t check right now. Try again later.' : updateState() ? `Owestar ${NET.meta.latest} is available.` : 'You have the latest version.'); }); return true; }

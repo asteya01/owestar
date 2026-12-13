@@ -1328,14 +1328,26 @@ mark{background:#ffd76a;color:#1c1300;border-radius:3px;padding:0 1px}
 .screen:not(.wide) .toast{left:12px;right:12px;transform:none;width:auto;max-width:none}
 .calchint{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:13px;animation:qin .3s ease both}
 .amountbox{position:relative}
-.screen .ex{position:relative;touch-action:pan-y}
-.screen .ex.swiping{z-index:2;background:var(--s1);transition:none}
-.screen .ex.swiping::after,.screen .ex.swiping::before{position:absolute;top:0;bottom:0;width:160px;display:flex;align-items:center;font-weight:600;font-size:14px;color:#fff}
-.screen .ex.swiping::after{content:"Delete";left:100%;padding-left:24px;background:var(--neg,#B4471B);opacity:.55}
-.screen .ex.swiping::before{content:"Edit";right:100%;justify-content:flex-end;padding-right:24px;background:var(--t1,#141317);opacity:.55}
-.screen .ex[data-swipe=del]::after,.screen .ex[data-swipe=edit]::before{opacity:1}
-.card:has(.ex.swiping),.ex.swiping{overflow:visible}
-.card:has(.ex.swiping){overflow:hidden}
+.screen .swrow{position:relative;touch-action:pan-y}
+.screen .swrow.swiping,.screen .swrow.swopen{z-index:2;background:var(--s1);user-select:none;-webkit-user-select:none}
+.screen .swrow.swiping{transition:none}
+.screen .swrow.swiping::before{content:"Edit";position:absolute;top:0;bottom:0;right:100%;width:160px;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-weight:600;font-size:14px;color:#fff;background:var(--t1,#141317);opacity:.55}
+.screen .swrow:not(.ex).swiping::before,.screen .swrow.ex:not(.tap).swiping::before{display:none}
+.screen .swrow.swiping[data-swipe=edit]::before{opacity:1}
+/* the red Remove tile that slides out from under a row */
+.screen .swbtn{position:absolute;top:6px;bottom:6px;left:calc(100% + 10px);width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:12px;background:#C4412A;color:#fff;font:700 12px/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 18px -10px rgba(196,65,42,.7);transition:transform .2s cubic-bezier(.22,1.28,.36,1),filter .15s}
+.screen .swbtn .ms,.screen .swbtn svg{color:#fff;fill:currentColor}
+.screen .swrow[data-swipe=del] .swbtn{transform:scale(1.06)}
+.screen .swbtn:active{filter:brightness(.92);transform:scale(.97)}
+.screen .swrow.swgone .swbtn{opacity:0}
+.card:has(.swrow.swiping),.card:has(.swrow.swopen){overflow:hidden}
+/* wide layout: a plain, labeled Remove button instead of a swipe */
+.screen.wide .swrow .del{opacity:1;width:auto;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border-radius:9px;color:light-dark(#B4471B,#F09A7B);font-size:13px;font-weight:600}
+.screen.wide .swrow .del:hover{background:light-dark(rgba(196,65,42,.1),rgba(240,154,123,.14))}
+.screen.wide .swrow .del .dl{display:inline}
+.screen:not(.wide) .swrow .del{display:none}
+.screen .swrow .del .dl{display:none}
+.screen.wide .swrow .swbtn{display:none}
 .ptr{position:absolute;left:50%;top:8px;z-index:8;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--s1,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.25);pointer-events:none;opacity:0}
 .ptr .flogo{background:none!important}
 .ptr.spin{opacity:1!important;transition:transform .3s;transform:translate(-50%,24px)!important}
@@ -1760,6 +1772,12 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 .mft .gbtn.evdel{margin-right:auto;color:#B4471B}
 .screen:not(.wide) .mft .gbtn.evdel{margin-right:0}
 .screen:not(.wide) .mft .gbtn:not(.pro){flex:1 1 0;min-width:0}
+
+/* top tabs never overlap: they keep their size and scroll sideways when the window is narrow */
+.quiet .ttabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.quiet .ttabs::-webkit-scrollbar{display:none}
+.quiet .ttabs button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+@media(max-width:1180px){.quiet .ttabs{padding:0 12px}.quiet .ttabs button{padding:0 11px}.quiet .ttabs button[aria-current=page]::after{left:11px;right:11px}}
 
 </style>
 <meta name="theme-color" content="#050611"><link rel="apple-touch-icon" href="data:image/png;base64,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"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Owestar"></head><body>
@@ -5290,10 +5308,10 @@ function group() {
     const f = effect(e, m), pays = Object.keys(payersOf(e));
     const side = e.settle ? ['payment', '', formatMoney(e.amount, g.cur)] : f > 0 ? ['you lent', 'pos', formatMoney(f, g.cur)] : f < 0 ? ['you borrowed', 'neg', formatMoney(-f, g.cur)] : ['not involved', 'faint', '—'];
     const paidLine = e.settle ? `${esc(name(g, mainPayer(e)))} paid ${esc(name(g, Object.keys(e.values)[0]))}${e.method ? ' · ' + esc(METHODS[e.method] || e.method) : ''}${e.confirmed ? ' · ✓ confirmed' : ''}` : pays.length > 1 ? `${esc(name(g, mainPayer(e)))} + ${pays.length - 1} paid ${esc(formatMoney(e.amount, g.cur))}` : `${esc(name(g, mainPayer(e)))} paid ${esc(formatMoney(e.amount, g.cur))}${e.origCur ? ' (' + esc(fmtCur(e.origAmount, e.origCur)) + ')' : ''}`;
-    rows += `<div class="lrow ex ${e.settle ? '' : 'tap'}" ${e.settle ? '' : `data-a="edit" tabindex="0" role="button"`} data-id="${e.id}">${tile(e.cat, 38, e.settle)}
+    rows += `<div class="lrow ex swrow ${e.settle ? '' : 'tap'}" data-swd="ex" ${e.settle ? '' : `data-a="edit" tabindex="0" role="button"`} data-id="${e.id}">${tile(e.cat, 38, e.settle)}
       <div class="grow"><div class="t ell">${e.settle ? 'Payment' : esc(e.desc)}${e.items ? `<span class="pill">${ms('receipt', 12)} ${e.items.length} items</span>` : ''}${e.receipt ? `<span class="pill">${ms('attach_file', 12)}</span>` : ''}</div><div class="s ell">${paidLine} · ${sdate(e.date)}${e.notes ? ' · ' + esc(e.notes) : ''}</div></div>
       <div class="r"><div class="lab ${side[1]}">${side[0]}</div><div class="amt ${side[1]}" style="font-size:14px">${esc(side[2])}</div></div>
-      <button class="icon del" data-a="delex" data-id="${e.id}" aria-label="Delete ${esc(e.desc)}" title="Delete">${ms('close', 16)}</button></div>`;
+      <button class="icon del" data-a="delex" data-id="${e.id}" aria-label="Delete ${esc(e.desc)}" title="Delete">${ms('delete', 16)}<span class="dl">Remove</span></button></div>`;
   });
   const tr = settlePlan(g);
   const extra = `<button class="icon" data-a="search" aria-label="Search" title="Search (${MODK}F)">${ms(searching ? 'close' : 'search')}</button><button class="icon" data-a="scan" aria-label="Scan a bill" title="Scan a bill">${ms('document_scanner')}</button><button class="icon" data-a="sharegroup" aria-label="Share link" title="Share with people who don't have the app">${ms('link')}</button><button class="icon" data-a="gmenu" aria-label="More">${ms('more_horiz')}</button>`;
@@ -5408,9 +5426,9 @@ function rentScreen() {
     const who = b.who && b.who.length ? b.who : g.members.map(m => m.id);
     const sh = splitAmount(b.amount, 'equal', Object.fromEntries(who.map(id => [id, 1])))[me(g)] || 0; add(mine, g.cur, sh);
     const done = b.logged.includes(k);
-    return `<div class="lrow">${tile(b.kind === 'sub' ? guessCategory(b.label) : /rent/i.test(b.label) ? 'rent' : guessCategory(b.label) === 'general' ? 'utilities' : guessCategory(b.label), 40)}<div class="grow"><div class="t ell">${esc(b.label)} <span class="faint" style="font-weight:500">· ${esc(formatMoney(b.amount, g.cur))}/mo</span></div><div class="s ell">${esc(g.name)} · ${b.kind === 'sub' ? 'renews' : 'due'} the ${ord(b.due)} · ${b.paidBy === me(g) ? 'you pay' : esc(name(g, b.paidBy)) + ' pays'}${b.kind === 'sub' ? ' · ' + plural(who.length, 'seat') : ''}</div></div>
+    return `<div class="lrow swrow" data-swd="bill" data-id="${b.id}">${tile(b.kind === 'sub' ? guessCategory(b.label) : /rent/i.test(b.label) ? 'rent' : guessCategory(b.label) === 'general' ? 'utilities' : guessCategory(b.label), 40)}<div class="grow"><div class="t ell">${esc(b.label)} <span class="faint" style="font-weight:500">· ${esc(formatMoney(b.amount, g.cur))}/mo</span></div><div class="s ell">${esc(g.name)} · ${b.kind === 'sub' ? 'renews' : 'due'} the ${ord(b.due)} · ${b.paidBy === me(g) ? 'you pay' : esc(name(g, b.paidBy)) + ' pays'}${b.kind === 'sub' ? ' · ' + plural(who.length, 'seat') : ''}</div></div>
       <div class="r"><div class="lab">your share</div><div class="amt" style="font-size:14px">${esc(formatMoney(sh, g.cur))}</div></div>
-      ${done ? `<span class="pos" style="font-weight:650;font-size:12.5px;white-space:nowrap;width:86px;text-align:center">✓ ${mon} split</span>` : `<button class="gbtn sm tonal" data-a="logbill" data-id="${b.id}" style="width:86px">Split ${mon}</button>`}<button class="icon" data-a="remindbill" data-id="${b.id}" title="Remind me" aria-label="Remind me about ${esc(b.label)}">${ms('alarm', 18)}</button><button class="icon del" data-a="delbill" data-id="${b.id}" aria-label="Remove ${esc(b.label)}">${ms('close', 16)}</button></div>`; };
+      ${done ? `<span class="pos" style="font-weight:650;font-size:12.5px;white-space:nowrap;width:86px;text-align:center">✓ ${mon} split</span>` : `<button class="gbtn sm tonal" data-a="logbill" data-id="${b.id}" style="width:86px">Split ${mon}</button>`}<button class="icon" data-a="remindbill" data-id="${b.id}" title="Remind me" aria-label="Remind me about ${esc(b.label)}">${ms('alarm', 18)}</button><button class="icon del" data-a="delbill" data-id="${b.id}" aria-label="Remove ${esc(b.label)}" title="Remove">${ms('delete', 16)}<span class="dl">Remove</span></button></div>`; };
   const bills = S.bills.filter(b => b.kind !== 'sub').map(card).join(''), subs = S.bills.filter(b => b.kind === 'sub').map(card).join('');
   return bar('Rent & subscriptions', false, (S.bills || []).length ? `<button class="gbtn sm" data-a="billsics" title="Add every bill to your calendar, repeating, with a reminder the day before">${ms('event', 18)} Add to calendar</button>` : '') + body(`${large('Rent & subs')}
     <div class="stats" style="margin-bottom:20px"><div class="stat"><div class="k">Your share each month</div><div class="stat-v">${esc(totals(mine))}</div></div><div class="stat"><div class="k">Monthly bills</div><div class="stat-v">${S.bills.filter(b => b.kind !== 'sub').length}</div></div><div class="stat"><div class="k">Subscriptions</div><div class="stat-v">${S.bills.filter(b => b.kind === 'sub').length}</div></div></div>
@@ -7132,7 +7150,9 @@ function sendProfile(c, force) {
    - Old app version: /meta says what's latest and what's the oldest still supported.
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
-const APP_VERSION = (DESK && DESK.version) || '1.2.0';
+// The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
+const WEB_VERSION = '1.3.0';
+const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
 const serverBase = () => (S.settings.chatServer || (S.sync && S.sync.server) || '').replace(/^ws/, 'http').replace(/\/+$/, '');
@@ -7176,7 +7196,11 @@ const updateState = () => {
   if (m.latest && cmpVer(APP_VERSION, m.latest) < 0) return 'available';
   return null;
 };
-function openDownload() { const url = (NET.meta && NET.meta.download) || (OWESTAR_SITE + '/#platforms'); if (DESK && DESK.openExternal) DESK.openExternal(url); else window.open(url, '_blank', 'noopener'); }
+function openDownload() {
+  // the download page starts the right installer for this computer by itself (and falls back to Install if there isn't one)
+  const url = (NET.meta && NET.meta.download) || (OWESTAR_SITE + '/download.html?auto=1');
+  if (DESK && DESK.openExternal) DESK.openExternal(url); else window.open(url, '_blank', 'noopener');
+}
 
 // One banner at a time, the most important first. Each can be dismissed until the situation changes.
 function healthBanner() {
@@ -7190,16 +7214,41 @@ function healthBanner() {
   return '';
 }
 
-// ---------- installing the web app ----------
+// ---------- installing the web app (dock, taskbar, home screen) ----------
 let INSTALL = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (route.v === 'settings') render(); });
-addEventListener('appinstalled', () => { INSTALL = null; say('Owestar is installed. Open it from your home screen or dock.'); });
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream, standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (route.v === 'settings') render(); if (/^#install/.test(location.hash) && !standalone) setTimeout(installApp, 50); });
+addEventListener('appinstalled', () => { INSTALL = null; modal = null; render(); say('Owestar is installed. Find it with your other apps, and pin it to your dock or taskbar.', undefined, { icon: 'check', noUndo: true }); });
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isSafariDesk = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) && !isIOS;
+// One tap: install the app right now where the browser allows it, otherwise show the two steps this browser needs.
+function installApp() {
+  if (DESK || standalone) return;
+  if (INSTALL) { const p = INSTALL; p.prompt(); p.userChoice.finally(() => { INSTALL = null; render(); }); return; }
+  const steps = isIOS ? ['Open Owestar in <b>Safari</b>.', 'Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. Owestar opens full screen from your home screen.']
+    : isSafariDesk ? ['In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>.', 'Tap <b>Add</b>. Owestar opens in its own window from your Dock.']
+    : /android/i.test(navigator.userAgent) ? ['Tap the <b>⋮ menu</b> in Chrome.', 'Tap <b>Install app</b> (or <b>Add to Home screen</b>).', 'Owestar appears with your other apps, ready to pin.']
+    : /firefox/i.test(navigator.userAgent) ? ['Firefox can\'t install web apps on computers.', 'Open Owestar in <b>Chrome</b> or <b>Edge</b> and tap Install, or <a href="' + esc(OWESTAR_SITE) + '/download.html">download the desktop app</a>.']
+    : ['Look for the <b>install icon</b> at the right end of the address bar, or open the browser menu and choose <b>Install Owestar</b>.', 'Owestar opens in its own window and shows up in your taskbar or dock. Right-click it to pin.'];
+  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Install Owestar" style="max-width:440px"><div class="mhd">${ms('install_desktop', 20)}<b class="grow">Install Owestar</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><div style="display:flex;justify-content:center;margin:2px 0 14px">${typeof LOGO === 'function' ? LOGO(54) : ''}</div><p class="faint" style="text-align:center;margin:0 0 12px">Opens in its own window, works offline, and sits with your other apps so you can pin it.</p><ol style="margin:0;padding-left:20px;display:grid;gap:8px">${steps.map(x => `<li>${x}</li>`).join('')}</ol></div></div></div>` };
+  render();
+}
+// "Update": desktop app gets the new installer, an installed web app reloads to the newest version, a browser tab installs it.
+async function updateApp() {
+  if (DESK) { openDownload(); return; }
+  if (standalone) {
+    say('Updating Owestar…', undefined, { icon: 'system_update', noUndo: true });
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (e) { /* offline */ }
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* none */ }
+    save(); setTimeout(() => location.reload(), 400); return;
+  }
+  installApp();
+}
 function installSettings() {
   if (DESK || standalone) return '';
-  if (!INSTALL && !isIOS) return '';
-  return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#2F7BFF">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">${isIOS ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'Opens in its own window, works offline, and shows up with your other apps.'}</div></div>${INSTALL ? `<button class="gbtn sm pro" data-a="hinstall">Install</button>` : ''}</div></div>`;
+  return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">Opens in its own window, works offline, and sits with your other apps so you can pin it to your dock, taskbar or home screen.</div></div><button class="gbtn sm pro" data-a="hinstall">Install</button></div></div>`;
 }
+if (/^#install/.test(location.hash) && !standalone) setTimeout(() => { if (!INSTALL) installApp(); }, 1800);
 
 // ---------- Settings: "Fix a problem" ----------
 function troubleSettings() {
@@ -7222,9 +7271,9 @@ function restoreState(d, label) {
   repairState(S); syncFriends(); save(); go({ v: 'home' }); say(label); connectAll();
 }
 function healthClick(a, t) {
-  if (a === 'hinstall') { if (INSTALL) { INSTALL.prompt(); INSTALL.userChoice.finally(() => { INSTALL = null; render(); }); } return true; }
+  if (a === 'hinstall') { installApp(); return true; }
   if (a === 'hdismiss') { NET.dismissed[t.dataset.k] = 1; render(); return true; }
-  if (a === 'hupdate') { openDownload(); return true; }
+  if (a === 'hupdate') { updateApp(); return true; }
   if (a === 'hstatus') { const u = NET.meta && NET.meta.statusPage; if (u) { if (DESK && DESK.openExternal) DESK.openExternal(u); else window.open(u, '_blank', 'noopener'); } return true; }
   if (a === 'hretry') { NET.online = navigator.onLine !== false; NET.fails = 0; NET.dismissed = {}; say(NET.online ? 'Checking the connection…' : 'Still offline. We’ll retry when you reconnect.'); retryEverything(); checkMeta(true).then(render); return true; }
   if (a === 'hcheckupd') { checkMeta(true).then(() => { say(!serverBase() ? 'Set up a server in Messages to get update checks.' : !NET.meta ? 'Couldn’t check right now. Try again later.' : updateState() ? `Owestar ${NET.meta.latest} is available.` : 'You have the latest version.'); }); return true; }
@@ -9769,20 +9818,57 @@ document.addEventListener('focusout', e => {
 });
 
 // ---------- rows: swipe (phones), long-press (phones), right-click (laptop) ----------
+// Phone layout: swipe a row left and a red Remove tile slides out (tap it, or swipe all the way). Wide layout: a Remove button.
 const TOUCHY = matchMedia('(pointer: coarse)').matches;
+const phoneLayout = () => !app.classList.contains('wide');
 function rowExpense(row) { const g = G(); return g && row && g.expenses.find(x => x.id === row.dataset.id) ? [g, g.expenses.find(x => x.id === row.dataset.id)] : null; }
-let SW = null, LP_AT = 0;
+function rowBill(row) { return row && row.dataset.swd === 'bill' ? (S.bills || []).find(x => x.id === row.dataset.id) || null : null; }
+const rowKnown = row => row.dataset.swd === 'bill' ? !!rowBill(row) : !!rowExpense(row);
+let SW = null, LP_AT = 0, OPEN = null;
+const OPEN_X = 100, FULL_X = 230;
+function closeRow(row, quick) {
+  if (!row) return; if (OPEN === row) OPEN = null;
+  row.style.transition = quick ? 'none' : 'transform .3s cubic-bezier(.22,1.25,.36,1)'; row.style.transform = '';
+  setTimeout(() => { row.style.transition = ''; row.classList.remove('swiping', 'swopen'); delete row.dataset.swipe; const b = row.querySelector(':scope > .swbtn'); if (b) b.remove(); }, quick ? 0 : 320);
+}
+function removeRow(row) {
+  if (!row || !row.isConnected || !rowKnown(row)) return;
+  row.classList.add('swgone'); row.style.transition = 'transform .2s ease-in, opacity .2s'; row.style.transform = 'translateX(-115%)'; row.style.opacity = '0';
+  setTimeout(() => {
+    OPEN = null;
+    if (row.dataset.swd === 'bill') {
+      const i = S.bills.findIndex(x => x.id === row.dataset.id); if (i < 0) return;
+      remember(); const [rm] = S.bills.splice(i, 1); save();
+      say(`Removed ${rm.label}`, () => { if (!S.bills.some(x => x.id === rm.id)) S.bills.splice(Math.min(i, S.bills.length), 0, rm); save(); });
+    } else {
+      const r = rowExpense(row); if (!r) return; const [g, ex] = r;
+      remember(); const i = g.expenses.indexOf(ex); g.expenses.splice(i, 1); save();
+      say(`Deleted “${ex.desc}”`, () => { if (!g.expenses.includes(ex)) g.expenses.splice(Math.min(i, g.expenses.length), 0, ex); });
+    }
+  }, 190);
+}
 document.addEventListener('pointerdown', e => {
-  if (!TOUCHY) return;
-  const row = e.target.closest && e.target.closest('.ex[data-id]'); if (!row || !rowExpense(row)) return;
-  SW = { row, x0: e.clientX, y0: e.clientY, dx: 0, on: false, lp: setTimeout(() => { if (SW && !SW.on && SW.row === row) { SW.lp = null; LP_AT = Date.now(); if (typeof haptic === 'function') haptic('heavy'); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); SW = null; } }, 520) };
+  const t = e.target;
+  if (OPEN && !(t.closest && t.closest('.swbtn')) && !(t.closest && t.closest('.swrow') === OPEN)) closeRow(OPEN);
+  if (!phoneLayout() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const row = t.closest && t.closest('.swrow[data-id]'); if (!row || !rowKnown(row) || (t.closest && t.closest('.swbtn'))) return;
+  const isEx = row.classList.contains('ex');
+  SW = { row, x0: e.clientX, y0: e.clientY, dx: 0, on: false, base: OPEN === row ? -OPEN_X : 0, lp: isEx && e.pointerType === 'touch' ? setTimeout(() => { if (SW && !SW.on && SW.row === row) { SW.lp = null; LP_AT = Date.now(); if (typeof haptic === 'function') haptic('heavy'); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); SW = null; } }, 520) : null };
 }, { passive: true });
 document.addEventListener('pointermove', e => {
   if (!SW) return;
   const dx = e.clientX - SW.x0, dy = e.clientY - SW.y0;
   if (Math.abs(dx) > 6 || Math.abs(dy) > 6) { clearTimeout(SW.lp); SW.lp = null; }
-  if (!SW.on) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) { SW.on = true; SW.row.classList.add('swiping'); } else if (Math.abs(dy) > 10) { SW = null; return; } else return; }
-  SW.dx = Math.max(-140, Math.min(120, dx));
+  if (!SW.on) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      SW.on = true; const row = SW.row; row.classList.add('swiping');
+      if (!row.querySelector(':scope > .swbtn')) row.insertAdjacentHTML('beforeend', `<button class="swbtn" data-a="swremove" aria-label="Remove">${ms('delete', 22)}<span>Remove</span></button>`);
+      try { row.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+    } else if (Math.abs(dy) > 10) { SW = null; return; } else return;
+  }
+  const isEx = SW.row.classList.contains('ex') && !(SW.row.classList.contains('tap') === false);
+  const lo = -FULL_X - 30, hi = SW.row.classList.contains('ex') && SW.row.classList.contains('tap') ? 120 : 0;
+  SW.dx = Math.max(lo, Math.min(hi, SW.base + dx));
   SW.row.style.transform = `translateX(${SW.dx}px)`;
   SW.row.dataset.swipe = SW.dx < -72 ? 'del' : SW.dx > 72 ? 'edit' : '';
   if ((SW.dx < -72 || SW.dx > 72) && !SW.buzzed) { SW.buzzed = true; if (typeof haptic === 'function') haptic('select'); } else if (Math.abs(SW.dx) < 72) SW.buzzed = false;
@@ -9790,19 +9876,26 @@ document.addEventListener('pointermove', e => {
 const endSwipe = () => {
   if (!SW) return; clearTimeout(SW.lp);
   const { row, dx, on } = SW; SW = null; if (!on) return;
-  const r = rowExpense(row);
-  row.style.transition = 'transform .35s cubic-bezier(.22,1.25,.36,1)'; row.style.transform = '';
-  setTimeout(() => { row.style.transition = ''; row.classList.remove('swiping'); delete row.dataset.swipe; }, 360);
-  if (!r) return; const [g, ex] = r;
-  if (dx < -72) {
-    remember(); const i = g.expenses.indexOf(ex); g.expenses.splice(i, 1); save();
-    say(`Deleted “${ex.desc}”`, () => { if (!g.expenses.includes(ex)) g.expenses.splice(Math.min(i, g.expenses.length), 0, ex); });
-  } else if (dx > 72 && !ex.settle) setTimeout(() => openAdd(g, ex), 120);
+  if (!rowKnown(row)) { closeRow(row, true); return; }
+  if (dx <= -FULL_X) { removeRow(row); return; }
+  if (dx < -72) {   // hold it open so the Remove tile can be tapped
+    OPEN = row; row.classList.add('swopen'); row.style.transition = 'transform .32s cubic-bezier(.22,1.25,.36,1)'; row.style.transform = `translateX(${-OPEN_X}px)`;
+    setTimeout(() => { row.style.transition = ''; row.classList.remove('swiping'); }, 330); return;
+  }
+  closeRow(row);
+  if (dx > 72 && row.classList.contains('ex')) { const r = rowExpense(row); if (r && !r[1].settle) setTimeout(() => openAdd(r[0], r[1]), 120); }
 };
 document.addEventListener('pointerup', endSwipe, { passive: true });
 document.addEventListener('pointercancel', endSwipe, { passive: true });
-// stop the tap that ends a swipe from also opening the row
-document.addEventListener('click', e => { const row = e.target.closest && e.target.closest('.ex.swiping'); if (row || Date.now() - LP_AT < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
+// the Remove tile, and: the tap that ends a swipe (or closes an open row) must not also open the row
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.swbtn');
+  if (btn) { e.stopPropagation(); e.preventDefault(); removeRow(btn.closest('.swrow')); return; }
+  const row = e.target.closest && e.target.closest('.swrow.swiping, .swrow.swopen');
+  if (row || Date.now() - LP_AT < 700) { e.stopPropagation(); e.preventDefault(); if (row && row === OPEN && !row.classList.contains('swiping')) closeRow(row); }
+}, true);
+document.addEventListener('scroll', () => { if (OPEN) closeRow(OPEN); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPEN) closeRow(OPEN); });
 // a phone's own long-press menu event would open the same menu twice
 app.addEventListener('contextmenu', e => { if (Date.now() - LP_AT < 800 && !e.isTrusted === false) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 

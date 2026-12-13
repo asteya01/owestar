@@ -1,33 +1,53 @@
 # Download and changelog pages. Run by pages.py (shares its page() helper).
-# Where the installers live. Upload them to a GitHub release (or any file host) and put its address here.
-DL = 'https://github.com/YOUR-NAME/owestar/releases/latest/download'
+# Where the installers live: a GitHub release. The "Release installers" workflow (.github/workflows/release.yml) builds and uploads
+# them when a version tag is pushed. File names never include the version, so these links always point at the newest build.
+REPO = 'asteya01/owestar'
+DL = f'https://github.com/{REPO}/releases/latest/download'
 files = [
-    ('windows', 'Windows', 'Windows 10 and 11, 64-bit', [('Owestar-1.3.0-win.zip', 'Zip · unzip and run Owestar.exe', '155 MB')]),
+    ('windows', 'Windows', 'Windows 10 and 11', [('Owestar-win-x64.exe', 'Installer · adds Owestar to the Start menu and desktop, ready to pin to the taskbar'), ('Owestar-win-x64.zip', 'Zip · unzip and run Owestar.exe')]),
+    ('mac', 'Mac', 'macOS 11 and newer, Apple silicon and Intel', [('Owestar-mac.dmg', 'Disk image · drag Owestar to Applications, then keep it in the Dock'), ('Owestar-mac.zip', 'Zip · the same app, zipped')]),
     ('linux', 'Linux', 'Ubuntu, Debian, Fedora, Arch, Asahi and more', [
-        ('owestar_1.3.0_amd64.deb', 'Debian / Ubuntu · Intel and AMD', '103 MB'),
-        ('owestar_1.3.0_arm64.deb', 'Debian / Ubuntu · ARM64', '98 MB'),
-        ('Owestar-1.3.0.AppImage', 'AppImage · Intel and AMD, any distro', '129 MB'),
-        ('Owestar-1.3.0-arm64.AppImage', 'AppImage · ARM64, any distro (Asahi)', '130 MB'),
-        ('owestar-1.3.0-arm64.tar.gz', 'Tarball · ARM64', '124 MB')]),
+        ('Owestar-linux-x64.AppImage', 'AppImage · Intel and AMD, any distro'),
+        ('Owestar-linux-arm64.AppImage', 'AppImage · ARM64, any distro (Asahi)'),
+        ('Owestar-linux-x64.deb', 'Debian / Ubuntu · Intel and AMD'),
+        ('Owestar-linux-arm64.deb', 'Debian / Ubuntu · ARM64')]),
 ]
 dl = ("<h1>Download Owestar</h1><p class=\"up\">Version 1.3.0 · <a href=\"changelog.html\">What's new</a></p>"
-      "<div class=\"sum\"><b>No download needed:</b> <a href=\"app/\">open the web app</a> on any phone or computer. "
-      "On a phone, add it to your home screen and it works like an app, offline too.</div>")
+      "<div class=\"sum inst\"><h2 style=\"margin:0 0 6px\">Install in one tap</h2>"
+      "<p style=\"margin:0 0 16px\">Works on Windows, Mac, Linux, iPhone and Android. Owestar opens in its own window with its own icon, so you can pin it to your dock, taskbar or home screen. It works offline too.</p>"
+      "<a class=\"bigbtn\" id=\"installBtn\" href=\"app/#install\">Install Owestar</a>"
+      "<p class=\"muted\" id=\"autoMsg\" style=\"font-size:14px;margin:12px 0 0\" hidden></p></div>"
+      "<h2 style=\"margin-top:8px\">Or get the desktop app</h2><p class=\"muted\" style=\"margin-top:0\">A regular installer, if you'd rather have a file.</p>")
 for k, n, d, fs in files:
-    dl += f'<h2 id="{k}">{n}</h2><p class="muted" style="margin-top:0">{d}</p><table>'
-    dl += ''.join(f'<tr><td><a href="{DL}/{f}"><b>{f}</b></a><br><span class="muted" style="font-size:14px">{w}</span></td>'
-                  f'<td style="text-align:right;white-space:nowrap" class="muted">{s}</td></tr>' for f, w, s in fs) + '</table>'
-dl += ("<h2>Linux tips</h2><ul>"
-       "<li><b>.deb:</b> <code>sudo apt install ./owestar_1.3.0_amd64.deb</code> (or the <code>_arm64</code> one).</li>"
+    dl += f'<h3 id="{k}" class="plat">{n}</h3><p class="muted" style="margin-top:0">{d}</p><table>'
+    dl += ''.join(f'<tr><td><a class="dlf" data-f="{f}" href="app/#install"><b>{f}</b></a><br><span class="muted" style="font-size:14px">{w}</span></td>'
+                  f'<td style="text-align:right;white-space:nowrap" class="muted size" data-s="{f}"></td></tr>' for f, w in fs) + '</table>'
+dl += ('<p class="muted" id="relMsg" style="font-size:14px" hidden>The desktop installers are still being prepared, so these links open the in-browser install for now. It does everything the desktop app does.</p>'
+       "<h2>Linux tips</h2><ul>"
+       "<li><b>.deb:</b> <code>sudo apt install ./Owestar-linux-x64.deb</code> (or the <code>arm64</code> one).</li>"
        "<li><b>AppImage:</b> make it executable with <code>chmod +x</code>, then run it. If it says <i>libfuse.so.2</i> is missing, "
        "install FUSE 2 (<code>sudo pacman -S fuse2</code> on Arch and Asahi, <code>sudo apt install libfuse2</code> on Ubuntu) "
        "or run it with <code>--appimage-extract-and-run</code>.</li>"
        "<li>On first run, Owestar adds itself to your app menu.</li></ul>"
-       "<h2>macOS, iPhone and Android</h2><p>Store versions are on the way. Until then, the <a href=\"app/\">web app</a> does everything "
-       "the desktop app does, apart from saving PDFs directly (your browser's Print to PDF does the same job).</p>"
-       "<p class=\"muted\" style=\"font-size:14px\">Windows may show a SmartScreen warning because the beta isn't code-signed yet. "
-       "Choose <i>More info</i>, then <i>Run anyway</i>.</p>")
-page('download.html', 'Download · Owestar', 'Get Owestar for Windows and Linux, or use the web app on any phone or computer.', dl)
+       "<h2>iPhone and Android</h2><p>Open <a href=\"app/#install\">the app</a> and tap Install. On iPhone, Safari asks you to tap Share, then Add to Home Screen. "
+       "On Android, Chrome adds Owestar to your home screen and app drawer. Store versions are on the way.</p>"
+       "<p class=\"muted\" style=\"font-size:14px\">The desktop installers aren't code-signed yet. Windows may show SmartScreen (choose <i>More info</i>, then <i>Run anyway</i>) "
+       "and macOS may ask you to right-click the app and choose <i>Open</i> the first time.</p>"
+       f"<style>.bigbtn{{display:inline-block;background:#5E43C8;color:#fff!important;text-decoration:none;font-weight:700;font-size:18px;padding:15px 30px;border-radius:999px;box-shadow:0 14px 30px -14px #5E43C8}}.bigbtn:hover{{background:#4B33AE}}.inst{{text-align:center}}h3.plat{{font-family:Fraunces,Georgia,serif;font-size:21px;margin:26px 0 2px;text-align:center}}</style>"
+       "<script>(function(){var REPO='" + REPO + "',ua=navigator.userAgent,P=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Windows/i.test(ua)?'win':/Mac/i.test(ua)?'mac':'linux';"
+       "var arm=/arm|aarch64/i.test(ua)||(navigator.userAgentData&&/arm/i.test(navigator.userAgentData.platform||''));"
+       "var pick={win:'Owestar-win-x64.exe',mac:'Owestar-mac.dmg',linux:arm?'Owestar-linux-arm64.AppImage':'Owestar-linux-x64.AppImage'}[P];"
+       "var btn=document.getElementById('installBtn'),msg=document.getElementById('autoMsg'),auto=/auto=1/.test(location.search);"
+       "if(P==='win'||P==='mac'||P==='linux'){btn.textContent='Install Owestar in your browser'}"
+       "fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rel){var have={};(rel.assets||[]).forEach(function(a){have[a.name]=a});"
+       "document.querySelectorAll('a.dlf').forEach(function(a){var f=a.getAttribute('data-f');if(have[f]){a.href=have[f].browser_download_url;var s=document.querySelector('[data-s=\"'+f+'\"]');if(s)s.textContent=Math.round(have[f].size/1048576)+' MB'}});"
+       "if(pick&&have[pick]){btn.href=have[pick].browser_download_url;btn.textContent='Download Owestar for '+({win:'Windows',mac:'Mac',linux:'Linux'}[P]);"
+       "if(auto){msg.hidden=false;msg.textContent='Your download is starting. If it doesn\\'t, tap the button.';setTimeout(function(){location.href=have[pick].browser_download_url},600)}}"
+       "else if(auto&&P!=='android'&&P!=='ios'){location.replace('app/#install')}"
+       "}).catch(function(){document.getElementById('relMsg').hidden=false;if(auto)location.replace('app/#install')});"
+       "if(P==='android'||P==='ios'){document.querySelectorAll('h3.plat,h3.plat+p+table').forEach(function(e){e.style.opacity='.55'})}"
+       "})();</script>")
+page('download.html', 'Download · Owestar', 'Get Owestar for Windows and Linux, or use the web app on any phone or computer.', dl, 'ctr')
 
 cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
 <h2>1.3 · December 2026</h2><ul>

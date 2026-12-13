@@ -105,20 +105,57 @@ document.addEventListener('focusout', e => {
 });
 
 // ---------- rows: swipe (phones), long-press (phones), right-click (laptop) ----------
+// Phone layout: swipe a row left and a red Remove tile slides out (tap it, or swipe all the way). Wide layout: a Remove button.
 const TOUCHY = matchMedia('(pointer: coarse)').matches;
+const phoneLayout = () => !app.classList.contains('wide');
 function rowExpense(row) { const g = G(); return g && row && g.expenses.find(x => x.id === row.dataset.id) ? [g, g.expenses.find(x => x.id === row.dataset.id)] : null; }
-let SW = null, LP_AT = 0;
+function rowBill(row) { return row && row.dataset.swd === 'bill' ? (S.bills || []).find(x => x.id === row.dataset.id) || null : null; }
+const rowKnown = row => row.dataset.swd === 'bill' ? !!rowBill(row) : !!rowExpense(row);
+let SW = null, LP_AT = 0, OPEN = null;
+const OPEN_X = 100, FULL_X = 230;
+function closeRow(row, quick) {
+  if (!row) return; if (OPEN === row) OPEN = null;
+  row.style.transition = quick ? 'none' : 'transform .3s cubic-bezier(.22,1.25,.36,1)'; row.style.transform = '';
+  setTimeout(() => { row.style.transition = ''; row.classList.remove('swiping', 'swopen'); delete row.dataset.swipe; const b = row.querySelector(':scope > .swbtn'); if (b) b.remove(); }, quick ? 0 : 320);
+}
+function removeRow(row) {
+  if (!row || !row.isConnected || !rowKnown(row)) return;
+  row.classList.add('swgone'); row.style.transition = 'transform .2s ease-in, opacity .2s'; row.style.transform = 'translateX(-115%)'; row.style.opacity = '0';
+  setTimeout(() => {
+    OPEN = null;
+    if (row.dataset.swd === 'bill') {
+      const i = S.bills.findIndex(x => x.id === row.dataset.id); if (i < 0) return;
+      remember(); const [rm] = S.bills.splice(i, 1); save();
+      say(`Removed ${rm.label}`, () => { if (!S.bills.some(x => x.id === rm.id)) S.bills.splice(Math.min(i, S.bills.length), 0, rm); save(); });
+    } else {
+      const r = rowExpense(row); if (!r) return; const [g, ex] = r;
+      remember(); const i = g.expenses.indexOf(ex); g.expenses.splice(i, 1); save();
+      say(`Deleted “${ex.desc}”`, () => { if (!g.expenses.includes(ex)) g.expenses.splice(Math.min(i, g.expenses.length), 0, ex); });
+    }
+  }, 190);
+}
 document.addEventListener('pointerdown', e => {
-  if (!TOUCHY) return;
-  const row = e.target.closest && e.target.closest('.ex[data-id]'); if (!row || !rowExpense(row)) return;
-  SW = { row, x0: e.clientX, y0: e.clientY, dx: 0, on: false, lp: setTimeout(() => { if (SW && !SW.on && SW.row === row) { SW.lp = null; LP_AT = Date.now(); if (typeof haptic === 'function') haptic('heavy'); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); SW = null; } }, 520) };
+  const t = e.target;
+  if (OPEN && !(t.closest && t.closest('.swbtn')) && !(t.closest && t.closest('.swrow') === OPEN)) closeRow(OPEN);
+  if (!phoneLayout() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const row = t.closest && t.closest('.swrow[data-id]'); if (!row || !rowKnown(row) || (t.closest && t.closest('.swbtn'))) return;
+  const isEx = row.classList.contains('ex');
+  SW = { row, x0: e.clientX, y0: e.clientY, dx: 0, on: false, base: OPEN === row ? -OPEN_X : 0, lp: isEx && e.pointerType === 'touch' ? setTimeout(() => { if (SW && !SW.on && SW.row === row) { SW.lp = null; LP_AT = Date.now(); if (typeof haptic === 'function') haptic('heavy'); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); SW = null; } }, 520) : null };
 }, { passive: true });
 document.addEventListener('pointermove', e => {
   if (!SW) return;
   const dx = e.clientX - SW.x0, dy = e.clientY - SW.y0;
   if (Math.abs(dx) > 6 || Math.abs(dy) > 6) { clearTimeout(SW.lp); SW.lp = null; }
-  if (!SW.on) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) { SW.on = true; SW.row.classList.add('swiping'); } else if (Math.abs(dy) > 10) { SW = null; return; } else return; }
-  SW.dx = Math.max(-140, Math.min(120, dx));
+  if (!SW.on) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      SW.on = true; const row = SW.row; row.classList.add('swiping');
+      if (!row.querySelector(':scope > .swbtn')) row.insertAdjacentHTML('beforeend', `<button class="swbtn" data-a="swremove" aria-label="Remove">${ms('delete', 22)}<span>Remove</span></button>`);
+      try { row.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+    } else if (Math.abs(dy) > 10) { SW = null; return; } else return;
+  }
+  const isEx = SW.row.classList.contains('ex') && !(SW.row.classList.contains('tap') === false);
+  const lo = -FULL_X - 30, hi = SW.row.classList.contains('ex') && SW.row.classList.contains('tap') ? 120 : 0;
+  SW.dx = Math.max(lo, Math.min(hi, SW.base + dx));
   SW.row.style.transform = `translateX(${SW.dx}px)`;
   SW.row.dataset.swipe = SW.dx < -72 ? 'del' : SW.dx > 72 ? 'edit' : '';
   if ((SW.dx < -72 || SW.dx > 72) && !SW.buzzed) { SW.buzzed = true; if (typeof haptic === 'function') haptic('select'); } else if (Math.abs(SW.dx) < 72) SW.buzzed = false;
@@ -126,19 +163,26 @@ document.addEventListener('pointermove', e => {
 const endSwipe = () => {
   if (!SW) return; clearTimeout(SW.lp);
   const { row, dx, on } = SW; SW = null; if (!on) return;
-  const r = rowExpense(row);
-  row.style.transition = 'transform .35s cubic-bezier(.22,1.25,.36,1)'; row.style.transform = '';
-  setTimeout(() => { row.style.transition = ''; row.classList.remove('swiping'); delete row.dataset.swipe; }, 360);
-  if (!r) return; const [g, ex] = r;
-  if (dx < -72) {
-    remember(); const i = g.expenses.indexOf(ex); g.expenses.splice(i, 1); save();
-    say(`Deleted “${ex.desc}”`, () => { if (!g.expenses.includes(ex)) g.expenses.splice(Math.min(i, g.expenses.length), 0, ex); });
-  } else if (dx > 72 && !ex.settle) setTimeout(() => openAdd(g, ex), 120);
+  if (!rowKnown(row)) { closeRow(row, true); return; }
+  if (dx <= -FULL_X) { removeRow(row); return; }
+  if (dx < -72) {   // hold it open so the Remove tile can be tapped
+    OPEN = row; row.classList.add('swopen'); row.style.transition = 'transform .32s cubic-bezier(.22,1.25,.36,1)'; row.style.transform = `translateX(${-OPEN_X}px)`;
+    setTimeout(() => { row.style.transition = ''; row.classList.remove('swiping'); }, 330); return;
+  }
+  closeRow(row);
+  if (dx > 72 && row.classList.contains('ex')) { const r = rowExpense(row); if (r && !r[1].settle) setTimeout(() => openAdd(r[0], r[1]), 120); }
 };
 document.addEventListener('pointerup', endSwipe, { passive: true });
 document.addEventListener('pointercancel', endSwipe, { passive: true });
-// stop the tap that ends a swipe from also opening the row
-document.addEventListener('click', e => { const row = e.target.closest && e.target.closest('.ex.swiping'); if (row || Date.now() - LP_AT < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
+// the Remove tile, and: the tap that ends a swipe (or closes an open row) must not also open the row
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.swbtn');
+  if (btn) { e.stopPropagation(); e.preventDefault(); removeRow(btn.closest('.swrow')); return; }
+  const row = e.target.closest && e.target.closest('.swrow.swiping, .swrow.swopen');
+  if (row || Date.now() - LP_AT < 700) { e.stopPropagation(); e.preventDefault(); if (row && row === OPEN && !row.classList.contains('swiping')) closeRow(row); }
+}, true);
+document.addEventListener('scroll', () => { if (OPEN) closeRow(OPEN); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && OPEN) closeRow(OPEN); });
 // a phone's own long-press menu event would open the same menu twice
 app.addEventListener('contextmenu', e => { if (Date.now() - LP_AT < 800 && !e.isTrusted === false) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 

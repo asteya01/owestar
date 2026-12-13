@@ -1,0 +1,45 @@
+name: Release installers
+# Builds the desktop installers and attaches them to a GitHub release.
+# To publish a new version: bump "version" in desk/package.json, then run
+#   git tag v1.3.0 && git push origin v1.3.0
+# (or press "Run workflow" on the Actions tab after tagging). The download page picks the files up by itself.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04,     os: linux, arch: x64,       args: '--linux AppImage deb --x64' }
+          - { runner: ubuntu-24.04-arm, os: linux, arch: arm64,     args: '--linux AppImage deb --arm64' }
+          - { runner: windows-latest,   os: win,   arch: x64,       args: '--win nsis zip --x64' }
+          - { runner: macos-latest,     os: mac,   arch: universal, args: '--mac dmg zip --universal' }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        working-directory: desk
+        run: npm install --no-audit --no-fund
+      - name: Build installers
+        working-directory: desk
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ github.token }}
+        run: npx electron-builder ${{ matrix.args }} --publish never
+      - name: Give them steady names
+        shell: bash
+        run: python3 desk/tools/name_release.py ${{ matrix.os }} ${{ matrix.arch }} || python desk/tools/name_release.py ${{ matrix.os }} ${{ matrix.arch }}
+      - name: Attach to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.3.0' }}
+          name: Owestar ${{ github.ref_type == 'tag' && github.ref_name || 'v1.3.0' }}
+          generate_release_notes: true

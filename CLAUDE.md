@@ -220,6 +220,7 @@ Needs `pip install playwright && playwright install chromium`. Tests use Google 
 | `launch_test.py` | lost-phone restore with the account key, shared groups by link, two people editing, offline add and sync, account deletion | 16/16 |
 | `pay_links_test.py`, `paylinks_test.js` | Venmo/PayPal/Cash App links and one-tap record | 8/8 |
 | `post_launch_test.py` | trip exchange rates, repeats without duplicates, Splitwise import on welcome | 8/8 |
+| `install_test.py`, `swipe_test.py` | install and update flow, download page; swipe-to-remove (phones) and Remove button (PC) | 16/16, 20/20 |
 | `smoke2.js` | Electron smoke test: `xvfb-run -a npx electron --no-sandbox test/smoke2.js` | passing |
 
 Test hooks:
@@ -240,6 +241,21 @@ Test hooks:
 
 Their current HTML is in `artifacts/` (owestar-website.html, owestar-ios.html, owestar-android.html,
 owestar-premium.html, owestar-app.html), and `desk/pub/` holds the artifact form (index.html + app.html).
+
+## Installing and updating (how people get the app)
+
+- **Everyone can install from the web app**: `health.js` has `installApp()` (uses the browser's install prompt where it exists,
+  otherwise shows the steps for iPhone Safari, Mac Safari, Android, Firefox) and `updateApp()` (desktop app: opens the download page,
+  installed web app: reloads to the newest version, browser tab: installs). `/app/#install` opens the install step directly.
+  `WEB_VERSION` in health.js must match `desk/package.json` or the web app shows a false "update available".
+- **Download page** (`cf/build/pages_extra.py`): big Install button, then desktop installers. It asks the GitHub API which files exist on
+  the latest release and only links those; anything missing falls back to `app/#install`, so no link ever 404s. `?auto=1` starts the
+  download for the visitor's platform (the desktop app's Update button opens this).
+- **Installers** are built by `.github/workflows/release.yml` when a tag is pushed (`git tag v1.3.0 && git push origin v1.3.0`), on
+  Linux x64, Linux ARM64, Windows and macOS runners. `desk/tools/name_release.py` gives them steady names
+  (`Owestar-win-x64.exe`, `Owestar-mac.dmg`, `Owestar-linux-arm64.AppImage` …) so `/releases/latest/download/<name>` always works.
+- **Website Pip** (`#wpip` in template.html): answers the FAQ (kept as + rows) and pricing, privacy, downloads and small talk. The FAQ
+  comes from `content.json`, so editing it updates both.
 
 ## Open items (what's left before launch)
 

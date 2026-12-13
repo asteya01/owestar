@@ -1320,14 +1320,26 @@ mark{background:#ffd76a;color:#1c1300;border-radius:3px;padding:0 1px}
 .screen:not(.wide) .toast{left:12px;right:12px;transform:none;width:auto;max-width:none}
 .calchint{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:13px;animation:qin .3s ease both}
 .amountbox{position:relative}
-.screen .ex{position:relative;touch-action:pan-y}
-.screen .ex.swiping{z-index:2;background:var(--s1);transition:none}
-.screen .ex.swiping::after,.screen .ex.swiping::before{position:absolute;top:0;bottom:0;width:160px;display:flex;align-items:center;font-weight:600;font-size:14px;color:#fff}
-.screen .ex.swiping::after{content:"Delete";left:100%;padding-left:24px;background:var(--neg,#B4471B);opacity:.55}
-.screen .ex.swiping::before{content:"Edit";right:100%;justify-content:flex-end;padding-right:24px;background:var(--t1,#141317);opacity:.55}
-.screen .ex[data-swipe=del]::after,.screen .ex[data-swipe=edit]::before{opacity:1}
-.card:has(.ex.swiping),.ex.swiping{overflow:visible}
-.card:has(.ex.swiping){overflow:hidden}
+.screen .swrow{position:relative;touch-action:pan-y}
+.screen .swrow.swiping,.screen .swrow.swopen{z-index:2;background:var(--s1);user-select:none;-webkit-user-select:none}
+.screen .swrow.swiping{transition:none}
+.screen .swrow.swiping::before{content:"Edit";position:absolute;top:0;bottom:0;right:100%;width:160px;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-weight:600;font-size:14px;color:#fff;background:var(--t1,#141317);opacity:.55}
+.screen .swrow:not(.ex).swiping::before,.screen .swrow.ex:not(.tap).swiping::before{display:none}
+.screen .swrow.swiping[data-swipe=edit]::before{opacity:1}
+/* the red Remove tile that slides out from under a row */
+.screen .swbtn{position:absolute;top:6px;bottom:6px;left:calc(100% + 10px);width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:12px;background:#C4412A;color:#fff;font:700 12px/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 18px -10px rgba(196,65,42,.7);transition:transform .2s cubic-bezier(.22,1.28,.36,1),filter .15s}
+.screen .swbtn .ms,.screen .swbtn svg{color:#fff;fill:currentColor}
+.screen .swrow[data-swipe=del] .swbtn{transform:scale(1.06)}
+.screen .swbtn:active{filter:brightness(.92);transform:scale(.97)}
+.screen .swrow.swgone .swbtn{opacity:0}
+.card:has(.swrow.swiping),.card:has(.swrow.swopen){overflow:hidden}
+/* wide layout: a plain, labeled Remove button instead of a swipe */
+.screen.wide .swrow .del{opacity:1;width:auto;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border-radius:9px;color:light-dark(#B4471B,#F09A7B);font-size:13px;font-weight:600}
+.screen.wide .swrow .del:hover{background:light-dark(rgba(196,65,42,.1),rgba(240,154,123,.14))}
+.screen.wide .swrow .del .dl{display:inline}
+.screen:not(.wide) .swrow .del{display:none}
+.screen .swrow .del .dl{display:none}
+.screen.wide .swrow .swbtn{display:none}
 .ptr{position:absolute;left:50%;top:8px;z-index:8;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--s1,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.25);pointer-events:none;opacity:0}
 .ptr .flogo{background:none!important}
 .ptr.spin{opacity:1!important;transition:transform .3s;transform:translate(-50%,24px)!important}
@@ -1752,3 +1764,9 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 .mft .gbtn.evdel{margin-right:auto;color:#B4471B}
 .screen:not(.wide) .mft .gbtn.evdel{margin-right:0}
 .screen:not(.wide) .mft .gbtn:not(.pro){flex:1 1 0;min-width:0}
+
+/* top tabs never overlap: they keep their size and scroll sideways when the window is narrow */
+.quiet .ttabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.quiet .ttabs::-webkit-scrollbar{display:none}
+.quiet .ttabs button{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+@media(max-width:1180px){.quiet .ttabs{padding:0 12px}.quiet .ttabs button{padding:0 11px}.quiet .ttabs button[aria-current=page]::after{left:11px;right:11px}}

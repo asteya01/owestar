@@ -14,6 +14,7 @@ caps=''.join(f'<div class="cap"><div class="k">{k}</div><h3>{h}</h3><p>{p}</p></
 fixed=''.join(f'<article class="fix" style="--d:{.15+i*.06:.2f}s"><div style="display:flex;align-items:center"><span class="ic">{ic}</span><span class="lab">{html.escape(lab)}</span></div><p class="was"><s>{html.escape(was)}</s></p><p class="now">{html.escape(now)}</p><span class="glare"></span></article>' for i,(lab,was,now,ic) in enumerate(c['fixed']))
 rows=''.join(f'<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td><td>{html.escape(cc)}</td></tr>' for a,b,cc in c['rows'])
 faq=''.join(f'<details><summary>{html.escape(q)}<i aria-hidden="true"></i></summary><p>{a}</p></details>' for q,a in c['faq'])
+t=t.replace('%PIPFAQ%',json.dumps(c['faq'],ensure_ascii=False).replace('</','<\\/'))
 t=t.replace('%VB%',v).replace('%D%',d).replace('%CAPS%',caps).replace('%TOURCAPS%',tourcaps).replace('%FIXED%',fixed).replace('%ROWS%',rows).replace('%FAQ%',faq)
 assert '%' not in ''.join(x for x in ['%VB%','%D%','%CAPS%','%TOURCAPS%','%FIXED%','%ROWS%','%FAQ%'] if x in t)
 open(ROOT + '/cf/owestar-site/index.html','w').write(t); print(len(t))

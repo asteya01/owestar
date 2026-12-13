@@ -72,7 +72,9 @@ async def main():
         for i in range(1,steps+1): await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x0+(x1-x0)*i/steps,'y':y0+(y1-y0)*i/steps}]}); await P.wait_for_timeout(16)
         await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     await drag(x,y,x-160,y); await P.wait_for_timeout(500)
-    ok(not await P.evaluate(f"S.groups[0].expenses.some(e=>e.id==='{rid}')") and 'Undo' in (await P.text_content('.toast') or ''),'swiping a row left deletes it, with Undo')
+    ok(await P.locator('.swrow.swopen .swbtn').count()==1,'swiping a row left slides out the red Remove tile')
+    await P.tap('.swbtn'); await P.wait_for_timeout(600)
+    ok(not await P.evaluate(f"S.groups[0].expenses.some(e=>e.id==='{rid}')") and 'Undo' in (await P.text_content('.toast') or ''),'tapping Remove deletes it, with Undo')
     await P.screenshot(path='/tmp/t/u-swipe.png')
     await P.tap('.toast [data-a=undo]'); await P.wait_for_timeout(500); ok(await P.evaluate(f"S.groups[0].expenses.some(e=>e.id==='{rid}')"),'and Undo brings it back')
     row=P.locator('.ex.tap[data-id]').first; bx=await row.bounding_box(); x=bx['x']+40; y=bx['y']+bx['height']/2
