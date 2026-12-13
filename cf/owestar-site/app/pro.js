@@ -57,7 +57,7 @@ async function startCheckout(which) {
   try {
     if (!S.pro.id) { S.pro.id = proIdNew(); save(); }
     const want = which === 'max' || which === 'pro' ? which : (plan === 'max' ? 'max' : 'pro');
-    if (PRO_PREVIEW && !proServer()) {                              // the Claude preview: pretend checkout went through, no money moves
+    if (PRO_PREVIEW) {                              // the Claude preview: pretend checkout went through, no money moves
       S.settings.proPreview = true; S.settings.previewTier = want; save();
       say(`Preview: ${want === 'max' ? 'Max' : 'Pro'} unlocked. No payment was taken.`, null, { icon: 'workspace_premium' }); welcomePro(); return;
     }

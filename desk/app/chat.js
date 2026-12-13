@@ -310,7 +310,7 @@ function convPane(c) {
   if (lastMine) { const readers = Object.keys(c.reads[lastMine.id] || {}).map(d => c.devNames[d] || 'Someone'); if (readers.length || lastMine.state === 'sent') html += `<div class="creceipt">${readers.length ? `Seen by ${esc(readers.join(', '))}` : 'Delivered'}</div>`; }
   const typing = Object.entries(cur.typing || {}).filter(([d, ts]) => Date.now() - ts < 4000 && d !== S.devId).map(([d]) => c.devNames[d] || 'Someone');
   if (typing.length && !q) html += `<div class="bub-row them first last"><div class="bub-av">${av(typing[0], 1)}</div><div class="bub-col"><div class="bub typing" aria-label="${esc(typing.join(', '))} typing"><span class="dots"><i></i><i></i><i></i></span></div></div></div>`;
-  const status = cur.state === 'open' ? (online.length ? `<span class="live-dot"></span> ${esc(online.join(', '))} here now` : `${ms('lock', 12)} End-to-end encrypted`) : cur.state === 'connecting' ? 'Connecting…' : `${ms('cloud_off', 13)} Offline · messages send when you're back`;
+  const status = (cur.state === 'open' || (typeof PRO_PREVIEW !== 'undefined' && PRO_PREVIEW)) ? (online.length ? `<span class="live-dot"></span> ${esc(online.join(', '))} here now` : `${ms('lock', 12)} End-to-end encrypted`) : cur.state === 'connecting' ? 'Connecting…' : `${ms('cloud_off', 13)} Offline · messages send when you're back`;
   const rm = REPLY[c.id] && c.msgs.find(x => x.id === REPLY[c.id]), em = EDIT[c.id] && c.msgs.find(x => x.id === EDIT[c.id]);
   const ctx = em ? `<div class="cctx">${ms('edit', 16)}<div class="grow"><b>Editing your message</b><span>${esc(String(em.p.text || '').slice(0, 90))}</span></div><button class="icon sm" data-a="ctxclose" aria-label="Cancel editing">${ms('close', 16)}</button></div>`
     : rm ? `<div class="cctx">${ms('reply', 16)}<div class="grow"><b>Replying to ${esc(senderName(c, rm))}</b><span>${esc(snippet(rm))}</span></div><button class="icon sm" data-a="ctxclose" aria-label="Cancel reply">${ms('close', 16)}</button></div>` : '';
@@ -487,18 +487,28 @@ document.addEventListener('pointercancel', () => { if (PEEK) peekEnd(); });
 document.addEventListener('keydown', ev => { if (ev.key === ' ' && ev.target.matches && ev.target.matches('[data-peek]') && !PEEK && !ev.repeat) { ev.preventDefault(); const c = chatById(route.c); const m = c.msgs.find(x => x.id === ev.target.dataset.peek); if (m) peekStart(c, m); } });
 document.addEventListener('keyup', ev => { if (ev.key === ' ' && PEEK) peekEnd(); });
 
+function chatNameModal() {
+  return `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Your name" style="max-width:380px">
+    <div class="mhd">${ms('forum', 20)}<b class="grow">What should friends call you?</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div>
+    <div class="mbd"><div class="muted" style="margin:0 0 10px">Your name shows next to your messages. You can change it any time in Settings.</div>
+      <input class="field" id="cn-name" autocomplete="given-name" enterkeyhint="done" maxlength="40" placeholder="Your name" aria-label="Your name"></div>
+    <div class="mft"><button class="gbtn" data-a="closemodal">Cancel</button><span class="grow"></span><button class="gbtn pro" data-a="chatname">Continue</button></div></div></div>`;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'cn-name') { e.preventDefault(); const b = document.createElement('button'); b.dataset.a = 'chatname'; chatClick('chatname', b); } }, true);
 // ---------- events ----------
 function chatClick(a, t) {
   const c = chatById(t.dataset.id) || chatById(route.c);
   if (a === 'openchat') { chatStick = true; chatScrollSave = null; go({ v: 'chat', c: t.dataset.id }); return true; }
   if (a === 'newchat') {
+    if (!S.settings.chatServer && typeof OWESTAR_SERVER !== 'undefined' && OWESTAR_SERVER) { S.settings.chatServer = OWESTAR_SERVER; save(); }
     if (!S.settings.chatServer) { say('Connect a chat server first.'); return true; }
-    if (!myName()) { say('Add your name first, so friends know who you are.'); go({ v: 'chat' }); return true; }
+    if (!myName()) { modal = { kind: 'html', html: chatNameModal }; render(); setTimeout(() => document.getElementById('cn-name')?.focus(), 60); return true; }
     const free = S.groups.filter(g => !chatFor(g.id));
     sheet = { title: 'New chat', opts: [...free.map(g => ({ html: `${badge(g, 26)}<span class="grow">Group chat for ${esc(g.name)}</span><span class="faint">${g.members.length} people</span>`, fn: () => setTimeout(async () => { const nc = await newChat({ name: g.name, gid: g.id }); chatStick = true; go({ v: 'chat', c: nc.id }); setTimeout(() => openInvite(nc), 200); }) })),
       ...S.friends.map(f => ({ html: `${av(f.name, 1)}<span class="grow">Chat with ${esc(f.name)}</span>`, fn: () => setTimeout(async () => { const nc = await newChat({ name: f.name, kind: 'duo' }); go({ v: 'chat', c: nc.id }); setTimeout(() => openInvite(nc), 200); }) }))] };
     render(); return true;
   }
+  if (a === 'chatname') { const n = ((document.getElementById('cn-name') || {}).value || '').trim(); if (!n) { say('Type your name so friends know who you are.'); document.getElementById('cn-name')?.focus(); return true; } S.me.name = n.slice(0, 40); save(); modal = null; render(); setTimeout(() => chatClick('newchat', t), 40); return true; }
   if (a === 'joinchat') { const v = document.getElementById('cj').value; joinInvite(v); return true; }
   if (a === 'savechatserver') {
     const n = document.getElementById('cs-name').value.trim(), u = document.getElementById('cs-url').value.trim();
