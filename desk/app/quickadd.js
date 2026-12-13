@@ -1,6 +1,7 @@
 /* Quick add: add an expense in seconds, no group needed.
    Amount, what it was, who it's with, who paid. Owestar finds (or quietly makes) the right group. */
-const QX = { amount: '', desc: '', sel: [], mode: 'split', payer: 'me', cat: 'general', picked: false, adding: false, newName: '', err: '' };
+const QX = { amount: '', desc: '', sel: [], mode: 'split', payer: 'me', cat: 'general', picked: false, adding: false, newName: '', err: '', base: null, tip: 0, date: '', again: false, repeat: false, notes: false };
+const QX_BLANK = () => ({ amount: '', desc: '', mode: 'split', payer: 'me', cat: 'general', picked: false, adding: false, newName: '', err: '', base: null, tip: 0, date: '', repeat: false });
 const qxKey = s => String(s).trim().toLowerCase();
 const qxNice = s => String(s).trim().replace(/\s+/g, ' ').replace(/(^|\s)\S/g, c => c.toUpperCase());
 
@@ -38,7 +39,8 @@ function qxPlan(create) {
   const members = g ? (grp ? g.members : [g.members[0], ...people.map(n => g.members.find(m => m.id !== me(g) && qxKey(m.name) === qxKey(n))).filter(Boolean)])
     : [{ id: 'you', name: 'You' }, ...names.map((n, i) => ({ id: 'n' + i, name: qxNice(n) }))];
   const youId = g ? me(g) : 'you';
-  const payId = members.some(m => m.id === QX.payer) ? QX.payer : youId;
+  const payM = QX.payer === 'me' ? null : members.find(m => m.id !== youId && qxKey(m.name) === QX.payer);
+  const payId = payM ? payM.id : youId;
   return { g, members, youId, payId, ready: !!(grp || people.length) };
 }
 function qxAmount() { let c = calcCents(QX.amount); if (c == null) c = parseMoney(QX.amount); return c != null && c > 0 ? c : 0; }
@@ -55,6 +57,18 @@ function qxSentence(P, amt, cur) {
   if (P.payId === P.youId) return owers.length === 1 ? `${owers[0].name} owes you ${formatMoney(each, cur)}.` : `${owers.map(m => m.name).join(' & ')} owe you ${formatMoney(each, cur)} each.`;
   const mine = owers.some(m => m.id === P.youId);
   return mine ? `You owe ${payer.name} ${formatMoney(each, cur)}.` : `${owers.map(nm).join(' & ')} owe ${payer.name} ${formatMoney(each, cur)} each.`;
+}
+function qxHow(P) {
+  const one = P.members.length === 2, them = P.members.find(m => m.id !== P.youId) || { name: 'them' }, nm = esc(them.name);
+  if (one) {
+    const opts = [['me', 'split', 'north_east', 'I paid', `Split equally. ${nm} owes me half.`], [qxKey(them.name), 'split', 'south_west', `${nm} paid`, `Split equally. I owe ${nm} half.`],
+      ['me', 'covered', 'north_east', 'I paid for them', `${nm} owes me all of it.`], [qxKey(them.name), 'covered', 'south_west', `${nm} paid for me`, `I owe ${nm} all of it.`]];
+    return `<div class="qxlab">What happened?</div><div class="qxhow" role="radiogroup" aria-label="What happened">${opts.map(([pay, mode, ic, t, d]) => `<button class="qxh ${pay === 'me' ? 'out' : 'in'}" role="radio" data-a="qx" data-k="how" data-p="${esc(pay)}" data-v="${mode}" aria-checked="${QX.payer === pay && QX.mode === mode}">${ms(ic, 18)}<b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+  }
+  const payers = P.members;
+  return `<div class="qxlab">Who paid?</div><div class="qxchips" role="group" aria-label="Who paid">${payers.map(m => `<button class="qxc pay" data-a="qx" data-k="payer" data-v="${m.id === P.youId ? 'me' : esc(qxKey(m.name))}" aria-pressed="${m.id === P.payId}">${av(m.name, 1)}<span>${m.id === P.youId ? 'I did' : esc(m.name)}</span></button>`).join('')}</div>
+    <div class="qxlab">How to split</div>
+    <div class="qxseg" role="radiogroup" aria-label="How to split"><button role="radio" data-a="qx" data-k="mode" data-v="split" aria-checked="${QX.mode === 'split'}">Split equally</button><button role="radio" data-a="qx" data-k="mode" data-v="covered" aria-checked="${QX.mode === 'covered'}">${P.payId === P.youId ? 'I covered everyone' : `${esc((P.members.find(m => m.id === P.payId) || {}).name || 'They')} covered us`}</button></div>`;
 }
 function qxHTML() {
   const P = qxPlan(false), amt = qxAmount(), cur = P.g ? P.g.cur : ((S.groups[0] && S.groups[0].cur) || '$');
@@ -77,9 +91,13 @@ function qxHTML() {
       </div>
       ${QX.adding ? `<div class="qxnew"><input class="field" id="qx-new" autocomplete="off" enterkeyhint="done" placeholder="Their name" aria-label="Their name" value="${esc(QX.newName)}" maxlength="40"><button class="gbtn pro sm" data-a="qx" data-k="newok">Add</button><button class="gbtn ghost sm" data-a="qx" data-k="newno">Cancel</button></div>` : ''}
       ${groups.length ? `<div class="qxlab sm">Or a group</div><div class="qxchips" role="group" aria-label="Groups">${groups.map(x => `<button class="qxc grp" data-a="qx" data-k="g" data-v="${x.id}" aria-pressed="${isG(x.id)}">${badge(x, 22)}<span>${esc(x.name)}</span>${isG(x.id) ? ms('check', 14) : ''}</button>`).join('')}</div>` : ''}
-      ${P.ready ? `<div class="qxlab">Who paid?</div><div class="qxchips" role="group" aria-label="Who paid">${payers.map(m => `<button class="qxc pay" data-a="qx" data-k="payer" data-v="${m.id}" aria-pressed="${m.id === P.payId}">${av(m.name, 1)}<span>${m.id === P.youId ? 'I did' : esc(m.name)}</span></button>`).join('')}</div>
-        <div class="qxlab">How to split</div>
-        <div class="qxseg" role="radiogroup" aria-label="How to split"><button role="radio" data-a="qx" data-k="mode" data-v="split" aria-checked="${QX.mode === 'split'}">Split equally</button><button role="radio" data-a="qx" data-k="mode" data-v="covered" aria-checked="${QX.mode === 'covered'}">${P.payId === P.youId ? 'I covered them' : `${esc((P.members.find(m => m.id === P.payId) || {}).name || 'They')} covered me`}</button></div>` : ''}
+      ${P.ready ? qxHow(P) : ''}
+      ${P.ready && amt > 0 ? `<div class="qxlab">Add a tip?</div><div class="qxchips" role="group" aria-label="Tip">${[0, 15, 18, 20].map(t => `<button class="qxc tip" data-a="qx" data-k="tip" data-v="${t}" aria-pressed="${QX.tip === t}"><span>${t ? t + '%' : 'No tip'}</span></button>`).join('')}</div>` : ''}
+      <div class="qxlab">Details</div>
+      <div class="qxchips" role="group" aria-label="Category">${[...new Set([QX.cat, ...QUICK_CATS])].slice(0, 7).map(k => `<button class="qxc cat" data-a="qx" data-k="cat" data-v="${k}" aria-pressed="${(QX.picked ? QX.cat : guessCategory(QX.desc || '', S.customCats)) === k}">${tile(k, 20)}<span>${esc(catOf(k).label)}</span></button>`).join('')}</div>
+      <div class="qxrow2"><label class="qxdate"><span>${ms('event', 16)} Date</span><input type="date" id="qx-date" value="${esc(QX.date || isoDay(Date.now()))}" max="${isoDay(Date.now())}" aria-label="Date"></label>
+        <label class="qxchk"><input type="checkbox" id="qx-repeat" ${QX.repeat ? 'checked' : ''}> Repeats every month</label>
+        <label class="qxchk"><input type="checkbox" id="qx-again" ${QX.again ? 'checked' : ''}> Add another after</label></div>
       <div class="qxsum ${ok ? 'on' : ''}">${ms('info', 16)}<span>${esc(qxSentence(P, amt, cur))}</span></div>
       ${QX.err ? `<div class="err">${ms('info', 16)} ${esc(QX.err)}</div>` : ''}
     </div>
@@ -87,17 +105,22 @@ function qxHTML() {
   </div></div>`;
 }
 function qxOpen(preset) {
-  Object.assign(QX, { amount: '', desc: '', sel: [], mode: 'split', payer: 'me', cat: 'general', picked: false, adding: false, newName: '', err: '' }, preset || {});
+  Object.assign(QX, QX_BLANK(), { sel: [], again: !!(preset && preset.again) }, preset || {});
   modal = { kind: 'qx', html: qxHTML }; render(); setTimeout(() => document.getElementById('qx-amount')?.focus(), 60);
 }
 function qxRedraw(focusId) { render(); if (focusId) { const f0 = document.getElementById(focusId); if (f0) f0.focus(); } if (focusId) setTimeout(() => { const el = document.getElementById(focusId); if (el) { el.focus(); try { const n = el.value.length; el.setSelectionRange(n, n); } catch (x) { } } }); }
 function qxSave() {
   const P = qxPlan(true), amt = qxAmount(); if (!P.g || !amt || !QX.desc.trim()) { QX.err = 'Add an amount, what it was for, and who it’s with.'; return qxRedraw(); }
-  const payId = P.members.some(m => m.id === QX.payer) ? QX.payer : me(P.g), who = QX.mode === 'covered' ? P.members.filter(m => m.id !== payId) : P.members;
-  const e = { id: uid(), desc: QX.desc.trim(), amount: amt, payers: { [payId]: amt }, type: 'equal', values: Object.fromEntries((who.length ? who : P.members).map(m => [m.id, 1])), date: Date.now(), cat: QX.picked ? QX.cat : guessCategory(QX.desc, S.customCats), notes: '' };
-  P.g.expenses.push(e); save(); try { postExpenseToChat(P.g, e); } catch (x) { }
+  const payId = P.payId, who = QX.mode === 'covered' ? P.members.filter(m => m.id !== payId) : P.members;
+  const dts = QX.date && QX.date !== isoDay(Date.now()) ? new Date(QX.date + 'T12:00').getTime() : Date.now();
+  const e = { id: uid(), desc: QX.desc.trim(), amount: amt, payers: { [payId]: amt }, type: 'equal', values: Object.fromEntries((who.length ? who : P.members).map(m => [m.id, 1])), date: dts, cat: QX.picked ? QX.cat : guessCategory(QX.desc, S.customCats), notes: QX.tip ? `Includes ${QX.tip}% tip` : '' };
+  P.g.expenses.push(e);
+  if (QX.repeat) S.bills.push({ id: uid(), kind: 'sub', g: P.g.id, label: e.desc, amount: amt, paidBy: payId, due: Math.min(28, new Date(dts).getDate()), period: 'monthly', who: (who.length ? who : P.members).map(m => m.id), logged: [typeof mKey === 'function' ? mKey(new Date(dts)) : ''] });
+  save(); try { postExpenseToChat(P.g, e); } catch (x) { }
   const g = P.g, sentence = qxSentence({ ...P, g, payId }, amt, g.cur);
+  const again = QX.again, keep = QX.sel.slice(), keepMode = { payer: QX.payer, mode: QX.mode };
   modal = null; render();
+  if (again) setTimeout(() => qxOpen({ again: true, sel: keep, payer: keepMode.payer, mode: keepMode.mode }), 250);
   say(`Added ${e.desc} · ${formatMoney(amt, g.cur)}. ${sentence}`, () => { const i = g.expenses.indexOf(e); if (i >= 0) g.expenses.splice(i, 1); save(); render(); });
   if (typeof haptic === 'function') haptic('success');
 }
@@ -106,6 +129,9 @@ function qxClick(t) {
   if (k === 'p') { const i = QX.sel.findIndex(s => s.k === 'p' && qxKey(s.v) === qxKey(v)); QX.sel = QX.sel.filter(s => s.k === 'p'); if (i >= 0) QX.sel.splice(i, 1); else QX.sel.push({ k: 'p', v }); QX.payer = 'me'; return qxRedraw(); }
   if (k === 'g') { const on = QX.sel.some(s => s.k === 'g' && s.v === v); QX.sel = on ? [] : [{ k: 'g', v }]; QX.payer = 'me'; return qxRedraw(); }
   if (k === 'payer') { QX.payer = v; return qxRedraw(); }
+  if (k === 'how') { QX.payer = t.dataset.p; QX.mode = v; return qxRedraw(); }
+  if (k === 'tip') { const tp = +v; if (QX.base == null) QX.base = qxAmount(); QX.tip = tp; QX.amount = (QX.base * (1 + tp / 100) / 100).toFixed(2); return qxRedraw(); }
+  if (k === 'cat') { QX.cat = v; QX.picked = true; return qxRedraw(); }
   if (k === 'mode') { QX.mode = v; return qxRedraw(); }
   if (k === 'new') { QX.adding = true; return qxRedraw('qx-new'); }
   if (k === 'newno') { QX.adding = false; QX.newName = ''; return qxRedraw(); }
@@ -114,12 +140,12 @@ function qxClick(t) {
   if (k === 'repeat') { const l = S.groups.flatMap(g => g.expenses.filter(e => !e.settle && e.desc !== 'Payment').map(e => ({ g, e }))).sort((a, b) => (b.e.date || 0) - (a.e.date || 0))[0]; if (!l) return;
     const others = Object.keys(l.e.values || {}).filter(id => id !== me(l.g)).map(id => l.g.members.find(m => m.id === id)).filter(Boolean);
     QX.amount = (l.e.amount / 100).toFixed(2); QX.desc = l.e.desc; QX.cat = l.e.cat || 'general'; QX.picked = true;
-    QX.sel = others.length > 1 && l.g.members.length === others.length + 1 ? [{ k: 'g', v: l.g.id }] : others.map(m => ({ k: 'p', v: m.name })); QX.payer = mainPayer(l.e) === me(l.g) ? 'me' : mainPayer(l.e); return qxRedraw('qx-amount'); }
+    QX.sel = others.length > 1 && l.g.members.length === others.length + 1 ? [{ k: 'g', v: l.g.id }] : others.map(m => ({ k: 'p', v: m.name })); { const pm = l.g.members.find(m => m.id === mainPayer(l.e)); QX.payer = !pm || pm.id === me(l.g) ? 'me' : qxKey(pm.name); } return qxRedraw('qx-amount'); }
   if (k === 'text') { modal = { kind: 'quick', text: '' }; render(); return setTimeout(() => document.getElementById('qa')?.focus()); }
   if (k === 'save') return qxSave();
   if (k === 'more') {
     const P = qxPlan(true); if (!P.g) { QX.err = 'Pick who it’s with first.'; return qxRedraw(); }
-    const payId = P.members.some(m => m.id === QX.payer) ? QX.payer : me(P.g), who = QX.mode === 'covered' ? P.members.filter(m => m.id !== payId) : P.members;
+    const payId = P.payId, who = QX.mode === 'covered' ? P.members.filter(m => m.id !== payId) : P.members;
     const pre = { paidBy: payId, desc: QX.desc, amount: QX.amount ? amountFromInput(QX.amount) : '', inc: Object.fromEntries(P.g.members.map(m => [m.id, who.some(x => x.id === m.id)])), cat: QX.cat, picked: QX.picked };
     modal = null; render(); return openAdd(P.g, null, pre);
   }
@@ -127,9 +153,12 @@ function qxClick(t) {
 // keep what's typed, without redrawing under your fingers
 document.addEventListener('input', e => {
   const id = e.target && e.target.id;
-  if (id === 'qx-amount') { QX.amount = e.target.value; QX.err = ''; const P = qxPlan(false); const s = document.querySelector('.qxsum span'); if (s) s.textContent = qxSentence(P, qxAmount(), P.g ? P.g.cur : '$'); qxSaveState(); }
+  if (id === 'qx-amount') { QX.amount = e.target.value; QX.base = null; QX.tip = 0; QX.err = ''; const P = qxPlan(false); const s = document.querySelector('.qxsum span'); if (s) s.textContent = qxSentence(P, qxAmount(), P.g ? P.g.cur : '$'); qxSaveState(); }
   else if (id === 'qx-desc') { QX.desc = e.target.value; QX.err = ''; if (!QX.picked) QX.cat = guessCategory(QX.desc, S.customCats); qxSaveState(); }
   else if (id === 'qx-new') QX.newName = e.target.value;
+  else if (id === 'qx-date') QX.date = e.target.value;
+  else if (id === 'qx-repeat') QX.repeat = e.target.checked;
+  else if (id === 'qx-again') QX.again = e.target.checked;
 }, true);
 function qxSaveState() {
   const P = qxPlan(false), ok = P.ready && qxAmount() > 0 && QX.desc.trim();
