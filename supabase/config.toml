@@ -1,0 +1,27 @@
+# Supabase local/CLI settings for Owestar. Nothing secret lives here.
+project_id = "owestar"
+
+[api]
+enabled = true
+schemas = ["public"]
+max_rows = 200
+
+[auth]
+enabled = true
+site_url = "https://owestar.asteya.workers.dev/app/"
+additional_redirect_urls = ["https://owestar.asteya.workers.dev/app/", "http://localhost:8765/"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+otp_expiry = 3600
+
+# Google and Apple are switched on in the Supabase dashboard (Authentication > Providers).
+# Their client secrets are entered there, never in this file.
+
+[functions.delete-account]
+verify_jwt = true

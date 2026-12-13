@@ -32,6 +32,7 @@ async function accDelete() {
       if ((S.sync.linked || []).length) { try { await fetchT(syncServer() + '/auth/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ vid: v.id }) }, 12000); } catch (e) { /* the link holds only a locked key for a vault that no longer exists */ } }
     }
     for (const c of (S.chats || [])) { const cur = typeof CONN !== 'undefined' && CONN[c.id]; if (cur && cur.ws) { cur.ws.onclose = null; try { cur.ws.close(); } catch (e) { /* closed */ } } }
+    try { if (typeof SB !== 'undefined' && SB.user()) await SB.deleteAccount(); } catch (e) { throw new Error('The cloud account couldn’t be erased. Please try again.'); }
     await accWipeLocal();
     location.reload();
   } catch (e) { ACC.busy = false; ACC.err = e && e.message && !/^(Failed|Network|Load)/.test(e.message) ? e.message : 'Couldn’t reach the server. Check your connection and try again.'; render(); }

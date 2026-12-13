@@ -47,6 +47,7 @@ cf/build/                 the marketing website source
   build_single.py         -> out/owestar-website.html (one file)
   pages.py, pages_extra.py   privacy, terms, changelog, download, status, pro, 404, DEPLOY.md …
 cf/owestar-site/          the BUILT website, ready for Cloudflare Pages (drag and drop the folder or its zip)
+supabase/                 OPTIONAL cloud database: Auth, encrypted vaults, user secrets, logs, suggestions (see supabase/README.md; `bash supabase/setup.sh`)
 owestar-server/           Cloudflare Worker (wrangler.toml, src/index.js, src/pro.js, src/auth.js …)
   deploy.sh               one command: install, Cloudflare sign-in, deploy, then payments + Google/Apple setup
   payments-setup.mjs      creates Stripe prices (Pro $15/yr, Max $24.99/yr), webhook, customer portal; stores secrets
@@ -109,6 +110,8 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
     Settings live in `S.settings.sv`. Entry points are unchanged: `startSaver()`, `stopSaver()`, `data-a="saverstart"`.
   - **island.js**: Owestar Island. A black pill that grows out of the iPhone Dynamic Island (overlays it), hangs under the notch on older iPhones, and is a notch tab at the top of the Mac window. Shows the balance, flashes toasts, expands to Add expense / Settle up / Scan. Setting `S.settings.island` auto|on|off. In the phone previews it draws on the shell's simulated island. Safe areas (`--sat/--sab/--sal/--sar`) live at the end of quiet.css.
   - **join.js**: shared groups. Invite by link or QR (`gsStart`, `gsLink`), join with no account (`joinInvite` for `t:'gshare'` links, `gsJoinNow`), per-group encrypted vault sync with item-by-item merge (`gsPull`/`gsPush`/`gsPollAll`, every 20 s, on focus and when back online), "Sam added Dinner" heads-ups (`gsActivity`), deletions travel (`S.tombG`). `S.mine[groupId]` says which member is you, and `me(g)` reads it. The web app opens invites from `/app/#join=<blob>`.
+  - **quickadd.js**: Add expense with no group. `qxOpen(preset)` opens a sheet (amount that accepts sums, what it was, who with: friend chips, "Someone new", or a group; who paid; split equally or "I covered them"; recents; repeat last). `qxGroupFor(names)` finds the smallest group holding those people or quietly makes "You & Mark". Every `data-a="quickadd"` button opens it; "More options" hands off to the full form (`openAdd`); the bolt button is the old type-it-like-a-text modal.
+  - **supabase.js**: `SB` client (plain fetch, no SDK, dormant until `OWESTAR_SUPABASE` in config.js is filled by `desk/tools/set_supabase.py`): email-code / Google / Apple sign-in, encrypted backup (`backupPush/Pull`, same key as sync), ideas + votes, opt-in error reports (`SB.log`). Session lives in its own localStorage key, never in `S`. Settings card "Cloud and feedback" appears only when configured. Only the public anon key may be in the app.
   - **account.js**: Delete my account and data (erases the vault via `DELETE /v/<id>`, `POST /auth/forget`, then wipes the device), plus the one-time "save your account key" reminder.
   - **home.js**: Home engagement: "Next up" nudge, month strip, tip of the day, Pip hello card when there are no groups.
   - **calendar.js**: Calendar screen (`route.v==='cal'`): month grid + agenda, collects bills, expenses, payments, trips, repeats and `S.events` (events and deadlines, synced, tombstones `v:<id>`). `meterHTML()` draws the progress meter (bar = progress, black tick = where today falls, caption "Now: day 4 of 7"); used for deadlines, trips and monthly budgets.
@@ -222,6 +225,9 @@ Needs `pip install playwright && playwright install chromium`. Tests use Google 
 | `pay_links_test.py`, `paylinks_test.js` | Venmo/PayPal/Cash App links and one-tap record | 8/8 |
 | `post_launch_test.py` | trip exchange rates, repeats without duplicates, Splitwise import on welcome | 8/8 |
 | `install_test.py`, `swipe_test.py` | install and update flow, download page; swipe-to-remove (phones) and Remove button (PC) | 16/16, 20/20 |
+| `supabase_test.py` | Supabase client against a pretend Supabase (sign-in, ideas, votes, logs, encrypted backup) | 15/15 |
+| `supabase/tests/rls.sql` | database safety rules on a real Postgres (see supabase/README.md) | passing |
+| `quickadd_test.py` | no-group Add expense on phone and desktop | passing |
 | `smoke2.js` | Electron smoke test: `xvfb-run -a npx electron --no-sandbox test/smoke2.js` | passing |
 
 Test hooks:

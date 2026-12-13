@@ -5,3 +5,8 @@ const OWESTAR_SERVER = 'https://owestar-chat.asteya.workers.dev';
    if the site moves; the desktop and phone builds fall back to this address. */
 const OWESTAR_HOME = 'https://owestar.asteya.workers.dev';
 const OWESTAR_SITE = (() => { try { const o = location.origin; if (/^https:/.test(o) && !/claude\.(ai|site|com)|claudeusercontent|anthropic/.test(o) && /\/app\/?/.test(location.pathname)) return o; } catch (e) {} return OWESTAR_HOME; })();
+
+/* Supabase (optional cloud account, backup, suggestions and error reports). Both values are PUBLIC by design:
+   the anon key is protected by Row Level Security. Never put the service-role key here.
+   Fill them in with:  python3 desk/tools/set_supabase.py https://xxxx.supabase.co <anon-key>  (empty = Supabase stays off) */
+const OWESTAR_SUPABASE = { url: '', anon: '' };
