@@ -2,7 +2,7 @@
    Environments live in saverenv.js. Everything here runs offline on a plain 2D canvas. Controls fade away when you stop moving;
    Escape (or the exit button) leaves. Settings are saved on this device in S.settings.sv. */
 
-const SV_DEF = { h12: 'auto', zones: { ny: true, ldn: true, tok: true }, bills: true, auto: true, done: 7, total: 10, rotate: 120, pin: false, quality: 'auto', sound: false, last: null };
+const SV_DEF = { h12: 'auto', zones: { ny: true, ldn: true, tok: true }, bills: true, auto: true, done: 7, total: 10, rotate: 120, face: 'bold', pin: false, quality: 'auto', sound: false, last: null };
 const SV_ZONES = [{ k: 'ny', z: 'America/New_York', name: 'New York' }, { k: 'ldn', z: 'Europe/London', name: 'London' }, { k: 'tok', z: 'Asia/Tokyo', name: 'Tokyo' }];
 const homeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
 function svCfg() { const c = S.settings.sv || (S.settings.sv = {}); for (const k in SV_DEF) if (c[k] === undefined) c[k] = k === 'zones' ? Object.assign({}, SV_DEF.zones) : SV_DEF[k]; for (const k in SV_DEF.zones) if (c.zones[k] === undefined) c.zones[k] = true; return c; }
@@ -72,10 +72,35 @@ function svStyle() {
 .sx-track{height:2px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
 .sx-fill{height:100%;width:0;background:linear-gradient(90deg,#8A55FC,#4DA8FE);border-radius:2px;transition:width 1.5s cubic-bezier(.22,.8,.2,1)}
 .sx-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-shadow:0 2px 36px rgba(0,0,0,.4);padding-bottom:max(0px,6cqh)}
-.sx-clock{display:flex;align-items:baseline;justify-content:center;font-size:min(27cqw,34cqh);font-weight:200;letter-spacing:-.045em;line-height:.92;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","lnum";white-space:nowrap}
+.sx-clock{display:flex;align-items:baseline;justify-content:center;font-family:"Owestar Clock","DM Sans",system-ui,sans-serif;font-size:min(36cqw,34cqh);font-weight:700;letter-spacing:.01em;line-height:.86;color:var(--ck,#fff);text-shadow:0 0 .22em var(--ckg,rgba(255,255,255,.18)),0 .04em .5em rgba(0,0,0,.35);font-variant-numeric:tabular-nums;font-feature-settings:"tnum","lnum";white-space:nowrap}
 .sx-colon{opacity:.5;margin:0 .03em;transform:translateY(-.05em);animation:sxpulse 2s ease-in-out infinite}
+#saver[data-env=galaxy]{--ck:#F3EEFF;--ckg:rgba(150,120,255,.45)}
+#saver[data-env=aurora]{--ck:#E9FFF4;--ckg:rgba(90,240,180,.42)}
+#saver[data-env=cyber]{--ck:#FFE9FB;--ckg:rgba(255,60,200,.55)}
+#saver[data-env=chrome]{--ck:#F4F7FB;--ckg:rgba(170,200,255,.4)}
+#saver[data-env=dream]{--ck:#FFF1F0;--ckg:rgba(255,150,170,.42)}
+#saver[data-env=energy]{--ck:#FFF6DD;--ckg:rgba(255,190,70,.5)}
+#saver[data-env=cyber] .sx-clock{background:linear-gradient(180deg,#fff 10%,#ff7ae0 60%,#7a5cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 .12em rgba(255,60,200,.55))}
+#saver[data-env=chrome] .sx-clock{background:linear-gradient(180deg,#fff 0%,#b9c7de 45%,#f6f9ff 55%,#8ea0c0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 .04em .2em rgba(0,0,0,.4))}
+#saver[data-env=energy] .sx-clock{background:linear-gradient(180deg,#fff7df,#ffc24a 70%,#ff8a3d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 .14em rgba(255,170,60,.55))}
+.sx-clock.flip{font-size:min(19cqw,25cqh);gap:.05em;align-items:flex-end;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;filter:none!important;letter-spacing:0;font-variant-numeric:tabular-nums}
+.fl{position:relative;display:inline-block;width:.66em;height:.98em;margin:0 .018em;perspective:2.2em;border-radius:.09em;color:var(--ck,#fff);box-shadow:0 .05em .28em rgba(0,0,0,.45),0 0 .5em var(--ckg,rgba(255,255,255,.1))}
+.fl::after{content:'';position:absolute;left:0;right:0;top:50%;height:.012em;background:rgba(0,0,0,.65);z-index:6;box-shadow:0 .008em 0 rgba(255,255,255,.07)}
+.fl-t,.fl-b,.fl-f1,.fl-f2{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:linear-gradient(180deg,#2b2c33,#1d1e24);backface-visibility:hidden}
+.fl-b,.fl-f2{background:linear-gradient(180deg,#18191e,#222329)}
+.fl-t,.fl-f1{top:0;border-radius:.09em .09em 0 0}.fl-b,.fl-f2{bottom:0;border-radius:0 0 .09em .09em}
+.fl b{position:absolute;left:0;right:0;height:200%;display:grid;place-items:center;font-weight:700;font-size:.84em;line-height:1.2;text-shadow:0 0 .2em var(--ckg,transparent)}
+.fl-t b,.fl-f1 b{top:0}.fl-b b,.fl-f2 b{bottom:0}
+.fl-f1{z-index:3;transform-origin:50% 100%}.fl-f2{z-index:4;transform-origin:50% 0;transform:rotateX(90deg)}
+.fl.go .fl-f1{animation:flA .3s ease-in both}.fl.go .fl-f2{animation:flB .3s .3s ease-out both}
+@keyframes flA{to{transform:rotateX(-90deg);filter:brightness(.6)}}@keyframes flB{from{transform:rotateX(90deg);filter:brightness(.6)}to{transform:rotateX(0)}}
+.fl-c{display:inline-flex;flex-direction:column;justify-content:center;gap:.2em;height:.98em;margin:0 .06em}.fl-c i{width:.075em;height:.075em;border-radius:50%;background:var(--ck,#fff);opacity:.8;box-shadow:0 0 .2em var(--ckg,transparent)}
+.fl-sec{display:inline-flex;align-items:flex-end;font-size:.42em;margin-left:.3em;gap:.05em}.fl-sec .fl-c{margin:0 .04em}
+.fl-ap{font-style:normal;font-size:.5em;font-weight:600;letter-spacing:.06em;opacity:.7;margin-left:.4em;align-self:flex-start;padding-top:.2em;font-family:"DM Sans",system-ui,sans-serif}
+@container sv (max-width:520px){.sx-clock.flip{font-size:min(17cqw,22cqh)}}
+@media (prefers-reduced-motion:reduce){.fl.go .fl-f1,.fl.go .fl-f2{animation-duration:.01s;animation-delay:0s}}
 @keyframes sxpulse{0%,100%{opacity:.34}50%{opacity:.7}}
-.sx-side{display:flex;flex-direction:column;align-items:flex-start;margin-left:.3em;font-size:.17em;font-weight:300;letter-spacing:.02em;line-height:1.15}.sx-side b{font-weight:300;opacity:.72}.sx-side i{font-style:normal;font-size:.5em;letter-spacing:.3em;font-weight:500;opacity:.6;margin-top:.15em;min-height:1em}
+.sx-side{display:flex;flex-direction:column;align-items:flex-start;margin-left:.3em;font-size:.2em;font-weight:600;letter-spacing:.02em;line-height:1.15}.sx-side b{font-weight:300;opacity:.72}.sx-side i{font-style:normal;font-size:.5em;letter-spacing:.3em;font-weight:500;opacity:.6;margin-top:.15em;min-height:1em}
 .sx-rule{position:relative;width:min(58cqw,640px);height:1px;background:rgba(255,255,255,.22);margin:max(14px,3cqh) 0 max(16px,3.4cqh)}
 .sx-rule:after{content:"";position:absolute;left:0;right:0;top:5px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px calc(100% / 60))}
 .sx-dot{position:absolute;top:-2px;left:0;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.55)}
@@ -143,7 +168,7 @@ function startSaver() {
     const L = { env, cv, ctx, t: 25 + Math.random() * 40, inst: null, bad: 0 }; size(L);
     try { L.inst = env.create(st.W, st.H); } catch (e) { console.warn('saver env', e); stage.style.background = 'linear-gradient(180deg,#05060f,#0d0a1f)'; return; }
     if (!instant) { cv.style.opacity = '0'; cv.style.transform = 'scale(1.045)'; cv.style.transition = 'opacity 2.6s cubic-bezier(.4,0,.2,1),transform 3.6s cubic-bezier(.2,.7,.2,1)'; }
-    stage.appendChild(cv); st.layers.push(L); st.cur = L; frameOne(L, 1 / 30, true);
+    stage.appendChild(cv); st.layers.push(L); st.cur = L; el.dataset.env = L.env.id; frameOne(L, 1 / 30, true);
     if (!instant) { void cv.offsetWidth; cv.style.opacity = '1'; cv.style.transform = 'none'; const old = st.layers.slice(0, -1); st.timers.push(setTimeout(() => { old.forEach(o => { o.cv.remove(); st.layers = st.layers.filter(x => x !== o); }); }, 2800)); }
   }
   function frameOne(L, dt, first) { try { L.inst.frame(L.ctx, L.t, dt); } catch (e) { if (++L.bad > 3) { stage.style.background = 'linear-gradient(180deg,#05060f,#0d0a1f)'; L.cv.style.opacity = '.0'; } } }
@@ -161,9 +186,30 @@ function startSaver() {
 
   // ----- clock, world clocks, date -----
   const set = (key, node, html) => { if (st.strings[key] !== html) { st.strings[key] = html; node.innerHTML = html; } };
+  // flip-card clock: each digit is a card that folds over when it changes
+  const flTile = cls => `<span class="fl ${cls}" data-v=""><span class="fl-t"><b></b></span><span class="fl-b"><b></b></span><span class="fl-f1"><b></b></span><span class="fl-f2"><b></b></span></span>`;
+  function flSet(tile, v, first) {
+    const old = tile.dataset.v; if (old === v) return; tile.dataset.v = v;
+    const q = s => tile.querySelector(s + ' b');
+    if (first || old === '') { ['.fl-t', '.fl-b', '.fl-f1', '.fl-f2'].forEach(s => { q(s).textContent = v; }); return; }
+    q('.fl-f1').textContent = old; q('.fl-b').textContent = old; q('.fl-t').textContent = v; q('.fl-f2').textContent = v;
+    tile.classList.remove('go'); void tile.offsetWidth; tile.classList.add('go');
+    setTimeout(() => { q('.fl-b').textContent = v; q('.fl-f1').textContent = v; tile.classList.remove('go'); }, 640);
+  }
+  function flipTick(k) {
+    const node = $('#sx-clock'); let first = false;
+    if (!node.classList.contains('flip') || !node.querySelector('.fl')) {
+      node.classList.add('flip'); first = true; st.strings.clock = null;
+      node.innerHTML = `${flTile('h')}${flTile('h')}<span class="fl-c"><i></i><i></i></span>${flTile('m')}${flTile('m')}<span class="fl-sec"><span class="fl-c"><i></i><i></i></span>${flTile('s')}${flTile('s')}<em class="fl-ap"></em></span>`;
+    }
+    const t = node.querySelectorAll('.fl'), d = (k.h.padStart(2, '0') + k.m + k.s);
+    t.forEach((tile, i) => flSet(tile, d[i], first));
+    const ap = node.querySelector('.fl-ap'); if (ap.textContent !== (k.ap || '')) ap.textContent = k.ap || '';
+  }
   function tickText() {
     const now = new Date(), h12 = svIs12(c), hz = homeZone(), k = svClock(now, hz, h12);
-    set('clock', $('#sx-clock'), `<span>${k.h}</span><span class="sx-colon">:</span><span>${k.m}</span><span class="sx-side"><b>${k.s}</b><i>${k.ap}</i></span>`);
+    if (c.face === 'flip') flipTick(k); else { const ck = $('#sx-clock'); if (ck.classList.contains('flip')) { ck.classList.remove('flip'); st.strings.clock = null; }
+      set('clock', $('#sx-clock'), `<span>${k.h}</span><span class="sx-colon">:</span><span>${k.m}</span><span class="sx-side"><b>${k.s}</b><i>${k.ap}</i></span>`); }
     const loc = (typeof LANG !== 'undefined' && LANG.code) || undefined; let dm = '', wd = '';
     try { wd = new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(now); dm = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) { wd = now.toDateString(); }
     set('date', $('#sx-date'), `${esc(wd)}<span>·</span>${esc(dm)}`);
@@ -205,7 +251,7 @@ function startSaver() {
     <div class="sx-h">Environment</div><div class="sx-grid">${SV_ENVS.map(e => `<button class="sx-th" data-env="${e.id}" aria-label="${e.name}: ${e.note}"><canvas width="192" height="120" data-th="${e.id}"></canvas><span>${e.name}</span></button>`).join('')}</div>
     ${sw('pin', c.pin, 'Keep this one', 'Stay on the scene you are watching')}
     ${sel('rotate', [[0, 'Off'], [30, 'Every 30 seconds'], [60, 'Every minute'], [120, 'Every 2 minutes'], [300, 'Every 5 minutes'], [600, 'Every 10 minutes']], c.rotate, 'Change scene automatically')}
-    <div class="sx-h">Clock</div>${sel('h12', [['auto', 'Same as this device'], ['12', '12 hour'], ['24', '24 hour']], c.h12, 'Time format')}
+    <div class="sx-h">Clock</div>${sel('face', [['bold', 'Bold numerals'], ['flip', 'Flip cards']], c.face, 'Clock style')}${sel('h12', [['auto', 'Same as this device'], ['12', '12 hour'], ['24', '24 hour']], c.h12, 'Time format')}
     ${SV_ZONES.map(z => sw('z-' + z.k, c.zones[z.k], z.name, z.z.replace('_', ' '))).join('')}
     <div class="sx-h">Bills</div>${sw('bills', c.bills, 'Show progress line')}${sw('auto', c.auto, 'Count from my Owestar groups', 'Payments made, against what is still open')}
     ${c.auto ? '' : step('done', c.done, 'Bills dealt with') + step('total', c.total, 'Total bills')}
@@ -237,7 +283,7 @@ function startSaver() {
     if (t.dataset.sw) { const k = t.dataset.sw; if (k.startsWith('z-')) c.zones[k.slice(2)] = !c.zones[k.slice(2)]; else c[k] = !c[k]; save(); if (k === 'bills') $('.sx-bill').classList.toggle('hide', !c.bills); if (k === 'auto') st.bills = null; refresh(); renderPanel(); return; }
     if (t.dataset.step) { const k = t.dataset.step, d = +t.dataset.d; c[k] = Math.max(0, Math.min(999, (c[k] | 0) + d)); if (k === 'total' && c.done > c.total) c.done = c.total; if (k === 'done' && c.done > c.total) c.total = c.done; save(); refresh(); renderPanel(); }
   });
-  el.addEventListener('change', ev => { const t = ev.target.closest('[data-sel]'); if (!t) return; const k = t.dataset.sel, v = t.value; c[k] = ['rotate'].includes(k) ? +v : v; save(); if (k === 'quality') { st.scale = dprMax(); fit(); } st.lastChange = Date.now(); refresh(); renderPanel(); });
+  el.addEventListener('change', ev => { const t = ev.target.closest('[data-sel]'); if (!t) return; const k = t.dataset.sel, v = t.value; c[k] = ['rotate'].includes(k) ? +v : v; save(); if (k === 'quality') { st.scale = dprMax(); fit(); } if (k === 'face') { st.strings.clock = null; } st.lastChange = Date.now(); refresh(); renderPanel(); });
   const move = () => act(); let sx = 0, sy = 0, sT = 0, moved = false;
   el.addEventListener('pointermove', move); el.addEventListener('pointerdown', ev => { sx = ev.clientX; sy = ev.clientY; sT = Date.now(); moved = false; });
   el.addEventListener('pointerup', ev => {                                         // touch: swipe changes scene, a tap shows or hides the controls

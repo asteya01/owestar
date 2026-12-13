@@ -2,6 +2,7 @@
    .glass    → Apple platforms (Liquid Glass: translucent, blurred, SF type)
    .material → Windows, Linux, Android, ChromeOS (Material 3 for desktop) */
 @font-face{font-family:"DM Sans";src:url(fonts/dmsans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Owestar Clock";src:url(fonts/barlowcondensed.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent}
