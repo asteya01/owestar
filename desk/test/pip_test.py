@@ -28,6 +28,8 @@ async def main():
     r=await ask(P,'How do I scan a receipt?'); ok('camera' in r['t'].lower(),'knows how to scan')
     r=await ask(P,'Is my data private?'); ok('encrypted' in r['t'],'explains privacy')
     r=await ask(P,'what are the plans'); ok(True,'plans question answers')
+    r=await ask(P,'hows ur day?'); ok('?' in r['t'] and not r.get('no'),'small talk like "hows ur day?" gets a friendly answer')
+    r=await ask(P,'gn'); ok('Night' in r['t'] or 'Bye' in r['t'] or 'soon' in r['t'],'a goodnight gets a goodbye')
     seen=set()
     for q in ['what is the capital of France','tell me about the moon','who won the game','recommend a movie','translate hello','solve 5 x']: 
         r=await ask(P,q); seen.add(r['t'].split('“')[0][:30])
