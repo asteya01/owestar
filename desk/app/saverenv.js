@@ -267,11 +267,36 @@ function envEnergy(W, H) {
   };
 }
 
+
+/* ---------- basic colours (free): a calm field of colour with a slow drift of light ---------- */
+function envColor(base, a, b) {
+  const B = svHex(base), A = svHex(a), C = svHex(b); const rgb = (c, al) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
+  return function (W, H) {
+    return {
+      resize(w, h) { W = w; H = h; },
+      frame(ctx, t) {
+        const R = Math.max(W, H);
+        ctx.fillStyle = rgb(B, 1); ctx.fillRect(0, 0, W, H);
+        const blob = (x, y, r, c, al) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgb(c, al)); g.addColorStop(1, rgb(c, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+        blob(W * (.28 + .12 * Math.sin(t * .11)), H * (.3 + .1 * Math.cos(t * .09)), R * .62, A, .75);
+        blob(W * (.74 + .1 * Math.cos(t * .08)), H * (.72 + .1 * Math.sin(t * .1)), R * .6, C, .7);
+        blob(W * (.5 + .2 * Math.sin(t * .06 + 2)), H * (.5 + .15 * Math.cos(t * .07)), R * .4, A, .22);
+        const v = ctx.createRadialGradient(W / 2, H / 2, R * .3, W / 2, H / 2, R * .85); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+      }
+    };
+  };
+}
+
 const SV_ENVS = [
-  { id: 'galaxy', name: 'Galaxy', note: 'A slow spiral turning in deep space', create: envGalaxy },
-  { id: 'aurora', name: 'Aurora', note: 'Curtains of green and violet over a still lake', create: envAurora },
-  { id: 'cyber', name: 'Modern', note: 'A rain-soaked skyline at dusk', create: envCyber },
-  { id: 'chrome', name: 'Liquid Chrome', note: 'A pool of mirrored metal', create: envChrome },
-  { id: 'dream', name: 'Dreamscape', note: 'A Japanese night, moon and mist', create: envDream },
-  { id: 'energy', name: 'Energy', note: 'Light following a slow current', create: envEnergy }
+  { id: 'c-ink', name: 'Graphite', note: 'Calm charcoal', tier: 'free', create: envColor('#101114', '#3A3D4A', '#23252E') },
+  { id: 'c-violet', name: 'Violet', note: 'Owestar violet', tier: 'free', create: envColor('#150F2E', '#6A45F0', '#3D2A9C') },
+  { id: 'c-ocean', name: 'Ocean', note: 'Deep calm blue', tier: 'free', create: envColor('#071A33', '#2A7FE0', '#1B4FA0') },
+  { id: 'c-forest', name: 'Forest', note: 'Quiet green', tier: 'free', create: envColor('#08170F', '#2E9A62', '#1B6B45') },
+  { id: 'c-ember', name: 'Ember', note: 'Warm amber glow', tier: 'free', create: envColor('#1C0E08', '#E0702A', '#A8431D') },
+  { id: 'galaxy', tier: 'max', name: 'Galaxy', note: 'A slow spiral turning in deep space', create: envGalaxy },
+  { id: 'aurora', tier: 'max', name: 'Aurora', note: 'Curtains of green and violet over a still lake', create: envAurora },
+  { id: 'cyber', tier: 'max', name: 'Modern', note: 'A rain-soaked skyline at dusk', create: envCyber },
+  { id: 'chrome', tier: 'max', name: 'Liquid Chrome', note: 'A pool of mirrored metal', create: envChrome },
+  { id: 'dream', tier: 'pro', name: 'Dreamscape', note: 'A Japanese night, moon and mist', create: envDream },
+  { id: 'energy', tier: 'max', name: 'Energy', note: 'Light following a slow current', create: envEnergy }
 ];

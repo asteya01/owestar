@@ -124,7 +124,7 @@ function svStyle() {
 .sx-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.sx-ph h3{margin:0;font-size:13px;letter-spacing:.3em;text-transform:uppercase;font-weight:500}
 .sx-h{margin:26px 0 10px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:rgba(244,242,250,.5)}
 .sx-grid{margin-bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@container sv (max-width:640px){.sx-grid{grid-template-columns:repeat(2,1fr)}}
-.sx-th{padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:inherit}.sx-th canvas{display:block;width:100%;aspect-ratio:8/5;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0a0b14;transition:border-color .3s,transform .3s}.sx-th:hover canvas{border-color:rgba(255,255,255,.4)}.sx-th.sel canvas{border-color:#fff;box-shadow:0 0 0 1px #fff}.sx-th span{display:block;margin-top:7px;font-size:11px;letter-spacing:.12em;opacity:.8}
+.sx-th{padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:inherit}.sx-lk{font-style:normal;font-size:10px;font-weight:700;margin-left:6px;padding:2px 6px;border-radius:99px;background:linear-gradient(135deg,#8A55FC,#4DA8FE);color:#fff;vertical-align:1px}.sx-th.lk canvas{filter:saturate(.6) brightness(.7)}.sx-th canvas{display:block;width:100%;aspect-ratio:8/5;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0a0b14;transition:border-color .3s,transform .3s}.sx-th:hover canvas{border-color:rgba(255,255,255,.4)}.sx-th.sel canvas{border-color:#fff;box-shadow:0 0 0 1px #fff}.sx-th span{display:block;margin-top:7px;font-size:11px;letter-spacing:.12em;opacity:.8}
 .sx-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}.sx-row:last-child{border-bottom:0}.sx-row small{display:block;font-size:11.5px;opacity:.5;margin-top:2px;line-height:1.35}
 .sx-row select{font:inherit;font-size:13.5px;color:#fff;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.3);padding:6px 2px;border-radius:0;cursor:pointer}.sx-row select option{background:#0c0d18;color:#fff}
 .sx-sw{width:42px;height:24px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;position:relative;cursor:pointer;padding:0;flex:none;transition:background .3s,border-color .3s}
@@ -179,9 +179,11 @@ function startSaver() {
     mount(id, !!opts.instant); labelEnv(); el.classList.add('chg'); clearTimeout(st.chg); st.chg = setTimeout(() => el.classList.remove('chg'), 4500);
     if (!opts.silent) svSfx('scene'); if (st.panel) markThumbs();
   }
-  const randomId = not => { const ids = SV_ENVS.map(e => e.id).filter(i => i !== not); return ids[Math.floor(Math.random() * ids.length)]; };
+  const allowed = e => !e.tier || e.tier === 'free' || (e.tier === 'pro' ? (isPro() || isMax()) : isMax());
+  const needTier = e => { stopSaver(); setTimeout(() => needPro(e.tier === 'pro' ? 'saver_pro' : 'saver_max'), 250); };
+  const randomId = not => { const ids = SV_ENVS.filter(allowed).map(e => e.id).filter(i => i !== not); return ids[Math.floor(Math.random() * ids.length)]; };
   const labelEnv = () => { const i = idx(), e = SV_ENVS[i]; if (!e) return; $('#sx-env').innerHTML = `<span>${String(i + 1).padStart(2, '0')} / ${String(SV_ENVS.length).padStart(2, '0')}</span><b>${e.name}</b>`; $('#sx-live').textContent = e.name; };
-  const next = d => go(SV_ENVS[(idx() + d + SV_ENVS.length) % SV_ENVS.length].id);
+  const next = d => { const L = SV_ENVS.filter(allowed), i = L.findIndex(e => e.id === (st.cur && st.cur.env.id)); go(L[(i + d + L.length) % L.length].id); };
   const shuffle = () => go(randomId(st.cur && st.cur.env.id));
 
   // ----- clock, world clocks, date -----
@@ -248,7 +250,7 @@ function startSaver() {
   function renderPanel() {
     const p = $('#sx-panel'), keep = p.scrollTop, b = svBills(c);
     p.innerHTML = `<div class="sx-ph"><h3>Screen saver</h3><button class="sx-b" data-sv="closepanel" aria-label="Close settings" style="width:36px;height:36px">${svIcon('exit', 16)}</button></div>
-    <div class="sx-h">Environment</div><div class="sx-grid">${SV_ENVS.map(e => `<button class="sx-th" data-env="${e.id}" aria-label="${e.name}: ${e.note}"><canvas width="192" height="120" data-th="${e.id}"></canvas><span>${e.name}</span></button>`).join('')}</div>
+    <div class="sx-h">Environment</div><div class="sx-grid">${SV_ENVS.map(e => `<button class="sx-th${allowed(e) ? '' : ' lk'}" data-env="${e.id}" aria-label="${e.name}: ${e.note}${allowed(e) ? '' : ' (' + (e.tier === 'pro' ? 'Pro' : 'Max') + ')'}"><canvas width="192" height="120" data-th="${e.id}"></canvas><span>${e.name}${allowed(e) ? '' : `<em class="sx-lk">${e.tier === 'pro' ? 'Pro' : 'Max'}</em>`}</span></button>`).join('')}</div>
     ${sw('pin', c.pin, 'Keep this one', 'Stay on the scene you are watching')}
     ${sel('rotate', [[0, 'Off'], [30, 'Every 30 seconds'], [60, 'Every minute'], [120, 'Every 2 minutes'], [300, 'Every 5 minutes'], [600, 'Every 10 minutes']], c.rotate, 'Change scene automatically')}
     <div class="sx-h">Clock</div>${sel('face', [['bold', 'Bold numerals'], ['flip', 'Flip cards']], c.face, 'Clock style')}${sel('h12', [['auto', 'Same as this device'], ['12', '12 hour'], ['24', '24 hour']], c.h12, 'Time format')}
@@ -279,7 +281,7 @@ function startSaver() {
     act(); const t = ev.target.closest('[data-sv],[data-env],[data-sw],[data-step]'); if (!t) { if (st.panel && !ev.target.closest('#sx-panel')) openPanel(false); return; }
     svSfx('tick');
     if (t.dataset.sv) { const a = t.dataset.sv; if (a === 'prev') next(-1); else if (a === 'next') next(1); else if (a === 'shuffle') shuffle(); else if (a === 'panel') openPanel(!st.panel); else if (a === 'closepanel') openPanel(false); else if (a === 'full') { toggleFull(); setTimeout(() => st.panel && renderPanel(), 400); } else if (a === 'exit') stopSaver(); return; }
-    if (t.dataset.env) { go(t.dataset.env); return; }
+    if (t.dataset.env) { const e = SV_ENVS.find(x => x.id === t.dataset.env); if (e && !allowed(e)) { needTier(e); return; } go(t.dataset.env); return; }
     if (t.dataset.sw) { const k = t.dataset.sw; if (k.startsWith('z-')) c.zones[k.slice(2)] = !c.zones[k.slice(2)]; else c[k] = !c[k]; save(); if (k === 'bills') $('.sx-bill').classList.toggle('hide', !c.bills); if (k === 'auto') st.bills = null; refresh(); renderPanel(); return; }
     if (t.dataset.step) { const k = t.dataset.step, d = +t.dataset.d; c[k] = Math.max(0, Math.min(999, (c[k] | 0) + d)); if (k === 'total' && c.done > c.total) c.done = c.total; if (k === 'done' && c.done > c.total) c.total = c.done; save(); refresh(); renderPanel(); }
   });
@@ -307,7 +309,7 @@ function startSaver() {
 
   // ----- go -----
   fit(); st.scale = Math.min(st.maxScale, c.quality === 'auto' ? 1.25 : st.maxScale); fit();
-  const first = c.pin && SV_ENVS.some(e => e.id === c.last) ? c.last : randomId(c.last);        // a random scene, never the one you saw last
+  const first = c.pin && SV_ENVS.some(e => e.id === c.last && allowed(e)) ? c.last : randomId(c.last);        // a random scene, never the one you saw last
   mount(first, true); c.last = first; save(); labelEnv(); tickText(); dotTick();
   requestAnimationFrame(() => { el.classList.add('in', 'on', 'chg'); act(); }); st.timers.push(setTimeout(() => el && el.classList.remove('chg'), 5000));
   el.focus({ preventScroll: true }); st.raf = requestAnimationFrame(loop);

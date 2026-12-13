@@ -142,8 +142,8 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
 
 ## Plans and prices (current)
 
-- **Free forever:** splitting, scanning, chat, sync, exports.
-- **Pro:** $15/year, shown as $1.25/month. Trip reports, automatic reminders, every theme. 7-day trial.
+- **Free forever:** splitting, scanning, chat, sync, exports, and five basic colour screen savers (Graphite, Violet, Ocean, Forest, Ember).
+- **Pro:** $15/year, shown as $1.25/month. Trip reports, automatic reminders, every theme, the Dreamscape screen saver. 7-day trial.
 - **Max:** $24.99/year, shown as $2.08/month.
   - Everything in Pro.
   - **Max Family** (share with up to 5 people, one-time `FAM-` codes).
@@ -154,6 +154,7 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   - **Year in review.**
   - **Max-only themes:** Gold, Aurora, Midnight (accent indexes 7–9).
   - **A year of Recently deleted.**
+  - **Every screen saver** (all six live scenes). Tiers live in `saverenv.js` (`tier: 'free'|'pro'|'max'`), gated by `allowed()` in saver.js.
 - Prices always show both ways (per month / per year toggle). Pro → Max upgrades the same Stripe subscription
   (prorated). `isPro()` / `isMax()` / `needPro(feature)` / `needMax(feature)` in pro.js.
 - **Previews unlock Premium:** in the Claude artifact viewer (`PRO_PREVIEW`), Premium is unlocked for testing

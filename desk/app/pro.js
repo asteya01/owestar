@@ -93,6 +93,8 @@ const PRO_WHY = {
   report: ['Trip reports are part of Pro', 'A clean one-page PDF and a spreadsheet of every expense, ready to send to the group.', 'description', 'pro'],
   reminders: ['Automatic reminders are part of Pro', 'Owestar nudges people before you have to ask, and stops when a nudge isn’t landing.', 'notifications_active', 'pro'],
   themes: ['Themes are part of Pro', 'Every accent colour, so Owestar looks like yours.', 'palette', 'pro'],
+  saver_pro: ['Dreamscape is part of Pro', 'A Japanese night under a full moon for your screen saver. Free has five calm colours.', 'bedtime', 'pro'],
+  saver_max: ['Every screen saver is part of Max', 'Galaxy, Aurora, Modern, Liquid Chrome, Dreamscape and Energy, all six live scenes.', 'bedtime', 'max'],
   maxthemes: ['Max themes are part of Max', 'Gold, Aurora and Midnight, three colours only Max members get.', 'auto_awesome', 'max'],
   recap: ['Year in review is part of Max', 'Your year of shared money as a few beautiful cards: what you split, with whom, and what it saved you.', 'auto_awesome', 'max'],
   family: ['Max Family is part of Max', 'Share everything in Max with up to 5 people: your partner, your roommates, your kids. They don’t pay a thing.', 'family_restroom', 'max'],
@@ -103,8 +105,8 @@ const PRO_WHY = {
   trash: ['A full year of Recently deleted', 'Max keeps deleted expenses for a year instead of 30 days, so nothing is ever really lost.', 'restore_from_trash', 'max'],
 };
 const FEATS = {
-  pro: [['description', 'Trip reports', 'A clean PDF and a spreadsheet for any group'], ['notifications_active', 'Automatic reminders', 'Friends get nudged before you have to ask'], ['palette', 'Every theme', 'All seven accent colours']],
-  max: [['workspace_premium', 'Everything in Pro', 'Reports, reminders and every theme'], ['family_restroom', 'Max Family', 'Share Max with up to 5 people, at no extra cost'], ['savings', 'Monthly budgets', 'Set a limit per category and get a heads-up at 80%'], ['event_repeat', 'Subscription check-up', 'What every subscription really costs you a year, and what to split'], ['calendar_month', 'Pay in parts', 'Turn a big debt into weekly or monthly payments, with reminders'], ['receipt_long', 'Yearly statement', 'Every expense of the year as a PDF and spreadsheet'], ['auto_awesome', 'Year in review', 'Your year of splitting, as cards to share'], ['brush', 'Max-only themes', 'Gold, Aurora and Midnight'], ['restore_from_trash', 'A year of Recently deleted', 'Instead of 30 days']],
+  pro: [['description', 'Trip reports', 'A clean PDF and a spreadsheet for any group'], ['bedtime', 'Dreamscape screen saver', 'A moonlit Japanese night, live on your screen'], ['notifications_active', 'Automatic reminders', 'Friends get nudged before you have to ask'], ['palette', 'Every theme', 'All seven accent colours']],
+  max: [['workspace_premium', 'Everything in Pro', 'Reports, reminders and every theme'], ['family_restroom', 'Max Family', 'Share Max with up to 5 people, at no extra cost'], ['bedtime', 'Every screen saver', 'All six live scenes, from Galaxy to Energy'], ['savings', 'Monthly budgets', 'Set a limit per category and get a heads-up at 80%'], ['event_repeat', 'Subscription check-up', 'What every subscription really costs you a year, and what to split'], ['calendar_month', 'Pay in parts', 'Turn a big debt into weekly or monthly payments, with reminders'], ['receipt_long', 'Yearly statement', 'Every expense of the year as a PDF and spreadsheet'], ['auto_awesome', 'Year in review', 'Your year of splitting, as cards to share'], ['brush', 'Max-only themes', 'Gold, Aurora and Midnight'], ['restore_from_trash', 'A year of Recently deleted', 'Instead of 30 days']],
 };
 function needPro(feature) {
   const [t, d, ic, tier] = PRO_WHY[feature] || ['This is part of Pro', '', 'workspace_premium', 'pro'];
