@@ -53,3 +53,6 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   return h.slice(0, j) + row + h.slice(j); }; }
 { const _sq = squareMoment; squareMoment = function (who, amount) { _sq.apply(this, arguments); if (pipOn()) setTimeout(() => pipSay('Square! Nicely done.', 'cheer'), 900); }; }
 { const _w = welcome; welcome = function () { const h = _w.apply(this, arguments); if (typeof h !== 'string' || !pipOn()) return h; return h.replace('<h2 class="wh">', `<div class="welpip">${pip(150, 'cheer')}</div><h2 class="wh">`); }; }
+
+// the owl celebrates when you pay, settle or add something
+{ const _say = say; say = function (msg) { const r = _say.apply(this, arguments); try { const s = String(msg || ''); if (pipOn() && /^(payment|paid|marked|added|recorded|settled)/i.test(s) && !/undone|removed/i.test(s)) setTimeout(() => pipSay(/payment|paid|settled|marked/i.test(s) ? 'Paid. Nicely done.' : 'Added. I’ve got it.', 'cheer'), 500); } catch (e) { } return r; }; }

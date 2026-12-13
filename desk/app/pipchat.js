@@ -68,6 +68,25 @@ function pipBrain(q) {
   if (/\b(joke|funny|make me laugh)\b/.test(low)) return { t: pcPick(['Why did the owl split the bill? Because it’s a hoot to be square.', 'I’d tell you a money joke, but you’d probably owe me one back.', 'What do owls say at the end of dinner? “Whoo’s paying?”'], 'j') };
   if (/\b(love you|you.?re (great|awesome|cute|the best)|good (owl|bird))\b/.test(low)) return { t: pcPick(['That made my feathers fluff. Thank you!', 'Aw. You’re pretty great yourself.', 'Hoot! Best compliment all day.'], 'l') };
   if (/\b(what('?s| is)? (the )?(date|day|time)|what time|today.?s date)\b/.test(low)) return { t: `It’s ${new Date().toLocaleString(undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` };
+  // "add that", "yes add it", "no add that expense": confirm the last card Pip showed
+  if (/^(no |yes |yeah |yep |ok |okay |sure |please )*(please )?(add|do|save|confirm|go ahead|log|record)( it| that| this| the)?( expense| one)?( please)?[.!]*$/.test(low) || /^(yes|yeah|yep|sure|ok|okay|do it|go ahead)[.!]*$/.test(low)) {
+    const m = [...S.pipChat].reverse().find(x => x.card && !x.done);
+    if (m) { const ok = pcAdd(m.card); m.done = 1; return { t: ok ? `Done. ${esc(m.card.desc)} is in. Undo it from the toast if I got it wrong.` : 'I couldn’t find that group any more.', html: 1 }; }
+  }
+  // IOUs: "I owe Mark $2 for ChatGPT", "make it so I owe mark 2 dollars", "Sam owes me 15 for lunch"
+  {
+    const amt = '\\$?\\s*(\\d+(?:[.,]\\d{1,2})?)\\s*(?:dollars?|bucks?|usd)?';
+    let m = low.match(new RegExp('\\b(?:i owe|owe)\\s+([a-z][a-z\\x27-]*)\\s+' + amt + '(?:\\s+(?:for|on|from|because of)\\s+(.+))?$')), dir = 'owe';
+    if (!m) { const n = low.match(new RegExp('\\b([a-z][a-z\\x27-]*)\\s+owes?\\s+me\\s+' + amt + '(?:\\s+(?:for|on|from)\\s+(.+))?$')); if (n) { m = n; dir = 'owed'; } }
+    if (m && !/^(you|anyone|everyone|nobody|him|her|them)$/.test(m[1])) {
+      const who = m[1], names = new Set([...(S.friends || []).map(f => f.name), ...S.groups.flatMap(g => g.members.slice(1).map(x => x.name))]);
+      const real = [...names].find(n => n.trim().toLowerCase() === who) || null;
+      const cents = Math.round(parseFloat(m[2].replace(',', '.')) * 100), desc0 = (m[3] || '').trim();
+      if (!real) return { t: `I don’t know anyone called ${esc(who)} yet. Add them as a friend first, then I can note what you ${dir === 'owe' ? 'owe' : 'are owed'}.`, acts: [['Add a friend', 'nav', 'friends']], html: 1 };
+      if (cents > 0) { const desc = desc0 ? desc0.replace(/^./, c => c.toUpperCase()) : (dir === 'owe' ? 'Owed to ' : 'Owed by ') + real; const g = pairGroup(real, true), mem = g.members.find(x => x.id !== me(g) && x.name.trim().toLowerCase() === real.trim().toLowerCase());
+        return { t: dir === 'owe' ? `Got it. You owe ${esc(real)} ${esc(formatMoney(cents, g.cur))}. Add it?` : `Got it. ${esc(real)} owes you ${esc(formatMoney(cents, g.cur))}. Add it?`, html: 1, card: { desc, amount: cents, g: g.id, payer: dir === 'owe' ? mem.id : me(g), who: [dir === 'owe' ? me(g) : mem.id], cat: guessCategory(desc, S.customCats), date: null } }; }
+    }
+  }
   if (/\b(who owes me|owes me|owe me)\b/.test(low)) { const r = pcList(1); return r.length ? { t: 'Here’s who owes you:\n' + r.map(([f, b]) => `• ${f.name}: ${pcAmt(b)}`).join('\n'), acts: [['Open ' + r[0][0].name, 'friend', r[0][0].id]], html: 1 } : { t: 'Nobody owes you anything right now. You’re all clear.' }; }
   if (/\b(what do i owe|who do i owe|i owe|do i owe)\b/.test(low)) { const r = pcList(-1); return r.length ? { t: 'You owe:\n' + r.map(([f, b]) => `• ${f.name}: ${pcAmt(b)}`).join('\n'), acts: [['Pay ' + r[0][0].name, 'payfriend', r[0][0].id]], html: 1 } : { t: 'You don’t owe anyone. Lovely.' }; }
   if (/\b(balance|where do i stand|net|how much (do|am) i|total)\b/.test(low) && !/\b(budget|spent)\b/.test(low)) { const s = pcSummary(); return s.any ? { t: `Across all your groups, you’re owed ${esc(totals(s.dt))} and you owe ${esc(totals(s.ot))}.`, html: 1, acts: [['Settle up', 'nav', 'owe']] } : { t: 'You’re all square. Nothing owed either way.' }; }

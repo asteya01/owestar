@@ -332,7 +332,7 @@ function friendScreen() {
   return bar(f.name, true, extra) + body(`
     <div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:20px">${av(f.name, 0, 64)}<div class="grow"><h2 style="font-size:22px">${esc(f.name)}</h2><div class="muted">${[f.email, f.phone].filter(Boolean).map(esc).join(' · ') || 'No contact details'}${b.per.length ? ' · ' + esc(b.per.map(p => p.g.name).join(', ')) : ''}</div></div>
       <div style="text-align:right"><div class="faint">${b.net > 0 ? `${esc(f.name)} owes you` : b.net < 0 ? `You owe ${esc(f.name)}` : 'All settled'}</div><div class="amt ${b.net > 0 ? 'pos' : b.net < 0 ? 'neg' : ''}" style="font-size:28px;letter-spacing:-.03em">${b.net ? esc(totals(abs)) : '—'}</div></div>
-      <div class="actions" style="flex-basis:100%">${b.net < 0 ? `<button class="gbtn pro" data-a="payfriend" data-id="${f.id}">${ms('payments')} Pay ${esc(f.name)}</button><button class="gbtn" data-a="recordfriend" data-id="${f.id}" data-dir="out">${ms('check')} I already paid</button>` : ''}${b.net > 0 ? `<button class="gbtn pro" data-a="requestfriend" data-id="${f.id}">${ms('request_quote')} Request ${esc(formatMoney(b.net, cur))}</button><button class="gbtn" data-a="recordfriend" data-id="${f.id}" data-dir="in">${ms('check')} Mark as paid</button>` : ''}<button class="gbtn" data-a="friendexpense" data-id="${f.id}">${ms('add')} Add expense</button><button class="gbtn" data-a="remindfriend" data-id="${f.id}">${ms('alarm')} Remind me</button></div></div>
+      <div class="actions" style="flex-basis:100%"><button class="gbtn tonal" data-a="iou" data-id="${f.id}" data-dir="owe">${ms('north_east')} I owe ${esc(f.name)}</button><button class="gbtn tonal" data-a="iou" data-id="${f.id}" data-dir="owed">${ms('south_west')} ${esc(f.name)} owes me</button>${b.net < 0 ? `<button class="gbtn pro" data-a="payfriend" data-id="${f.id}">${ms('payments')} Pay ${esc(f.name)}</button><button class="gbtn" data-a="recordfriend" data-id="${f.id}" data-dir="out">${ms('check')} I already paid</button>` : ''}${b.net > 0 ? `<button class="gbtn pro" data-a="requestfriend" data-id="${f.id}">${ms('request_quote')} Request ${esc(formatMoney(b.net, cur))}</button><button class="gbtn" data-a="recordfriend" data-id="${f.id}" data-dir="in">${ms('check')} Mark as paid</button>` : ''}<button class="gbtn" data-a="friendexpense" data-id="${f.id}">${ms('add')} Add expense</button><button class="gbtn" data-a="remindfriend" data-id="${f.id}">${ms('alarm')} Remind me</button></div></div>
     <div class="dash"><div class="col">
       <div class="card flush">${chead('Shared expenses')}${shared.length ? shared.slice(0, 30).map(([g, e, m]) => { const f2 = effect(e, me(g));
         return `<div class="lrow tap" data-a="openex" data-g="${g.id}" data-id="${e.id}">${tile(e.cat, 36, e.settle)}<div class="grow"><div class="t ell">${e.settle ? 'Payment' + (e.method ? ' · ' + esc(METHODS[e.method] || e.method) : '') : esc(e.desc)}</div><div class="s">${esc(name(g, mainPayer(e)))} paid ${esc(formatMoney(e.amount, g.cur))} · ${esc(g.name)} · ${sdate(e.date)}</div></div>${f2 ? `<div class="amt ${f2 > 0 ? 'pos' : 'neg'}" style="font-size:14px">${f2 > 0 ? '+' : '−'}${esc(formatMoney(Math.abs(f2), g.cur))}</div>` : ''}</div>`; }).join('')
@@ -344,6 +344,22 @@ function friendScreen() {
     </div></div>`);
 }
 
+
+// A group that holds just you and one person, so "I owe Sam $5" has somewhere to live. Reuses a group you already share.
+function pairGroup(name, create) {
+  const nm = (name || '').trim().toLowerCase(); if (!nm) return null;
+  const has = g => g.members.some(m => m.id !== me(g) && m.name.trim().toLowerCase() === nm);
+  const mine = S.groups.filter(has).sort((x, y) => x.members.length - y.members.length)[0];
+  if (mine || !create) return mine || null;
+  const nice = name.trim().replace(/^./, c => c.toUpperCase());
+  const code = (S.groups[0] && S.groups[0].code) || 'USD', ng = { id: uid(), name: 'You & ' + nice, cur: (S.groups[0] && S.groups[0].cur) || CURRENCIES[code] || '$', code, trip: null, icon: 1, color: 0, members: [{ id: uid(), name: 'You' }, { id: uid(), name: nice }], expenses: [] };
+  S.groups.unshift(ng); if (typeof syncFriends === 'function') syncFriends(); save(); return ng;
+}
+// dir 'owe': you owe them (they paid, you share it alone). dir 'owed': they owe you (you paid, they share it alone).
+function openIou(f, dir) {
+  const g = pairGroup(f.name, true), m = g.members.find(x => x.id !== me(g) && x.name.trim().toLowerCase() === f.name.trim().toLowerCase());
+  openAdd(g, null, { picked: true, paidBy: dir === 'owe' ? m.id : me(g), inc: Object.fromEntries(g.members.map(x => [x.id, dir === 'owe' ? x.id === me(g) : x.id === m.id])), desc: '' });
+}
 function friendEdit() {
   const isNew = !form.id, ok = form.name.trim() && !(isNew && friendByName(form.name));
   return bar(isNew ? 'Add friend' : 'Edit friend', true, '', true) + body(`
@@ -1062,6 +1078,7 @@ app.addEventListener('click', ev => {
     if (!list.length) return openFriendForm(f); pickGroup(`Add an expense with ${f.name} in…`, x => { route.g = x.id; openAdd(x, null, null, { v: 'friend', f: f.id }); }, list); }
   else if (a === 'payfriend') payModalFor(S.friends.find(x => x.id === t.dataset.id), 'out');
   else if (a === 'recordfriend') { const f = S.friends.find(x => x.id === t.dataset.id); payModalFor(f, t.dataset.dir); if (t.dataset.dir === 'out') { modal.method = 'other'; render(); } }
+  else if (a === 'iou') openIou(S.friends.find(x => x.id === t.dataset.id), t.dataset.dir);
   else if (a === 'requestfriend') requestFor(S.friends.find(x => x.id === t.dataset.id));
   else if (a === 'paygroup' || a === 'reqgroup') { const tr = settlePlan(g)[+t.dataset.i], other = name(g, a === 'paygroup' ? tr.to : tr.from), f = friendByName(other);
     if (a === 'paygroup') { modal = { kind: 'pay', dir: 'out', f: f && f.id, name: other, parts: [{ g: g.id, ...tr }], cur: g.cur, amount: (tr.amount / 100).toFixed(2), total: tr.amount, step: 'choose', method: null, note: '' }; render(); }
