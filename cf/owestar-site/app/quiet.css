@@ -532,8 +532,8 @@ kbd{display:inline-block;font:600 11.5px/1 "DM Sans",system-ui,sans-serif;paddin
 .planlist li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);counter-increment:p}
 .planlist li::before{content:counter(p);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#5E43C81a;color:var(--p);font-size:12px;font-weight:700;margin-right:10px}
 .planlist li .num{flex:1;font-weight:600}
-.famrow .iconbtn,.lrow [data-a=payplan],.card.setup [data-a=setuphide],.subcheck .iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border:0!important;border-radius:10px;background:transparent;color:var(--ink2,#5c5966);cursor:pointer;box-shadow:none!important}
-.famrow .iconbtn:hover,.lrow [data-a=payplan]:hover,.card.setup [data-a=setuphide]:hover,.subcheck .iconbtn:hover{background:var(--s2,#f1f0ee);color:var(--ink,#141317)}
+.famrow .iconbtn,.lrow .iconbtn[data-a=payplan],.card.setup [data-a=setuphide],.subcheck .iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border:0!important;border-radius:10px;background:transparent;color:var(--ink2,#5c5966);cursor:pointer;box-shadow:none!important}
+.famrow .iconbtn:hover,.lrow .iconbtn[data-a=payplan]:hover,.card.setup [data-a=setuphide]:hover,.subcheck .iconbtn:hover{background:var(--s2,#f1f0ee);color:var(--ink,#141317)}
 .demobtn{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(120deg,#5E43C8,#7B5CE6);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 10px 24px -14px #5E43C8;transition:transform .15s,box-shadow .2s}
 .demobtn:hover{box-shadow:0 14px 30px -14px #5E43C8}.demobtn:active{transform:scale(.985)}
 .demobtn .dbic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffffff26;flex:none}
@@ -972,3 +972,25 @@ html{-webkit-tap-highlight-color:transparent}
 .quiet .body .content>*{will-change:auto}
 html.calm .fxrip,html.calm .fxglow{display:none}
 @media (prefers-reduced-motion:reduce){.fxrip,.fxglow{display:none}.quiet .sheet .panel,.quiet .modal .mpanel{animation-duration:.01ms}}
+
+/* ===== POLISH 1: Owe & pay rows, quick-add bar ===== */
+.quiet .lrow.orow{flex-wrap:wrap;align-items:center;row-gap:0;padding-bottom:12px}
+.quiet .orow .t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.quiet .orow .amt{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.quiet .orow .oact{flex:0 0 100%;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 0 52px}
+.quiet .orow .oact .gbtn{height:34px;padding:0 14px;font-size:13.5px;border-radius:999px}
+.quiet .orow .oact .gbtn.ghost{background:transparent;border:1px solid var(--line);color:var(--t2)}
+.quiet .iqbar{padding:10px 12px 10px 16px;border-radius:16px}
+.quiet .iqbar .qrow{gap:10px}
+.quiet .iqbar input{font-size:16px;padding:10px 0;min-width:0}
+.quiet .iqbar .qhint{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.4;color:var(--t2)}
+.quiet .iqbar .qhint.faint{color:var(--t3)}
+.quiet .iqbar .qhint .ell{white-space:normal}
+.quiet .orow .oact .gbtn.oghost{background:transparent;border:1px solid color-mix(in srgb,currentColor 24%,transparent);color:var(--t2);display:inline-flex;flex-direction:row;align-items:center;gap:6px}
+.quiet .maxrow .stmtbtns{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 0 52px}
+.screen.quiet:not(.wide) .bar:has(.seg.inline) h3{display:none}
+.screen.quiet:not(.wide) .bar:has(.seg.inline) .baracts{flex:1;justify-content:space-between}
+
+/* POLISH 2: Pip button smaller, clear of FABs; form scroll room */
+@media(max-width:700px){#pipfab:not(.notab){width:46px;height:46px;right:12px;bottom:calc(150px + var(--sab,0px));opacity:.92}}
+.quiet .screen:has([data-a=saveex]) {padding-bottom:120px}

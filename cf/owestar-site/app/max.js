@@ -154,7 +154,7 @@ async function statementPDF() {
 // ---------- Where they show up ----------
 { const _ts = totalScreen; totalScreen = function () {
     const out = _ts.apply(this, arguments);
-    const extra = `${budgetsCard()}<div class="card maxrow"><div class="row" style="gap:12px;flex-wrap:wrap"><span class="rcic">${ms('receipt_long', 20)}</span><div class="grow"><div class="ft">Your ${new Date().getFullYear()} statement</div><div class="muted">Every expense this year, for taxes and records</div></div>${isMax() ? '' : '<span class="gold max">Max</span>'}<button class="gbtn sm" data-a="stmtpdf">${ms('picture_as_pdf', 16)} PDF</button><button class="gbtn sm" data-a="stmtcsv">${ms('table_view', 16)} Spreadsheet</button></div></div>`;
+    const extra = `${budgetsCard()}<div class="card maxrow"><div class="row" style="gap:12px"><span class="rcic">${ms('receipt_long', 20)}</span><div class="grow"><div class="ft">Your ${new Date().getFullYear()} statement</div><div class="muted">Every expense this year, for taxes and records</div></div>${isMax() ? '' : '<span class="gold max">Max</span>'}</div><div class="stmtbtns"><button class="gbtn sm" data-a="stmtpdf">${ms('picture_as_pdf', 16)} PDF</button><button class="gbtn sm" data-a="stmtcsv">${ms('table_view', 16)} Spreadsheet</button></div></div>`;
     return out.replace('<div class="stats"', extra + '<div class="stats"');
   }; }
 { const _rs = rentScreen; rentScreen = function () {

@@ -25,7 +25,7 @@ const DEMO_STEPS = [
     p: 'This is a demo with made-up friends. Owestar adds up every group into what you’re owed and what you owe.' },
   { r: { v: 'group', g: 'lake' }, t: '.exlist, .elist, .body .card.flush, .body .card', h: 'Every expense, split fairly',
     p: 'Sam paid for groceries, Alex for gas, you for the cabin. Owestar works out everyone’s share to the cent.' },
-  { r: { v: 'group', g: 'lake' }, t: '.qbar', h: 'Add it like a text',
+  { r: { v: 'group', g: 'lake' }, t: '.iqbar', h: 'Add it like a text',
     p: 'Type “Dinner 84 paid by Sam” and it’s added and split. Or snap a receipt and tap who had what.', type: 'Dinner 84 paid by Sam' },
   { r: { v: 'owe' }, t: '.body .card, .body section', h: 'Settle in the fewest payments',
     p: 'Instead of a web of IOUs, Owestar tells each person exactly who to pay, and links Venmo, PayPal or Cash App.' },

@@ -104,6 +104,8 @@ Windows: `npx electron-builder --win zip --x64`. macOS builds need a Mac.
   - **sync.js**: code sign-in and encrypted sync, plus Continue with Apple/Google.
   - **health.js**, **report.js** (trip report PDF/CSV, Pro), **claim.js** (share links: friends tap their items).
   - **savers.js**, **extras.js**: time savers and extras.
+  - **lang.js**: automatic language as you type. Detects the language of what is typed (script detection plus Latin stopword scoring, fully on-device), switches `S.settings.lang` with an Undo toast, rate-limited to one switch per 8 s. Adds a nine-language UI table (es fr de pt it ja zh ko ru, `LX_ROWS`, with `{x}` name patterns) on top of the base keys in extras.js. Setting `S.settings.langAuto` (Settings > Switch language as I type). Test: `desk/test/lang_test.py` (27 checks).
+  - Quick-add bar class is `.iqbar` (the old `.qbar` clashed with the progress bar). Owe rows use `.orow` with labelled Pay / Request / Mark paid / In parts buttons.
   - **saver.js** + **saverenv.js**: the screen saver. saverenv.js holds six canvas environments (Galaxy, Aurora, Modern, Liquid Chrome,
     Dreamscape, Energy), each `{id,name,create(W,H)}` returning `{resize,frame(ctx,t,dt)}`. saver.js is the UI: random-not-repeat entry, Prev/Next/Shuffle,
     auto-rotate, cross-fade, clock via Intl (real local zone, 12/24h), NY/London/Tokyo clocks, editable bill progress line, settings panel, adaptive quality.

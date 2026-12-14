@@ -9,7 +9,7 @@
 let iqText = '';
 function quickBar(g) {
   const p = iqText.trim() ? parseQuick(iqText, g) : null, ok = p && p.amount > 0 && p.desc;
-  return `<div class="qbar card"><div class="qrow">${ms('bolt', 20)}<input id="iq" placeholder="${g ? `Type it like a text: “Dinner 84 paid by ${esc((g.members[1] || g.members[0]).name)}”` : 'Type it like a text: “Uber 32 paid by Alex”'}" aria-label="Add an expense in plain words" value="${esc(iqText)}" autocomplete="off">
+  return `<div class="iqbar card"><div class="qrow">${ms('bolt', 20)}<input id="iq" placeholder="${g ? `Dinner 84, ${esc((g.members[1] || g.members[0]).name)} paid` : 'Uber 32, Alex paid'}" aria-label="Add an expense in plain words" value="${esc(iqText)}" autocomplete="off">
     <button class="gbtn pro sm" data-a="iqadd" ${ok ? '' : 'disabled'}>Add</button><button class="icon" data-a="scan" title="Or snap the receipt" aria-label="Scan a receipt">${ms('photo_camera', 20)}</button></div>
     ${p ? `<div class="qhint">${tile(p.cat, 22)}<span class="ell"><b>${esc(p.desc || '…')}</b> · ${esc(formatMoney(p.amount, p.g.cur))} · ${esc(p.g.name)} · ${esc(name(p.g, p.payer))} paid · split ${p.who.length === p.g.members.length ? 'with everyone' : 'with ' + esc(p.who.map(id => name(p.g, id)).join(', '))}${p.monthly ? ' · monthly' : ''}</span><kbd>↵</kbd></div>`
       : `<div class="qhint faint">No forms. Or press the camera and snap the receipt.${matchMedia("(pointer: coarse)").matches ? "" : ` ${MODK}K works anywhere.`}</div>`}</div>`;
