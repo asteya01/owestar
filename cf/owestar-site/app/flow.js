@@ -21,7 +21,7 @@ function flowCascade() {
   });
   // rows inside the first cards follow their card
   let n = 0;
-  body.querySelectorAll('.content .card .lrow, .content .card > .setrow').forEach(el => {
+  body.querySelectorAll('.content .card .lrow, .content .card .ex, .content .card > .setrow').forEach(el => {
     if (n >= 14) return; const d = 120 + n * 26; n++;
     el.animate([{ opacity: 0, translate: '-6px 0' }, { opacity: 1, translate: '0 0' }], { duration: 300, delay: d, easing: FLOWE, fill: 'backwards' });
   });
@@ -52,7 +52,7 @@ const flowVals = {};
 // new rows settle in: anything that wasn't in the list before the redraw
 let flowRows = new Set();
 function flowNew() {
-  const rows = [...app.querySelectorAll('.content .lrow[data-id]')];
+  const rows = [...app.querySelectorAll('.content .lrow[data-id],.content .ex[data-id]')];
   const now = new Set(rows.map(r => (route && route.v) + r.dataset.id));
   if (!calm() && flowRoute === (route && route.v) + (route && route.g || '') && flowRows.size) rows.forEach(r => {
     const k = (route && route.v) + r.dataset.id; if (flowRows.has(k)) return;
@@ -75,7 +75,7 @@ function flowNew() {
 }
 
 // presses spring back instead of snapping
-const PRESS = 'button:not(.toggle):not(.slideind),.lrow[data-a],.card[data-a],.chip,.tile,.qa,[role=button]';
+const PRESS = 'button:not(.toggle):not(.slideind),.lrow[data-a],.ex[data-a],.card[data-a],.chip,.tile,.qa,[role=button]';
 document.addEventListener('pointerup', e => {
   if (calm()) return; const t = e.target.closest && e.target.closest(PRESS); if (!t || t.disabled) return;
   try { t.animate([{ scale: '.955' }, { scale: '1.012', offset: .55 }, { scale: '1' }], { duration: 340, easing: FLOWE }); } catch (x) { /* old browser */ }

@@ -954,3 +954,21 @@ button,input,select,textarea{font-family:inherit;letter-spacing:inherit}
 html.calm .quiet *{scroll-behavior:auto}
 html.calm .quiet :is(button,.lrow,.card,.chip,.tile,.qa):active{scale:1}
 @media (prefers-reduced-motion:reduce){.quiet .body{scroll-behavior:auto}.quiet :is(button,.lrow,.card,.chip,.tile,.qa):active{scale:1}}
+
+/* ===== JUICE: the alive layer (juice.js) ===== */
+html{-webkit-tap-highlight-color:transparent}
+.quiet :is(button,a){touch-action:manipulation}
+.quiet .sheet .panel{animation:qsheet .5s cubic-bezier(.18,1.12,.3,1) both}
+.quiet .modal .mpanel{animation:qpop .42s cubic-bezier(.18,1.25,.3,1) both}
+.quiet .sheet:not(.steady):not(.leaving),.quiet .modal:not(.steady):not(.leaving){animation:qfade .24s ease-out both}
+@keyframes qsheet{from{transform:translateY(46px) scale(.985);opacity:0}}
+@keyframes qpop{from{transform:translateY(16px) scale(.93);opacity:0}}
+@keyframes qfade{from{opacity:0}}
+.fxrip{position:fixed;overflow:hidden;pointer-events:none;z-index:99980}
+.fxrip b{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(138,85,252,.42),rgba(138,85,252,0) 68%);will-change:transform,opacity}
+.fxglow{position:fixed;pointer-events:none;opacity:0;transition:opacity .28s ease;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(138,85,252,.16),transparent 62%);z-index:99979}
+.quiet .bar{transition:box-shadow .25s ease,background-color .25s ease}
+.quiet .bar.lifted{box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(20,16,50,.35)}
+.quiet .body .content>*{will-change:auto}
+html.calm .fxrip,html.calm .fxglow{display:none}
+@media (prefers-reduced-motion:reduce){.fxrip,.fxglow{display:none}.quiet .sheet .panel,.quiet .modal .mpanel{animation-duration:.01ms}}
