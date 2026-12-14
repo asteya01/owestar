@@ -11,6 +11,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release-installers
+  cancel-in-progress: true
 jobs:
   build:
     strategy:

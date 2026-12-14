@@ -38,7 +38,7 @@ new_sqlite_classes = ["Ids"]
 # Change these to steer every app without shipping code: bump LATEST when you release,
 # raise MIN_VERSION to force old apps to update, and set STATUS to "degraded" or "outage" during incidents.
 [vars]
-LATEST = "1.3.0"
+LATEST = "1.3.1"
 MIN_VERSION = "1.0.0"
 STATUS = "ok"
 STATUS_MESSAGE = ""

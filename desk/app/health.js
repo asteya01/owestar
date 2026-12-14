@@ -5,7 +5,7 @@
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
 // The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
-const WEB_VERSION = '1.3.0';
+const WEB_VERSION = '1.3.1';
 const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
@@ -103,7 +103,7 @@ async function updateApp() {
 const desktopOS = !isIOS && !/android/i.test(navigator.userAgent);
 function installSettings() {
   if (DESK) return '';
-  if (standalone) return desktopOS ? `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac).</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div></div>` : '' : '';
+  if (standalone) return desktopOS ? `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac).</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div></div>` : '';
   return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">Opens in its own window, works offline, and sits with your other apps so you can pin it to your dock, taskbar or home screen.</div></div><button class="gbtn sm pro" data-a="hinstall">Install</button></div>${desktopOS ? `<div class="setrow"><div class="si" style="--c:#2F7BFF">${ms('download')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac). Downloads here, no new tab.</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div>` : ''}</div>`;
 }
 if (/^#install/.test(location.hash) && !standalone) setTimeout(() => { if (!INSTALL) installApp(); }, 1800);
