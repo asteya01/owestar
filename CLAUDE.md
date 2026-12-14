@@ -257,6 +257,7 @@ owestar-premium.html, owestar-app.html), and `desk/pub/` holds the artifact form
   otherwise shows the steps for iPhone Safari, Mac Safari, Android, Firefox) and `updateApp()` (desktop app: opens the download page,
   installed web app: reloads to the newest version, browser tab: installs). `/app/#install` opens the install step directly.
   `WEB_VERSION` in health.js must match `desk/package.json` or the web app shows a false "update available".
+- **Website buttons install the real app** (`cf/owestar-site/install.js`, `sw.js`, `site.webmanifest`): the site and `/app/` share one app id (`/app/`, scope `/`), so installing from either gives the same Owestar window and icon. "Open Owestar" asks to install right on the page when the browser allows it (no new tab), launches the installed app through the `web+owestar:` protocol handler, and otherwise falls back to the plain link. Test: `desk/test/install_site_test.py` (12 checks).
 - **Download page** (`cf/build/pages_extra.py`): big Install button, then desktop installers. It asks the GitHub API which files exist on
   the latest release and only links those; anything missing falls back to `app/#install`, so no link ever 404s. `?auto=1` starts the
   download for the visitor's platform (the desktop app's Update button opens this).

@@ -7388,21 +7388,22 @@ function healthBanner() {
 
 // ---------- installing the web app (dock, taskbar, home screen) ----------
 let INSTALL = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (route.v === 'settings') render(); if (/^#install/.test(location.hash) && !standalone) setTimeout(installApp, 50); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (route.v === 'settings') render(); if (/^#install/.test(location.hash) && !standalone) setTimeout(() => installApp(true), 50); });
 addEventListener('appinstalled', () => { INSTALL = null; modal = null; render(); say('Owestar is installed. Find it with your other apps, and pin it to your dock or taskbar.', undefined, { icon: 'check', noUndo: true }); });
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const isSafariDesk = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent) && !isIOS;
 // One tap: install the app right now where the browser allows it, otherwise show the two steps this browser needs.
-function installApp() {
+function installApp(fromLink) {
   if (DESK || standalone) return;
-  if (INSTALL) { const p = INSTALL; p.prompt(); p.userChoice.finally(() => { INSTALL = null; render(); }); return; }
+  // Browsers only allow the install prompt after a real tap, so when we arrive from a link we show an Install button first.
+  if (INSTALL && !fromLink) { const p = INSTALL; p.prompt().catch(() => {}); p.userChoice.finally(() => { INSTALL = null; render(); }); return; }
   const steps = isIOS ? ['Open Owestar in <b>Safari</b>.', 'Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. Owestar opens full screen from your home screen.']
     : isSafariDesk ? ['In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>.', 'Tap <b>Add</b>. Owestar opens in its own window from your Dock.']
     : /android/i.test(navigator.userAgent) ? ['Tap the <b>⋮ menu</b> in Chrome.', 'Tap <b>Install app</b> (or <b>Add to Home screen</b>).', 'Owestar appears with your other apps, ready to pin.']
     : /firefox/i.test(navigator.userAgent) ? ['Firefox can\'t install web apps on computers.', 'Open Owestar in <b>Chrome</b> or <b>Edge</b> and tap Install, or <a href="' + esc(OWESTAR_SITE) + '/download.html">download the desktop app</a>.']
     : ['Look for the <b>install icon</b> at the right end of the address bar, or open the browser menu and choose <b>Install Owestar</b>.', 'Owestar opens in its own window and shows up in your taskbar or dock. Right-click it to pin.'];
-  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Install Owestar" style="max-width:440px"><div class="mhd">${ms('install_desktop', 20)}<b class="grow">Install Owestar</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><div style="display:flex;justify-content:center;margin:2px 0 14px">${typeof LOGO === 'function' ? LOGO(54) : ''}</div><p class="faint" style="text-align:center;margin:0 0 12px">Opens in its own window, works offline, and sits with your other apps so you can pin it.</p><ol style="margin:0;padding-left:20px;display:grid;gap:8px">${steps.map(x => `<li>${x}</li>`).join('')}</ol></div></div></div>` };
+  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Install Owestar" style="max-width:440px"><div class="mhd">${ms('install_desktop', 20)}<b class="grow">Install Owestar</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><div style="display:flex;justify-content:center;margin:2px 0 14px">${typeof LOGO === 'function' ? LOGO(54) : ''}</div><p class="faint" style="text-align:center;margin:0 0 12px">Opens in its own window, works offline, and sits with your other apps so you can pin it.</p>${INSTALL ? `<button class="gbtn pro" data-a="hinstall" style="width:100%;justify-content:center;margin:0 0 12px">Install Owestar</button>` : `<ol style="margin:0;padding-left:20px;display:grid;gap:8px">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`}</div></div></div>` };
   render();
 }
 // "Update": desktop app gets the new installer, an installed web app reloads to the newest version, a browser tab installs it.
@@ -7443,7 +7444,7 @@ function restoreState(d, label) {
   repairState(S); syncFriends(); save(); go({ v: 'home' }); say(label); connectAll();
 }
 function healthClick(a, t) {
-  if (a === 'hinstall') { installApp(); return true; }
+  if (a === 'hinstall') { modal = null; installApp(); return true; }
   if (a === 'hdismiss') { NET.dismissed[t.dataset.k] = 1; render(); return true; }
   if (a === 'hupdate') { updateApp(); return true; }
   if (a === 'hstatus') { const u = NET.meta && NET.meta.statusPage; if (u) { if (DESK && DESK.openExternal) DESK.openExternal(u); else window.open(u, '_blank', 'noopener'); } return true; }

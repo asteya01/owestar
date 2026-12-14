@@ -1671,11 +1671,6 @@ if(!seen)setTimeout(function(){if(box.hidden){tip.hidden=false;setTimeout(functi
 window.wpipAsk=function(q){open();ask(q)};
 })();
 </script>
-<script>
-/* If Owestar is installed on this computer, say so: Chrome then opens the app window (with its dock icon) instead of a tab. */
-(function(){try{var mark=function(){document.querySelectorAll('a[href="app/"]').forEach(function(a){a.dataset.installed='1';if(/^Open Owestar/.test(a.textContent))a.textContent='Open the Owestar app'})};
-if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(r){if(r&&r.length)mark()}).catch(function(){});
-if(localStorage.getItem('owestar.installed')==='1')mark()}catch(e){}})();
-</script>
+<script src="install.js" defer></script>
 </body>
 </html>

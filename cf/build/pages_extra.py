@@ -47,7 +47,7 @@ dl += ('<p class="muted" id="relMsg" style="font-size:14px" hidden>The desktop i
        "else if(auto&&P!=='android'&&P!=='ios'){location.replace('app/#install')}"
        "}).catch(function(){document.getElementById('relMsg').hidden=false;if(auto)location.replace('app/#install')});"
        "if(P==='android'||P==='ios'){document.querySelectorAll('h3.plat,h3.plat+p+table').forEach(function(e){e.style.opacity='.55'})}"
-       "})();</script>")
+       "})();</script><script src=\"install.js\" defer></script>")
 page('download.html', 'Download · Owestar', 'Get Owestar for Windows and Linux, or use the web app on any phone or computer.', dl, 'ctr')
 
 cl = """<h1>What's new</h1><p class="up">Everything that changed in Owestar</p>
