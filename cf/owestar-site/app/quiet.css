@@ -939,3 +939,18 @@ button,input,select,textarea{font-family:inherit;letter-spacing:inherit}
 .qxchk input{width:18px;height:18px;accent-color:#5E43C8}
 .qxh>:first-child{justify-self:start}
 .glass .qx,.screen.glass~* .qx{background:light-dark(#ffffffe8,#1c1d24f0)}
+
+/* ===== FLOW: smoothness layer (flow.js) ===== */
+.quiet{--flow:cubic-bezier(.2,.9,.25,1)}
+.quiet :is(button,.lrow[data-a],.card[data-a],.chip,.tile,.qa):active{scale:.965}
+.quiet .bigm,.quiet .qhero,.quiet .num,.quiet [data-count]{font-variant-numeric:tabular-nums}
+.quiet .body{scroll-behavior:smooth;overscroll-behavior:contain}
+.quiet :is(input,select,textarea,.field){transition:box-shadow .2s var(--flow),border-color .2s var(--flow),background-color .2s var(--flow)}
+.quiet .lrow[data-a]{transition:background-color .18s var(--flow)}
+@media (hover:hover) and (pointer:fine){
+  .quiet .card[data-a],.quiet .tile{transition:translate .22s var(--flow),box-shadow .22s var(--flow)}
+  .quiet .card[data-a]:hover,.quiet .tile:hover{translate:0 -2px;box-shadow:0 10px 26px -14px rgba(20,16,50,.35)}
+}
+html.calm .quiet *{scroll-behavior:auto}
+html.calm .quiet :is(button,.lrow,.card,.chip,.tile,.qa):active{scale:1}
+@media (prefers-reduced-motion:reduce){.quiet .body{scroll-behavior:auto}.quiet :is(button,.lrow,.card,.chip,.tile,.qa):active{scale:1}}
