@@ -23,7 +23,7 @@ for k, n, d, fs in files:
     dl += ''.join(f'<tr><td><a class="dlf" data-f="{f}" href="app/#install"><b>{f}</b></a><br><span class="muted" style="font-size:14px">{w}</span></td>'
                   f'<td style="text-align:right;white-space:nowrap" class="muted size" data-s="{f}"></td></tr>' for f, w in fs) + '</table>'
 dl += '<p class="muted" style="font-size:14px;text-align:center">On Linux and want Owestar in Show Apps with its own icon and a right-click menu? <a href="install-linux.sh" download>Download the launcher</a>, then run <code>bash install-linux.sh</code> once.</p>'
-dl += ('<p class="muted" id="relMsg" style="font-size:14px" hidden>The desktop installers are still being prepared, so these links open the in-browser install for now. It does everything the desktop app does.</p>'
+dl += ('<p class="muted" id="relMsg" style="font-size:14px" hidden>The desktop installer for your computer is not published yet, so the links below cannot download a file. Install Owestar from your browser in the meantime with the button above.</p>'
        "<h2>Linux tips</h2><ul>"
        "<li><b>.deb:</b> <code>sudo apt install ./Owestar-linux-x64.deb</code> (or the <code>arm64</code> one).</li>"
        "<li><b>AppImage:</b> make it executable with <code>chmod +x</code>, then run it. If it says <i>libfuse.so.2</i> is missing, "
@@ -44,8 +44,8 @@ dl += ('<p class="muted" id="relMsg" style="font-size:14px" hidden>The desktop i
        "document.querySelectorAll('a.dlf').forEach(function(a){var f=a.getAttribute('data-f');if(have[f]){a.href=have[f].browser_download_url;var s=document.querySelector('[data-s=\"'+f+'\"]');if(s)s.textContent=Math.round(have[f].size/1048576)+' MB'}});"
        "if(pick&&have[pick]){btn.href=have[pick].browser_download_url;btn.textContent='Download Owestar for '+({win:'Windows',mac:'Mac',linux:'Linux'}[P]);"
        "if(auto){msg.hidden=false;msg.textContent='Your download is starting. If it doesn\\'t, tap the button.';setTimeout(function(){location.href=have[pick].browser_download_url},600)}}"
-       "else if(auto&&P!=='android'&&P!=='ios'){location.replace('app/#install')}"
-       "}).catch(function(){document.getElementById('relMsg').hidden=false;if(auto)location.replace('app/#install')});"
+       "else if(P==='win'||P==='mac'||P==='linux'){document.getElementById('relMsg').hidden=false}"
+       "}).catch(function(){document.getElementById('relMsg').hidden=false});"
        "if(P==='android'||P==='ios'){document.querySelectorAll('h3.plat,h3.plat+p+table').forEach(function(e){e.style.opacity='.55'})}"
        "})();</script><script src=\"install.js\" defer></script>")
 page('download.html', 'Download · Owestar', 'Get Owestar for Windows and Linux, or use the web app on any phone or computer.', dl, 'ctr')
