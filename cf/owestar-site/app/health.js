@@ -100,9 +100,11 @@ async function updateApp() {
   }
   installApp();
 }
+const desktopOS = !isIOS && !/android/i.test(navigator.userAgent);
 function installSettings() {
-  if (DESK || standalone) return '';
-  return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">Opens in its own window, works offline, and sits with your other apps so you can pin it to your dock, taskbar or home screen.</div></div><button class="gbtn sm pro" data-a="hinstall">Install</button></div></div>`;
+  if (DESK) return '';
+  if (standalone) return desktopOS ? `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac).</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div></div>` : '' : '';
+  return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">Opens in its own window, works offline, and sits with your other apps so you can pin it to your dock, taskbar or home screen.</div></div><button class="gbtn sm pro" data-a="hinstall">Install</button></div>${desktopOS ? `<div class="setrow"><div class="si" style="--c:#2F7BFF">${ms('download')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac). Downloads here, no new tab.</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div>` : ''}</div>`;
 }
 if (/^#install/.test(location.hash) && !standalone) setTimeout(() => { if (!INSTALL) installApp(); }, 1800);
 
@@ -128,6 +130,7 @@ function restoreState(d, label) {
 }
 function healthClick(a, t) {
   if (a === 'hinstall') { modal = null; installApp(); return true; }
+  if (a === 'hdesk') { location.href = OWESTAR_SITE + '/download.html?auto=1'; return true; }
   if (a === 'hdismiss') { NET.dismissed[t.dataset.k] = 1; render(); return true; }
   if (a === 'hupdate') { updateApp(); return true; }
   if (a === 'hstatus') { const u = NET.meta && NET.meta.statusPage; if (u) { if (DESK && DESK.openExternal) DESK.openExternal(u); else window.open(u, '_blank', 'noopener'); } return true; }

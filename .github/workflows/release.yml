@@ -6,6 +6,8 @@ name: Release installers
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['desk/package.json', '.github/workflows/release.yml']   # bumping the version (or this file) publishes new installers by itself
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,6 +24,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+      - name: Work out the version
+        shell: bash
+        run: echo "OWV=v$(node -p "require('./desk/package.json').version")" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Install
@@ -40,6 +45,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: release/*
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.3.0' }}
-          name: Owestar ${{ github.ref_type == 'tag' && github.ref_name || 'v1.3.0' }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || env.OWV }}
+          name: Owestar ${{ github.ref_type == 'tag' && github.ref_name || env.OWV }}
           generate_release_notes: true
