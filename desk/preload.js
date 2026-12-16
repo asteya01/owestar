@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('owestarDesktop', {
   platform: process.platform,
   version: ipcRenderer.sendSync('version'),
+  deviceLook: () => ipcRenderer.invoke('device-look'),
   cameraStatus: () => ipcRenderer.invoke('camera-status'),
   askCamera: () => ipcRenderer.invoke('ask-camera'),
   askMic: () => ipcRenderer.invoke('ask-mic'),

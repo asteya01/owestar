@@ -1,5 +1,21 @@
 // Owestar desktop app (Electron main process).
 const { app, BrowserWindow, protocol, net, session, ipcMain, clipboard, dialog, shell, systemPreferences, Menu, nativeTheme, Notification, Tray, nativeImage, globalShortcut, screen } = require('electron');
+
+// What the laptop looks like: GNOME accent colour and interface font (Match device uses these).
+const GNOME_ACCENTS = { blue: '#3584e4', teal: '#2190a4', green: '#3a944a', yellow: '#c88800', orange: '#ed5b00', red: '#e62d42', pink: '#d56199', purple: '#9141ac', slate: '#6f8396' };
+function deviceLook() {
+  const out = { platform: process.platform, dark: nativeTheme.shouldUseDarkColors, accent: '', font: '' };
+  try {
+    const { execFileSync } = require('child_process');
+    const g = k => execFileSync('gsettings', ['get', 'org.gnome.desktop.interface', k], { timeout: 800 }).toString().trim().replace(/^'|'$/g, '');
+    if (process.platform === 'linux') {
+      try { out.accent = GNOME_ACCENTS[g('accent-color')] || ''; } catch (e) { /* older GNOME has no accent */ }
+      try { out.font = g('font-name').replace(/\s+\d+(\.\d+)?$/, ''); } catch (e) { /* ignore */ }
+    }
+  } catch (e) { /* no gsettings */ }
+  try { if (process.platform !== 'linux') { const c = systemPreferences.getAccentColor(); if (c) out.accent = '#' + c.slice(0, 6); } } catch (e) { /* ignore */ }
+  return out;
+}
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -254,6 +270,7 @@ app.whenReady().then(async () => {
 
   ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
   // Trip reports: render the report off-screen and save a real PDF where the person chooses.
+  ipcMain.handle('device-look', () => deviceLook());
   ipcMain.handle('save-pdf', async (e, { html, name }) => {
     const pw = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true } });
     try {

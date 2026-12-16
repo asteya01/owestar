@@ -990,7 +990,7 @@ mark{background:#ffd76a;color:#1c1300;border-radius:3px;padding:0 1px}
   --bg:light-dark(#FAFAF8,#0E0E10);--side:light-dark(#F4F3F0,#131316);
   --s1:light-dark(#FFFFFF,#16161A);--s2:light-dark(#F3F2EF,#1D1D21);--s3:light-dark(#EAE9E5,#26262B);
   --line:light-dark(#ECEAE6,#232328);--line2:light-dark(#DDDBD6,#2E2E34);
-  --t1:light-dark(#141317,#F3F2EF);--t2:light-dark(#5D5A62,#A4A1A9);--t3:light-dark(#97949B,#6C6970);
+  --t1:light-dark(#141317,#F3F2EF);--t2:light-dark(#4F4C55,#B9B6BE);--t3:light-dark(#7C7982,#8A8790);
   --p-ink:light-dark(color-mix(in srgb,var(--p) 82%,#000),color-mix(in srgb,var(--p) 70%,#fff));--p-soft:color-mix(in srgb,var(--p) 9%,var(--s1));
   --pos:light-dark(#16794A,#55C48F);--neg:light-dark(#B4471B,#EE8C5E);--danger:light-dark(#B42318,#F97066);
   --lav:var(--s2);--lav2:var(--p-soft);--lav3:var(--line2);--lavink:var(--p-ink);
@@ -1974,6 +1974,33 @@ html.calm .fxrip,html.calm .fxglow{display:none}
 /* POLISH 2: Pip button smaller, clear of FABs; form scroll room */
 @media(max-width:700px){#pipfab:not(.notab){width:46px;height:46px;right:12px;bottom:calc(150px + var(--sab,0px));opacity:.92}}
 .quiet .screen:has([data-a=saveex]) {padding-bottom:120px}
+
+/* ===== MATCH DEVICE on Linux: GNOME / Adwaita look, the system font and the system accent ===== */
+.screen.material.gnome{
+  --bg:light-dark(#fafafb,#242424);--side:light-dark(#ebebed,#303030);--s1:light-dark(#ffffff,#383838);--s2:light-dark(#f2f2f3,#2e2e2e);--s3:light-dark(#e6e6e8,#3d3d3d);
+  --line:light-dark(#0000001a,#ffffff14);--line2:light-dark(#00000026,#ffffff26);
+  --t1:light-dark(#241f31,#ffffff);--t2:light-dark(#4d4a58,#d6d6d9);--t3:light-dark(#6b6a74,#a8a8ae);
+  --r:12px;--rs:8px;--sh:0 0 0 1px light-dark(#0000000f,#0000004d),0 1px 3px light-dark(#0000001a,#0000004d);--sh2:0 8px 28px light-dark(#0000002e,#000000a0);
+  font-family:var(--devfont,system-ui),"Cantarell","Adwaita Sans","Inter",system-ui,sans-serif;letter-spacing:0}
+.screen.material.gnome *{font-family:inherit}
+.screen.material.gnome .gbtn,.screen.material.gnome .chip,.screen.material.gnome input,.screen.material.gnome select,.screen.material.gnome textarea{border-radius:8px}
+.screen.material.gnome .gbtn.pro,.screen.material.gnome .fab{border-radius:8px}
+.screen.material.gnome .fab{background:var(--p);color:#fff}
+.screen.material.gnome .bar{background:var(--side);border-bottom:1px solid var(--line);min-height:48px}
+.screen.material.gnome .tabs .ms,.screen.material.gnome .sitem{border-radius:8px}
+.screen.material.gnome .tabs button[aria-pressed=true] .ms{background:color-mix(in srgb,var(--p) 16%,transparent)}
+.screen.material.gnome .card{box-shadow:var(--sh);border-color:transparent}
+
+/* POLISH 3: Settings text is clearer (names stronger, hints readable, section titles solid) */
+.screen .setgroup .st{color:var(--t1);font-weight:600}
+.screen .setgroup .sd{color:var(--t2);font-size:13px;line-height:1.4}
+.screen .sec{color:var(--t2);font-weight:650}
+.screen .setgroup .setrow select,.screen .setgroup .setrow input{color:var(--t1)}
+.screen .lk-d,.screen .lk-style small{color:var(--t2)}
+.screen .lk-lab{color:var(--t1);font-weight:650}
+
+.screen.material:not(.wide) .bar:has(.baracts>*:nth-child(4)) h3{display:none}
+.screen.material:not(.wide) .bar:has(.baracts>*:nth-child(4)) .baracts{flex:1;justify-content:flex-end}
 
 </style>
 <meta name="theme-color" content="#050611"><link rel="apple-touch-icon" href="data:image/png;base64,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"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Owestar"></head><body>
@@ -5136,7 +5163,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const ms = (n, size) => { const ic = ICONS[n] || ICONS[n.replace(/_o$/, '')] || ICONS.receipt_long; return `<span class="ms" aria-hidden="true"${size ? ` style="font-size:${size}px"` : ''}><svg viewBox="${ic[0]}" fill="currentColor">${ic[1]}</svg></span>`; };
 const DESK = window.owestarDesktop || null;
-const PLATFORM = DESK ? DESK.platform : (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? 'darwin' : /Win/.test(navigator.userAgent) ? 'win32' : 'other');
+const PLATFORM = DESK ? DESK.platform : (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? 'darwin' : /Win/.test(navigator.userAgent) ? 'win32' : (/Linux|X11/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) ? 'linux' : 'other');
 const ACCENTS = [
   ['Ocean', '#2F6BFF', '#40A6FF', '#7B48F0', '#5AC8FA', '#BF5AF2', '#30D158'],
   ['Sunset', '#E8562F', '#FF9A3D', '#FF4F7A', '#FFB86B', '#FF6FA3', '#FFD36B'],
@@ -5318,6 +5345,16 @@ const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: '
 const sdate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const rel = t => { const d = Math.round((Date.now() - t) / day); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : sdate(t); };
 const catOf = k => CATS[k] || (S.customCats.find(c => c.key === k)) || CATS.general;
+// What this device looks like (accent colour and system font), asked of the desktop app or the browser. Used by Match device.
+const DEV = { accent: '', font: '', dark: null };
+async function deviceSync() {
+  let n = { accent: '', font: '' };
+  try {
+    if (DESK && DESK.deviceLook) n = await DESK.deviceLook();
+    else { const el = document.createElement('i'); el.style.cssText = 'color:AccentColor;position:fixed;opacity:0'; document.body.appendChild(el); const c = getComputedStyle(el).color; el.remove(); const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(c); if (m && CSS.supports('color', 'AccentColor')) n.accent = '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join(''); }
+  } catch (e) { /* keep the defaults */ }
+  if ((n.accent || '') !== DEV.accent || (n.font || '') !== DEV.font) { DEV.accent = n.accent || ''; DEV.font = n.font || ''; if (S.settings.style === 'auto' && typeof render === 'function') render(); }
+}
 const isApple = () => S.settings.style === 'glass' || (S.settings.style === 'auto' && PLATFORM === 'darwin');
 const isSoft = () => S.settings.style === 'soft' || S.settings.style === 'quiet';
 const isQuiet = () => S.settings.style === 'quiet';
@@ -5914,8 +5951,9 @@ function quickModal() {
 function applyTheme() {
   const st = S.settings, a = ACCENTS[st.accent];
   const dark = st.mode === 'dark' || (st.mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  app.className = 'screen ' + (isSoft() ? 'soft' + (isQuiet() ? ' quiet' : '') : isApple() ? 'glass' : 'material') + (wide() ? ' wide' : '') + (isSoft() && wide() && route.v !== 'welcome' ? ' topnav' : '') + (DESK && PLATFORM === 'darwin' ? ' macwin' : '') + (app.classList.contains('scrolled') ? ' scrolled' : '');
-  app.style.cssText = `--p:${isQuiet() && st.accent === 6 ? (dark ? '#A58CF5' : '#5E43C8') : a[1]};--g1:${a[2]};--g2:${a[3]};--b1:${a[4]};--b2:${a[5]};--b3:${a[6]};color-scheme:${dark ? 'dark' : 'light'}`;
+  const sysAcc = st.style === 'auto' && st.accent === 6 ? (DEV.accent || (PLATFORM === 'linux' ? '#3584e4' : '')) : '';
+  app.className = 'screen ' + (isSoft() ? 'soft' + (isQuiet() ? ' quiet' : '') : isApple() ? 'glass' : 'material' + (S.settings.style === 'auto' && PLATFORM === 'linux' ? ' gnome' : '')) + (wide() ? ' wide' : '') + (isSoft() && wide() && route.v !== 'welcome' ? ' topnav' : '') + (DESK && PLATFORM === 'darwin' ? ' macwin' : '') + (app.classList.contains('scrolled') ? ' scrolled' : '');
+  app.style.cssText = `--p:${isQuiet() && st.accent === 6 ? (dark ? '#A58CF5' : '#5E43C8') : (st.style === 'auto' && st.accent === 6 && DEV.accent ? DEV.accent : (st.style === 'auto' && st.accent === 6 && PLATFORM === 'linux' ? '#3584e4' : a[1]))};${st.style === 'auto' && DEV.font ? `--devfont:"${DEV.font.replace(/["\\;]/g, '')}",system-ui;` : ''}--g1:${sysAcc ? 'color-mix(in srgb,' + sysAcc + ' 72%,#fff)' : a[2]};--g2:${sysAcc ? 'color-mix(in srgb,' + sysAcc + ' 78%,#000)' : a[3]};--b1:${a[4]};--b2:${a[5]};--b3:${a[6]};color-scheme:${dark ? 'dark' : 'light'}`;
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 }
 // The soft look on wide windows: a calm header with the Owestar mark, search and your account, and tabs underneath.
@@ -6408,7 +6446,9 @@ document.addEventListener('keydown', ev => {
 });
 let rz = 0, lastWide = wide();
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (wide() !== lastWide) { lastWide = wide(); render(); } }, 120); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.mode === 'auto') render(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.mode === 'auto') render(); deviceSync(); });
+window.addEventListener('focus', () => deviceSync());
+setTimeout(deviceSync, 50);
 if (DESK && DESK.onMenu) DESK.onMenu(cmd => { if (cmd === 'quick') { modal = { kind: 'quick', text: '' }; render(); } else if (cmd === 'scan') startScan(); else if (cmd === 'settings') go({ v: 'settings' }); else if (cmd === 'friend') openFriendForm(null); else if (cmd === 'new') { if (G()) openAdd(G()); else pickGroup('Add an expense to…', x => openAdd(x)); } });
 
 function shrinkImage(src, max) {
@@ -7376,7 +7416,7 @@ function sendProfile(c, force) {
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
 // The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
-const WEB_VERSION = '1.4.0';
+const WEB_VERSION = '1.4.1';
 const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
@@ -11221,14 +11261,14 @@ function lookMini(k) {
 }
 function appearanceCard() {
   const st = S.settings, tier = i => (i >= 7 ? 'max' : i !== 6 ? 'pro' : 'free');
-  const styles = [['quiet', 'Quiet', 'Calm and structured'], ['soft', 'Soft', 'Lilac and pastel'], ['auto', 'Match device', 'Apple or Material'], ['glass', 'Liquid Glass', 'Frosted and luminous'], ['material', 'Material', 'Bold and tactile']];
+  const styles = [['quiet', 'Quiet', 'Calm and structured'], ['soft', 'Soft', 'Lilac and pastel'], ['auto', 'Match device', PLATFORM === 'darwin' ? 'Looks like macOS' : PLATFORM === 'linux' ? 'Looks like GNOME' : 'Your device\'s look'], ['glass', 'Liquid Glass', 'Frosted and luminous'], ['material', 'Material', 'Bold and tactile']];
   const modes = [['auto', 'Auto', 'brightness_auto', 'desktop_windows'], ['light', 'Light', 'light_mode', 'sunny'], ['dark', 'Dark', 'dark_mode', 'dark_mode']];
   return `<div class="sec">Appearance</div>
   <div class="card setgroup lookcard">
     <div class="lk-head"><div class="lk-t">Make it yours</div><div class="lk-d">Pick a look, a colour and a mode. Changes show instantly.</div></div>
     <div class="lk-sec"><div class="lk-lab">Look</div>
       <div class="lk-styles" role="group" aria-label="Style">${styles.map(([k, l, d]) => `<button class="lk-style${st.style === k ? ' on' : ''}" data-a="style" data-s="${k}" aria-pressed="${st.style === k}">${lookMini(k)}<b>${l}</b><small>${d}</small></button>`).join('')}</div></div>
-    <div class="lk-sec"><div class="lk-lab">Colour <span class="lk-cur">${ACCENTS[st.accent][0]}</span></div>
+    <div class="lk-sec"><div class="lk-lab">Colour <span class="lk-cur">${st.style === 'auto' && st.accent === 6 ? 'From your device' : ACCENTS[st.accent][0]}</span></div>
       <div class="lk-sw" role="group" aria-label="Theme">${ACCENTS.map((a, i) => { const t = tier(i); return `<button class="lk-sw1 ${t}${st.accent === i ? ' on' : ''}" data-a="accent" data-i="${i}" aria-pressed="${st.accent === i}" aria-label="${a[0]} theme" title="${a[0]}"><span class="lk-dot" style="background:linear-gradient(135deg,${a[2]},${a[1]} 60%,${a[3]})">${st.accent === i ? ms('check', 18) : ''}</span><span class="lk-nm">${a[0]}</span>${t === 'free' ? '' : `<span class="lk-tag ${t}">${t === 'max' ? 'Max' : 'Pro'}</span>`}</button>`; }).join('')}</div></div>
     <div class="lk-sec"><div class="lk-lab">Light or dark</div>
       <div class="lk-modes" role="group" aria-label="Appearance">${modes.map(([k, l, ic, fb]) => `<button class="lk-mode lk-m-${k}${st.mode === k ? ' on' : ''}" data-a="mode" data-m="${k}" aria-pressed="${st.mode === k}"><span class="lk-mp"></span>${lookIcon(ic, fb)}<b>${l}</b></button>`).join('')}</div></div>

@@ -5,7 +5,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const ms = (n, size) => { const ic = ICONS[n] || ICONS[n.replace(/_o$/, '')] || ICONS.receipt_long; return `<span class="ms" aria-hidden="true"${size ? ` style="font-size:${size}px"` : ''}><svg viewBox="${ic[0]}" fill="currentColor">${ic[1]}</svg></span>`; };
 const DESK = window.owestarDesktop || null;
-const PLATFORM = DESK ? DESK.platform : (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? 'darwin' : /Win/.test(navigator.userAgent) ? 'win32' : 'other');
+const PLATFORM = DESK ? DESK.platform : (/Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? 'darwin' : /Win/.test(navigator.userAgent) ? 'win32' : (/Linux|X11/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) ? 'linux' : 'other');
 const ACCENTS = [
   ['Ocean', '#2F6BFF', '#40A6FF', '#7B48F0', '#5AC8FA', '#BF5AF2', '#30D158'],
   ['Sunset', '#E8562F', '#FF9A3D', '#FF4F7A', '#FFB86B', '#FF6FA3', '#FFD36B'],
@@ -187,6 +187,16 @@ const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: '
 const sdate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const rel = t => { const d = Math.round((Date.now() - t) / day); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : sdate(t); };
 const catOf = k => CATS[k] || (S.customCats.find(c => c.key === k)) || CATS.general;
+// What this device looks like (accent colour and system font), asked of the desktop app or the browser. Used by Match device.
+const DEV = { accent: '', font: '', dark: null };
+async function deviceSync() {
+  let n = { accent: '', font: '' };
+  try {
+    if (DESK && DESK.deviceLook) n = await DESK.deviceLook();
+    else { const el = document.createElement('i'); el.style.cssText = 'color:AccentColor;position:fixed;opacity:0'; document.body.appendChild(el); const c = getComputedStyle(el).color; el.remove(); const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(c); if (m && CSS.supports('color', 'AccentColor')) n.accent = '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join(''); }
+  } catch (e) { /* keep the defaults */ }
+  if ((n.accent || '') !== DEV.accent || (n.font || '') !== DEV.font) { DEV.accent = n.accent || ''; DEV.font = n.font || ''; if (S.settings.style === 'auto' && typeof render === 'function') render(); }
+}
 const isApple = () => S.settings.style === 'glass' || (S.settings.style === 'auto' && PLATFORM === 'darwin');
 const isSoft = () => S.settings.style === 'soft' || S.settings.style === 'quiet';
 const isQuiet = () => S.settings.style === 'quiet';
@@ -783,8 +793,9 @@ function quickModal() {
 function applyTheme() {
   const st = S.settings, a = ACCENTS[st.accent];
   const dark = st.mode === 'dark' || (st.mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  app.className = 'screen ' + (isSoft() ? 'soft' + (isQuiet() ? ' quiet' : '') : isApple() ? 'glass' : 'material') + (wide() ? ' wide' : '') + (isSoft() && wide() && route.v !== 'welcome' ? ' topnav' : '') + (DESK && PLATFORM === 'darwin' ? ' macwin' : '') + (app.classList.contains('scrolled') ? ' scrolled' : '');
-  app.style.cssText = `--p:${isQuiet() && st.accent === 6 ? (dark ? '#A58CF5' : '#5E43C8') : a[1]};--g1:${a[2]};--g2:${a[3]};--b1:${a[4]};--b2:${a[5]};--b3:${a[6]};color-scheme:${dark ? 'dark' : 'light'}`;
+  const sysAcc = st.style === 'auto' && st.accent === 6 ? (DEV.accent || (PLATFORM === 'linux' ? '#3584e4' : '')) : '';
+  app.className = 'screen ' + (isSoft() ? 'soft' + (isQuiet() ? ' quiet' : '') : isApple() ? 'glass' : 'material' + (S.settings.style === 'auto' && PLATFORM === 'linux' ? ' gnome' : '')) + (wide() ? ' wide' : '') + (isSoft() && wide() && route.v !== 'welcome' ? ' topnav' : '') + (DESK && PLATFORM === 'darwin' ? ' macwin' : '') + (app.classList.contains('scrolled') ? ' scrolled' : '');
+  app.style.cssText = `--p:${isQuiet() && st.accent === 6 ? (dark ? '#A58CF5' : '#5E43C8') : (st.style === 'auto' && st.accent === 6 && DEV.accent ? DEV.accent : (st.style === 'auto' && st.accent === 6 && PLATFORM === 'linux' ? '#3584e4' : a[1]))};${st.style === 'auto' && DEV.font ? `--devfont:"${DEV.font.replace(/["\\;]/g, '')}",system-ui;` : ''}--g1:${sysAcc ? 'color-mix(in srgb,' + sysAcc + ' 72%,#fff)' : a[2]};--g2:${sysAcc ? 'color-mix(in srgb,' + sysAcc + ' 78%,#000)' : a[3]};--b1:${a[4]};--b2:${a[5]};--b3:${a[6]};color-scheme:${dark ? 'dark' : 'light'}`;
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 }
 // The soft look on wide windows: a calm header with the Owestar mark, search and your account, and tabs underneath.
@@ -1277,7 +1288,9 @@ document.addEventListener('keydown', ev => {
 });
 let rz = 0, lastWide = wide();
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (wide() !== lastWide) { lastWide = wide(); render(); } }, 120); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.mode === 'auto') render(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.mode === 'auto') render(); deviceSync(); });
+window.addEventListener('focus', () => deviceSync());
+setTimeout(deviceSync, 50);
 if (DESK && DESK.onMenu) DESK.onMenu(cmd => { if (cmd === 'quick') { modal = { kind: 'quick', text: '' }; render(); } else if (cmd === 'scan') startScan(); else if (cmd === 'settings') go({ v: 'settings' }); else if (cmd === 'friend') openFriendForm(null); else if (cmd === 'new') { if (G()) openAdd(G()); else pickGroup('Add an expense to…', x => openAdd(x)); } });
 
 function shrinkImage(src, max) {

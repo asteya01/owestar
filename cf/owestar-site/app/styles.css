@@ -982,7 +982,7 @@ mark{background:#ffd76a;color:#1c1300;border-radius:3px;padding:0 1px}
   --bg:light-dark(#FAFAF8,#0E0E10);--side:light-dark(#F4F3F0,#131316);
   --s1:light-dark(#FFFFFF,#16161A);--s2:light-dark(#F3F2EF,#1D1D21);--s3:light-dark(#EAE9E5,#26262B);
   --line:light-dark(#ECEAE6,#232328);--line2:light-dark(#DDDBD6,#2E2E34);
-  --t1:light-dark(#141317,#F3F2EF);--t2:light-dark(#5D5A62,#A4A1A9);--t3:light-dark(#97949B,#6C6970);
+  --t1:light-dark(#141317,#F3F2EF);--t2:light-dark(#4F4C55,#B9B6BE);--t3:light-dark(#7C7982,#8A8790);
   --p-ink:light-dark(color-mix(in srgb,var(--p) 82%,#000),color-mix(in srgb,var(--p) 70%,#fff));--p-soft:color-mix(in srgb,var(--p) 9%,var(--s1));
   --pos:light-dark(#16794A,#55C48F);--neg:light-dark(#B4471B,#EE8C5E);--danger:light-dark(#B42318,#F97066);
   --lav:var(--s2);--lav2:var(--p-soft);--lav3:var(--line2);--lavink:var(--p-ink);
@@ -1966,3 +1966,30 @@ html.calm .fxrip,html.calm .fxglow{display:none}
 /* POLISH 2: Pip button smaller, clear of FABs; form scroll room */
 @media(max-width:700px){#pipfab:not(.notab){width:46px;height:46px;right:12px;bottom:calc(150px + var(--sab,0px));opacity:.92}}
 .quiet .screen:has([data-a=saveex]) {padding-bottom:120px}
+
+/* ===== MATCH DEVICE on Linux: GNOME / Adwaita look, the system font and the system accent ===== */
+.screen.material.gnome{
+  --bg:light-dark(#fafafb,#242424);--side:light-dark(#ebebed,#303030);--s1:light-dark(#ffffff,#383838);--s2:light-dark(#f2f2f3,#2e2e2e);--s3:light-dark(#e6e6e8,#3d3d3d);
+  --line:light-dark(#0000001a,#ffffff14);--line2:light-dark(#00000026,#ffffff26);
+  --t1:light-dark(#241f31,#ffffff);--t2:light-dark(#4d4a58,#d6d6d9);--t3:light-dark(#6b6a74,#a8a8ae);
+  --r:12px;--rs:8px;--sh:0 0 0 1px light-dark(#0000000f,#0000004d),0 1px 3px light-dark(#0000001a,#0000004d);--sh2:0 8px 28px light-dark(#0000002e,#000000a0);
+  font-family:var(--devfont,system-ui),"Cantarell","Adwaita Sans","Inter",system-ui,sans-serif;letter-spacing:0}
+.screen.material.gnome *{font-family:inherit}
+.screen.material.gnome .gbtn,.screen.material.gnome .chip,.screen.material.gnome input,.screen.material.gnome select,.screen.material.gnome textarea{border-radius:8px}
+.screen.material.gnome .gbtn.pro,.screen.material.gnome .fab{border-radius:8px}
+.screen.material.gnome .fab{background:var(--p);color:#fff}
+.screen.material.gnome .bar{background:var(--side);border-bottom:1px solid var(--line);min-height:48px}
+.screen.material.gnome .tabs .ms,.screen.material.gnome .sitem{border-radius:8px}
+.screen.material.gnome .tabs button[aria-pressed=true] .ms{background:color-mix(in srgb,var(--p) 16%,transparent)}
+.screen.material.gnome .card{box-shadow:var(--sh);border-color:transparent}
+
+/* POLISH 3: Settings text is clearer (names stronger, hints readable, section titles solid) */
+.screen .setgroup .st{color:var(--t1);font-weight:600}
+.screen .setgroup .sd{color:var(--t2);font-size:13px;line-height:1.4}
+.screen .sec{color:var(--t2);font-weight:650}
+.screen .setgroup .setrow select,.screen .setgroup .setrow input{color:var(--t1)}
+.screen .lk-d,.screen .lk-style small{color:var(--t2)}
+.screen .lk-lab{color:var(--t1);font-weight:650}
+
+.screen.material:not(.wide) .bar:has(.baracts>*:nth-child(4)) h3{display:none}
+.screen.material:not(.wide) .bar:has(.baracts>*:nth-child(4)) .baracts{flex:1;justify-content:flex-end}
