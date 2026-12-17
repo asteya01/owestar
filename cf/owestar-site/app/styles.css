@@ -2007,3 +2007,21 @@ html.calm .fxrip,html.calm .fxglow{display:none}
 html.store [data-a=probuy],html.store [data-a=proupgrade],html.store [data-a=proportal],html.store .propricing,html.store .pricetoggle{display:none!important}
 .quiet .orow .oact .gbtn{padding:0 12px;font-size:13px}
 .quiet .orow .oact{gap:6px}
+
+/* In-app checkout */
+#ckover{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(10,10,14,.55);backdrop-filter:blur(8px);animation:qfade .2s both}
+.ckpanel{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;background:light-dark(#fff,#17171b);color:var(--t1,inherit);border-radius:20px;padding:22px 20px 18px;box-shadow:0 30px 80px #0006;animation:qpop .35s cubic-bezier(.22,1.28,.36,1) both}
+.ckx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.ckhead{display:flex;gap:12px;align-items:center;margin:2px 28px 16px 0}
+.ckbadge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8A55FC,#4DA8FE)}
+.ckt{font-weight:700;font-size:18px}.cks{font-size:13px;color:var(--t2)}
+.ckmount{min-height:140px;margin-bottom:12px}
+.ckerr{color:#B4471B;font-size:13px;margin:0 0 10px}
+.ckpay{width:100%;height:48px;font-size:16px;border-radius:14px}
+.cknote{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;color:var(--t3);margin-top:12px;text-align:center}
+
+.pbadge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:650;color:var(--t2);background:light-dark(#0000000d,#ffffff14);vertical-align:1px}
+.pbadge.on{color:#16794A;background:light-dark(#16794A1a,#16794A33)}.pbadge.off{color:#B4471B;background:light-dark(#B4471B1a,#B4471B33)}
+.permdeny{margin-top:4px;color:var(--t3)}
+.ckpanel .ckpay{display:block;background:linear-gradient(135deg,#6B4FE0,#5E43C8);color:#fff;border:0;font:inherit;font-weight:650;cursor:pointer;transition:transform .15s,opacity .15s}
+.ckpanel .ckpay:active{transform:scale(.98)}.ckpanel .ckpay:disabled{opacity:.6;cursor:default}

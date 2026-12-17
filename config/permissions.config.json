@@ -1,0 +1,67 @@
+{
+  "_help": "Edit the text in this file and nothing else. 'why' is shown inside the app before the system asks. 'ios' and 'android' are the exact sentences the App Store and Google Play show and review, so keep them specific: say what the feature does, what is read, and that it stays on the device. Then run: npm run permissions:apply",
+  "app": { "name": "Owestar", "privacyUrl": "https://owestar.asteya.workers.dev/privacy.html", "supportEmail": "hello@owestar.app" },
+  "permissions": {
+    "camera": {
+      "title": "Camera",
+      "icon": "photo_camera",
+      "required": false,
+      "why": "Scan a receipt to add an expense in seconds. The photo is read on your device and is never uploaded.",
+      "ios": "Owestar uses the camera when you tap Scan a bill, so you can photograph a receipt and have the total and items read for you. Photos are processed on your device and are not uploaded or stored on our servers.",
+      "android": "Owestar uses the camera when you tap Scan a bill to photograph a receipt and read its total. The photo is processed on your device and never leaves it.",
+      "ifDenied": "You can still type any expense by hand."
+    },
+    "photos": {
+      "title": "Photos",
+      "icon": "image",
+      "required": false,
+      "why": "Pick a receipt or a profile picture from your library. Owestar only sees the photos you choose.",
+      "ios": "Owestar asks for access to your photo library only when you choose to attach a receipt photo or set a profile picture. Only the photo you pick is used, and it stays on your device.",
+      "android": "Owestar lets you pick a receipt photo or profile picture from your gallery. Only the photo you choose is read, and it stays on your device.",
+      "ifDenied": "You can still take a new photo with the camera or skip the picture."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "icon": "notifications",
+      "required": false,
+      "why": "Get a nudge when a bill is due, when a friend adds an expense to a shared group, or when someone pays you back.",
+      "ios": "Owestar sends notifications for bill due dates, new expenses in groups you share, and payments recorded by friends. You can turn them off at any time in Settings.",
+      "android": "Owestar sends notifications for bill due dates, new expenses in your shared groups, and payments recorded by friends. You can turn them off at any time.",
+      "ifDenied": "Nothing is lost. Open Owestar to see what is due."
+    },
+    "faceid": {
+      "title": "Face ID and fingerprint",
+      "icon": "lock",
+      "required": false,
+      "why": "Lock Owestar with your face or fingerprint so only you can see your balances.",
+      "ios": "Owestar uses Face ID to unlock the app when you turn on App lock, so only you can open your balances. Your face data is handled by iOS and is never available to Owestar.",
+      "android": "Owestar uses your fingerprint or face unlock to open the app when you turn on App lock. Biometric data is handled by Android and is never available to Owestar.",
+      "ifDenied": "You can use a PIN instead."
+    },
+    "contacts": {
+      "title": "Contacts",
+      "icon": "contacts",
+      "required": false,
+      "why": "Pick friends from your contacts instead of typing their names. Contacts are never uploaded.",
+      "ios": "Owestar asks for access to your contacts only when you tap Add from contacts, so you can pick a friend to split with. Contacts are read on your device and are not uploaded or shared.",
+      "android": "Owestar reads your contacts only when you tap Add from contacts, so you can pick a friend to split with. Contacts stay on your device and are not uploaded.",
+      "ifDenied": "You can add friends by typing a name or sharing an invite link."
+    },
+    "internet": {
+      "title": "Internet",
+      "icon": "wifi",
+      "required": true,
+      "why": "Syncs shared groups and chat between you and your friends. Everything is end-to-end encrypted. Owestar also works offline.",
+      "ios": "",
+      "android": "Owestar uses the internet to sync shared groups and encrypted chat with your friends and to check your plan. It also works offline.",
+      "ifDenied": "Owestar keeps working on this device and syncs when you are back online."
+    }
+  },
+  "dataSafety": {
+    "collected": ["Email address (only if you sign in)", "Purchase status (plan)"],
+    "sold": false,
+    "shared": false,
+    "encryptedInTransit": true,
+    "deletion": "Settings > Delete my account and data erases your cloud data and this device."
+  }
+}

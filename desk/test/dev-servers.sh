@@ -11,7 +11,7 @@ pgrep -f mock_oauth.py >/dev/null || (nohup python3 "$T/mock_oauth.py" >/dev/nul
 if ! up http://localhost:8787/meta; then
   cd "$ROOT/owestar-server" && [ -d node_modules ] || npm install --silent
   cd "$ROOT/owestar-server" && nohup npx wrangler dev --port 8787 --var STRIPE_SECRET:sk_test_local --var STRIPE_WEBHOOK_SECRET:whsec_local \
-    --var STRIPE_API:http://127.0.0.1:8811 --var STRIPE_PRICE_PRO:price_pro --var STRIPE_PRICE_MAX:price_max --var STRIPE_PORTAL_CONFIG:bpc_1 \
+    --var STRIPE_API:http://127.0.0.1:8811 --var STRIPE_PUBLISHABLE:pk_test_local --var STRIPE_PRICE_PRO:price_pro --var STRIPE_PRICE_MAX:price_max --var STRIPE_PORTAL_CONFIG:bpc_1 \
     --var SITE_URL:http://localhost:8790 --var AUTH_SECRET:testsecret123 --var GOOGLE_CLIENT_ID:gid --var GOOGLE_CLIENT_SECRET:gs \
     --var AUTH_TOKEN_URL:http://127.0.0.1:8813/token --var APPLE_CLIENT_ID:com.owestar.web --var APPLE_TEAM_ID:TEAM1 --var APPLE_KEY_ID:KID123 \
     --var "APPLE_PRIVATE_KEY:$(awk 'BEGIN{ORS="\\n"}1' /tmp/t/k.p8)" > /tmp/t/wd8787.log 2>&1 &

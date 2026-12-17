@@ -299,3 +299,14 @@ owestar-premium.html, owestar-app.html), and `desk/pub/` holds the artifact form
   phone (390×844), light and dark → check the website if touched (`landing_test.py`).
 - Write user-facing copy in Owestar's voice: short, warm, specific. Sentence case, no jargon.
 - Tell the owner plainly what changed and what (if anything) they need to do.
+
+## Monorepo, phone apps and editing (v1.6.0)
+
+Open `Owestar.code-workspace` in VS Code. Guides: `README-VSCODE.md`, `docs/EDIT-GUIDE.md` (how the owner changes things), `docs/STORE-LAUNCH.md`.
+
+- `packages/core` (`@owestar/core`, TypeScript, vitest `npm test`, 17 checks): money (`parseAmount`, `divide`), `shares`, `balances`/`settleUp`, insights/CSV, `config.ts` (**brand, plans, prices, Pip wording, onboarding: the owner's edit-me file**), `pip.ts` (Pip brain port), `permissions.ts` (reads `config/permissions.config.json`), `billing.ts` (BillingProvider), `theme.ts`.
+- `packages/mobile` (`@owestar/mobile`, React Native screens shared by both phones): zustand store persisted in AsyncStorage, Reanimated press/rise/count-up, haptics only on real changes, Face ID/fingerprint lock, privacy cover, permission center, Pip chat, Owe & pay with Venmo/PayPal/Cash App links, Insights (svg bars), paywall using `billing/revenuecat.ts`.
+- `apps/ios`, `apps/android` (Expo): `app.config.js` calls `scripts/appconfig.js`, which injects iOS usage strings and Android permissions from `config/permissions.config.json`. Check: `cd apps/ios && npx expo export --platform ios` (also android). `npm run doctor`, `npm run permissions:apply`.
+- **Payments:** laptop/web = in-app Stripe card form (`desk/app/checkout.js`, server `GET /pro/config`, `POST /pro/intent`, secret `STRIPE_PUBLISHABLE` set by `payments-setup.mjs`; `S.settings.hostedCheckout` forces the old hosted page; fallback automatically when config missing, in previews and store builds). Phones = App Store / Google Play billing through RevenueCat (store rules forbid cards for in-app subscriptions). Tests: `checkout_test.py` (13), `pay_server.py` (32), `pay_app.py` (25).
+- **Permissions text:** single source `config/permissions.config.json`; `desk/tools/sync_permissions.py` validates it and writes `desk/app/perms.data.js` (run by every web builder); `desk/app/perms.js` is Settings > Permissions.
+- Not verified on real hardware: phone apps were only bundled (expo export) and type-checked; no simulator here.

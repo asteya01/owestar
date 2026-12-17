@@ -1,0 +1,16 @@
+{
+  "name": "owestar-workspace",
+  "private": true,
+  "version": "1.6.0",
+  "description": "Owestar: desktop (desk/), iPhone (apps/ios) and Android (apps/android), sharing packages/core and packages/mobile.",
+  "workspaces": ["packages/*", "apps/ios", "apps/android"],
+  "scripts": {
+    "ios": "npm run start --workspace apps/ios",
+    "android": "npm run start --workspace apps/android",
+    "desktop": "cd desk && npm start",
+    "test": "npm test --workspace packages/core",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "permissions:apply": "python3 desk/tools/sync_permissions.py && node scripts/check-permissions.mjs",
+    "doctor": "node scripts/doctor.mjs"
+  }
+}

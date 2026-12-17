@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Run iPhone app", "type": "shell", "command": "npm run ios", "group": "build", "presentation": { "panel": "dedicated" }, "problemMatcher": [] },
+    { "label": "Run Android app", "type": "shell", "command": "npm run android", "group": "build", "presentation": { "panel": "dedicated" }, "problemMatcher": [] },
+    { "label": "Run desktop app", "type": "shell", "command": "npm run desktop", "presentation": { "panel": "dedicated" }, "problemMatcher": [] },
+    { "label": "Check my computer is ready", "type": "shell", "command": "npm run doctor", "problemMatcher": [] },
+    { "label": "Apply permission wording", "type": "shell", "command": "npm run permissions:apply", "problemMatcher": [] },
+    { "label": "Run the tests", "type": "shell", "command": "npm test && npm run typecheck", "problemMatcher": [] },
+    { "label": "Rebuild the web app and website", "type": "shell", "command": "python3 desk/web/build_web.py && python3 cf/build/build.py", "problemMatcher": [] }
+  ]
+}

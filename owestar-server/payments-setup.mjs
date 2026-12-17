@@ -14,10 +14,12 @@ if (!/^https?:\/\//.test(server)) { console.error('Usage: node payments-setup.mj
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 let key = process.env.STRIPE_KEY || '';
+let pub = process.env.STRIPE_PUBLISHABLE || '';
 if (!key) {
   console.log('\nPaste your Stripe secret key. Find it at dashboard.stripe.com > Developers > API keys.');
   console.log('Use the TEST key (sk_test_…) first: test purchases with card 4242 4242 4242 4242. Swap to sk_live_… when you launch.');
   key = (await rl.question('Stripe secret key: ')).trim();
+  pub = (await rl.question('Stripe publishable key (starts with pk_test_ or pk_live_, this one is public): ')).trim();
 }
 rl.close();
 if (!/^(sk|rk)_(test|live)_/.test(key)) { console.error('That doesn’t look like a Stripe secret key (it starts with sk_test_ or sk_live_).'); process.exit(1); }
@@ -61,7 +63,7 @@ try {
   });
   console.log('  ✓ "Manage or cancel" page, with switching between Pro and Max');
 
-  const secrets = { STRIPE_SECRET: key, STRIPE_WEBHOOK_SECRET: hook.secret, STRIPE_PRICE_PRO: pro.id, STRIPE_PRICE_MAX: max.id, STRIPE_PORTAL_CONFIG: portal.id };
+  const secrets = { STRIPE_SECRET: key, STRIPE_WEBHOOK_SECRET: hook.secret, STRIPE_PRICE_PRO: pro.id, STRIPE_PRICE_MAX: max.id, STRIPE_PORTAL_CONFIG: portal.id, ...(/^pk_(test|live)_/.test(pub) ? { STRIPE_PUBLISHABLE: pub } : {}) };
   console.log('\nStoring them on your server as encrypted secrets…');
   for (const [name, value] of Object.entries(secrets)) {
     if (DRY) { console.log(`  DRY ${name}=${name === 'STRIPE_SECRET' || name === 'STRIPE_WEBHOOK_SECRET' ? value.slice(0, 8) + '…' : value}`); continue; }

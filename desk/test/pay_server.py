@@ -54,4 +54,15 @@ s,j=req(f'/pro/status?id={C}'); ok(j['max'] and j['pro'],'status says Max after 
 hook({'id':'evt_u2_'+RUN,'type':'customer.subscription.updated','data':{'object':{'id':'sub_C'+RUN,'customer':'cus_C'+RUN,'status':'active','current_period_end':now+365*86400,'metadata':{'acct':C},'items':{'data':[{'price':{'id':'price_max'}}]}}}})
 s,j=req(f'/pro/status?id={C}'); ok(j['plan']=='max','Stripe confirming the Max price keeps Max')
 s,j=req('/pro/upgrade',{'id':secrets.token_hex(16)}); ok(s==404,'no upgrade without a subscription')
+# in-app checkout (no redirect): config, intent, and the subscription that the webhook later activates
+s,j=req('/pro/config'); ok(s==200 and j['publishableKey']=='pk_test_local' and j['ready'],'public key is served for the in-app card form')
+D=secrets.token_hex(16)
+s,j=req('/pro/intent',{'id':'bad'}); ok(s==400,'intent rejects bad ids')
+s,j=req('/pro/intent',{'id':D,'plan':'max'}); ok(s==200 and j['clientSecret'] and j['subscription']=='sub_test_1' and j['plan']=='max' and j['trialDays']==7,'intent creates an incomplete subscription with a client secret and a 7-day trial')
+calls=[json.loads(l) for l in open('/tmp/t/stripe/calls.jsonl').read().strip().split('\n')]
+sc=[c for c in calls if c['path']=='/v1/subscriptions'][-1]['form']
+ok(sc.get('payment_behavior')=='default_incomplete' and sc.get('items[0][price]')=='price_max' and sc.get('metadata[acct]')==D and sc.get('metadata[plan]')=='max','subscription uses the Max price and carries the account in metadata')
+hook({'id':'evt_in1_'+RUN,'type':'customer.subscription.updated','data':{'object':{'id':'sub_test_1','customer':'cus_test_1','status':'trialing','trial_end':now+7*86400,'metadata':{'acct':D},'items':{'data':[{'price':{'id':'price_max'}}]}}}})
+s,j=req(f'/pro/status?id={D}'); ok(j['pro'] and j['max'] and j['status']=='trialing','the webhook activates the in-app purchase as Max (trial)')
+s,j=req('/pro/intent',{'id':D,'plan':'pro'}); ok(s==409,'an active member is not asked to pay again')
 print(f'{sum(R)}/{len(R)} passed')

@@ -68,6 +68,29 @@ export async function handlePro(req, env, url) {
     if (!e) return json({ error: 'unknown_license' }, 404);
     return json({ id: e.acct, ...view(e) });
   }
+  if (path === 'config' && req.method === 'GET') {            // public key for the in-app card form (safe to share)
+    return json({ publishableKey: env.STRIPE_PUBLISHABLE || null, ready: !!(env.STRIPE_SECRET && env.STRIPE_PUBLISHABLE) });
+  }
+  if (path === 'intent' && req.method === 'POST') {           // in-app checkout: makes the subscription and hands back what the card form needs. No redirect.
+    if (!env.STRIPE_SECRET || !env.STRIPE_PUBLISHABLE) return json({ error: 'payments_not_configured' }, 503);
+    const { id: acct, plan } = await req.json().catch(() => ({}));
+    if (!isId(acct)) return json({ error: 'bad_id' }, 400);
+    const tier = plan === 'max' ? 'max' : 'pro', price = tier === 'max' ? env.STRIPE_PRICE_MAX : (env.STRIPE_PRICE_PRO || env.STRIPE_PRICE_YEAR);
+    if (!price) return json({ error: 'price_not_configured' }, 503);
+    const prev = await call('get', { acct });
+    if (prev && proActive(prev)) return json({ error: 'already_pro', ...view(prev) }, 409);
+    const days = parseInt(env.TRIAL_DAYS || '7', 10), trial = days > 0 && !(prev && prev.trial_used);
+    const customer = prev && prev.customer ? prev.customer : (await stripe(env, '/v1/customers', { metadata: { acct } })).id;
+    const sub = await stripe(env, '/v1/subscriptions', {
+      customer, items: { 0: { price } }, payment_behavior: 'default_incomplete', metadata: { acct, plan: tier },
+      payment_settings: { save_default_payment_method: 'on_subscription' }, expand: { 0: 'latest_invoice.payment_intent', 1: 'pending_setup_intent' },
+      ...(trial ? { trial_period_days: days } : {}),
+    });
+    const pi = sub.latest_invoice && sub.latest_invoice.payment_intent, si = sub.pending_setup_intent;
+    const secret = (pi && pi.client_secret) || (si && si.client_secret);
+    if (!secret) return json({ error: 'no_client_secret' }, 502);
+    return json({ clientSecret: secret, kind: pi && pi.client_secret ? 'payment' : 'setup', subscription: sub.id, customer, plan: tier, trialDays: trial ? days : 0, publishableKey: env.STRIPE_PUBLISHABLE });
+  }
   if (path === 'checkout' && req.method === 'POST') {
     if (!env.STRIPE_SECRET) return json({ error: 'payments_not_configured' }, 503);
     const { id: acct, plan } = await req.json().catch(() => ({}));

@@ -11,7 +11,7 @@ async def fresh(b, **kw):
     A=await b.new_page(viewport={'width':1280,'height':860}, **kw); errs=[]; A.on('pageerror',lambda e:errs.append(str(e)))
     await A.add_init_script("window.__opened=[]; window.open=function(u){window.__opened.push(u); return {}};")
     await A.goto('http://localhost:8765/index.html'); await A.evaluate("localStorage.clear()"); await A.reload(); await A.click('[data-a=startempty]')
-    await A.evaluate("S.settings.notify.asked=true;S.settings.chatServer='http://localhost:8787';save();modal=null;render()")
+    await A.evaluate("S.settings.notify.asked=true;S.settings.chatServer='http://localhost:8787';S.settings.hostedCheckout=true;save();modal=null;render()")
     return A, errs
 async def main():
   async with async_playwright() as p:

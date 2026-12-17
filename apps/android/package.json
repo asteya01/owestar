@@ -1,0 +1,5 @@
+{
+  "name": "@owestar/android", "version": "1.6.0", "private": true, "main": "index.js",
+  "scripts": { "start": "expo start", "android": "expo start --android", "build": "eas build --platform android --profile production", "submit": "eas submit --platform android", "export": "expo export --platform android" },
+  "dependencies": { "@owestar/mobile": "*", "@owestar/core": "*", "expo": "*", "react": "*", "react-native": "*" }
+}

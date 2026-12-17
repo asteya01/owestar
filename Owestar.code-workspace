@@ -1,0 +1,19 @@
+{
+  "folders": [
+    { "name": "Owestar (everything)", "path": "." },
+    { "name": "Desktop app (laptop)", "path": "desk" },
+    { "name": "iPhone app", "path": "apps/ios" },
+    { "name": "Android app", "path": "apps/android" },
+    { "name": "Shared: screens", "path": "packages/mobile" },
+    { "name": "Shared: logic and wording", "path": "packages/core" }
+  ],
+  "settings": {
+    "workbench.colorTheme": "Default Dark Modern",
+    "editor.fontSize": 14, "editor.fontLigatures": true, "editor.minimap.enabled": false,
+    "editor.formatOnSave": true, "editor.tabSize": 2, "files.autoSave": "afterDelay",
+    "files.exclude": { "**/node_modules": true, "**/dist": true, "out": true },
+    "search.exclude": { "**/node_modules": true, "cf/owestar-site": true, "out": true, "artifacts": true },
+    "typescript.tsdk": "node_modules/typescript/lib"
+  },
+  "extensions": { "recommendations": ["expo.vscode-expo-tools", "dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "ms-python.python", "ms-playwright.playwright", "vitest.explorer"] }
+}

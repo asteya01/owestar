@@ -1,0 +1,4 @@
+{ "version": "0.2.0", "configurations": [
+  { "name": "Desktop app", "type": "node", "request": "launch", "cwd": "${workspaceFolder}/desk", "runtimeExecutable": "npm", "runtimeArgs": ["start"] },
+  { "name": "Core tests", "type": "node", "request": "launch", "cwd": "${workspaceFolder}/packages/core", "runtimeExecutable": "npx", "runtimeArgs": ["vitest", "run"] }
+] }

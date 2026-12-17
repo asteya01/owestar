@@ -8,9 +8,9 @@ function qolSettings() {
   const cover = S.settings.cover === true;
   return `<div class="sec">More</div><div class="card setgroup">
     ${qolRow('visibility_off', '#5E5CE6', 'Hide balances when you switch apps', 'Shows a plain screen in the app switcher so nobody can peek at your numbers.', `<button class="toggle" data-a="qolcover" aria-pressed="${cover}" aria-label="Hide balances when you switch apps"><i></i></button>`)}
-    ${qolRow('settings_backup_restore', '#2F7BFF', 'Restore purchases', 'Already have Pro or Max? Checks your account and unlocks it on this device.', '<button class="gbtn sm" data-a="qolrestore">Restore</button>')}
+    ${qolRow('history', '#2F7BFF', 'Restore purchases', 'Already have Pro or Max? Checks your account and unlocks it on this device.', '<button class="gbtn sm" data-a="qolrestore">Restore</button>')}
     ${qolRow('ios_share', '#1FAF6A', 'Share Owestar', 'Send friends a link so they can split bills with you.', '<button class="gbtn sm" data-a="qolshare">Share</button>')}
-    ${qolRow('support_agent', '#C08A00', 'Help and feedback', 'Guides, answers, and a way to reach a person.', '<button class="gbtn sm" data-a="qolhelp">Open</button>')}
+    ${qolRow('help', '#C08A00', 'Help and feedback', 'Guides, answers, and a way to reach a person.', '<button class="gbtn sm" data-a="qolhelp">Open</button>')}
     ${qolRow('info', '#6B6A74', 'About', `Owestar ${esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}. Made so everyone ends up square.`, '')}
   </div>`;
 }
