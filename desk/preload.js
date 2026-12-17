@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('owestarDesktop', {
   platform: process.platform,
   version: ipcRenderer.sendSync('version'),
   deviceLook: () => ipcRenderer.invoke('device-look'),
+  pinDock: () => ipcRenderer.invoke('pin-dock'),
   cameraStatus: () => ipcRenderer.invoke('camera-status'),
   askCamera: () => ipcRenderer.invoke('ask-camera'),
   askMic: () => ipcRenderer.invoke('ask-mic'),

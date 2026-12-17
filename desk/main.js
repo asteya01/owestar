@@ -72,6 +72,21 @@ function linuxIntegrate() {
   } catch (e) { console.error('Could not add Owestar to the app menu:', e.message); }
 }
 
+// Pin to the dock: makes sure Owestar has its launcher entry, then adds it to the GNOME dock favourites.
+function pinDock() {
+  if (process.platform !== 'linux') return { ok: false, reason: 'not-linux' };
+  try { linuxIntegrate(); } catch (e) { /* the .deb already has its own entry */ }
+  try {
+    const { execFileSync } = require('child_process'), opt = { timeout: 2000 };
+    const cur = execFileSync('gsettings', ['get', 'org.gnome.shell', 'favorite-apps'], opt).toString().trim();
+    if (/'owestar\.desktop'/.test(cur)) return { ok: true, already: true };
+    const list = (cur.match(/'([^']+)'/g) || []).map(x => x.slice(1, -1));
+    list.push('owestar.desktop');
+    execFileSync('gsettings', ['set', 'org.gnome.shell', 'favorite-apps', '[' + list.map(x => `'${x}'`).join(', ') + ']'], opt);
+    return { ok: true };
+  } catch (e) { return { ok: false, reason: 'no-gnome' }; }
+}
+
 // ---------- the menu bar / tray: your balance, who owes what, what's due ----------
 let SUM = null, menubarOn = true;
 function trayIcon() {
@@ -271,6 +286,7 @@ app.whenReady().then(async () => {
   ipcMain.on('version', e => { e.returnValue = app.getVersion(); });
   // Trip reports: render the report off-screen and save a real PDF where the person chooses.
   ipcMain.handle('device-look', () => deviceLook());
+  ipcMain.handle('pin-dock', () => pinDock());
   ipcMain.handle('save-pdf', async (e, { html, name }) => {
     const pw = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true } });
     try {

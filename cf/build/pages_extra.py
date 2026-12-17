@@ -12,7 +12,7 @@ files = [
         ('Owestar-linux-x64.deb', 'Debian / Ubuntu · Intel and AMD'),
         ('Owestar-linux-arm64.deb', 'Debian / Ubuntu · ARM64')]),
 ]
-dl = ("<h1>Download Owestar</h1><p class=\"up\">Version 1.4.2 · <a href=\"changelog.html\">What's new</a></p>"
+dl = ("<h1>Download Owestar</h1><p class=\"up\">Version 1.5.0 · <a href=\"changelog.html\">What's new</a></p>"
       "<div class=\"sum inst\"><h2 style=\"margin:0 0 6px\">Install in one tap</h2>"
       "<p style=\"margin:0 0 16px\">Works on Windows, Mac, Linux, iPhone and Android. Owestar opens in its own window with its own icon, so you can pin it to your dock, taskbar or home screen. It works offline too.</p>"
       "<a class=\"bigbtn\" id=\"installBtn\" href=\"app/#install\">Install Owestar</a>"

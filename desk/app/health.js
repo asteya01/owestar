@@ -5,7 +5,7 @@
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
 // The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
-const WEB_VERSION = '1.4.2';
+const WEB_VERSION = '1.5.0';
 const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
@@ -102,7 +102,7 @@ async function updateApp() {
 }
 const desktopOS = !isIOS && !/android/i.test(navigator.userAgent);
 function installSettings() {
-  if (DESK) return '';
+  if (DESK) return PLATFORM === 'linux' ? `<div class="sec">Dock</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('push_pin')}</div><div class="grow"><div class="st">Pin Owestar to your dock</div><div class="sd">Adds Owestar to your dock and app menu so it opens in one click, even when it isn’t running.</div></div><button class="gbtn sm pro" data-a="hpin">Pin to dock</button></div></div>` : '';
   if (standalone) return desktopOS ? `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac).</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div></div>` : '';
   return `<div class="sec">Install</div><div class="card setgroup"><div class="setrow"><div class="si" style="--c:#5E43C8">${ms('install_desktop')}</div><div class="grow"><div class="st">Install Owestar on this device</div><div class="sd">Opens in its own window, works offline, and sits with your other apps so you can pin it to your dock, taskbar or home screen.</div></div><button class="gbtn sm pro" data-a="hinstall">Install</button></div>${desktopOS ? `<div class="setrow"><div class="si" style="--c:#2F7BFF">${ms('download')}</div><div class="grow"><div class="st">Get the desktop app</div><div class="sd">A regular installer for this computer (AppImage on Linux, .exe on Windows, .dmg on Mac). Downloads here, no new tab.</div></div><button class="gbtn sm" data-a="hdesk">Download</button></div>` : ''}</div>`;
 }
@@ -130,6 +130,7 @@ function restoreState(d, label) {
 }
 function healthClick(a, t) {
   if (a === 'hinstall') { modal = null; installApp(); return true; }
+  if (a === 'hpin') { (async () => { try { const r = DESK && DESK.pinDock ? await DESK.pinDock() : { ok: false }; say(r.ok ? (r.already ? 'Owestar is already in your dock' : 'Pinned to your dock') : 'Couldn’t pin it automatically. Right-click Owestar in your dock and choose Add to Favorites.'); } catch (e) { say('Couldn’t pin it automatically. Right-click Owestar in your dock and choose Add to Favorites.'); } })(); return true; }
   if (a === 'hdesk') { location.href = OWESTAR_SITE + '/download.html?auto=1'; return true; }
   if (a === 'hdismiss') { NET.dismissed[t.dataset.k] = 1; render(); return true; }
   if (a === 'hupdate') { updateApp(); return true; }

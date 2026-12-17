@@ -52,3 +52,29 @@ Option 2 is the fastest way to a first release. Tell Claude Code "hide the upgra
 - **Home-screen widget with your balance** (WidgetKit on iPhone, Glance on Android). It reads a small number the app writes to shared storage each time it syncs.
 - **Real Dynamic Island Live Activity** (a settle-up in progress that stays after you leave the app). Needs ActivityKit in the iPhone app. The in-app Owestar Island pill is the web version of this.
 - **Account deletion** (required by both stores) is in Settings → Delete my account and data. The server must be redeployed (`bash deploy.sh`) so it can erase the synced vault and the Apple/Google link.
+
+---
+
+## Added in v1.5.0: store-ready extras
+
+**Store-build mode (already in the app).** `desk/app/qol.js` notices when the app runs inside Capacitor (the App Store and Play builds) and hides every
+upgrade, price and checkout button, which is the "ship without the upgrade button" route above. Nothing else changes. People who already have Pro or Max
+unlock it with **Settings > Restore purchases** or a license key. You do not need to ask anyone to edit code for this.
+To preview it in a browser, open the app and run `window.__STORE_BUILD = true` before it loads.
+
+**Screenshots, made for you.** Run `python3 desk/tools/store_shots.py` (start `sh desk/test/dev-servers.sh` first). It saves six screens at every size the stores ask for into
+`out/store-screenshots/`: `iphone-6.7` (1290x2796), `iphone-6.5` (1242x2688), `ipad-12.9` (2048x2732) and `android` (1080x2400). Upload them as they are.
+
+**Apple privacy manifest.** Copy `desk/store/PrivacyInfo.xcprivacy` into the Xcode project (`ios/App/App/`) and tick it for the App target. It says: no tracking, and the only data kept is the
+account email for people who sign in.
+
+**Permission texts (Xcode > App > Info).** Add these three, Apple rejects the build without them:
+- `NSCameraUsageDescription`: "Owestar uses the camera to scan receipts. Photos are read on your device and never uploaded."
+- `NSPhotoLibraryUsageDescription`: "Pick a receipt photo or a profile picture. Nothing leaves your device."
+- `NSFaceIDUsageDescription`: "Unlock Owestar with Face ID."
+
+**Android (`android/app/src/main/AndroidManifest.xml`).** Needs `CAMERA` and `POST_NOTIFICATIONS`. In Play Console fill Data safety with: no data sold, no data shared, data encrypted in transit,
+users can request deletion (Settings > Delete my account and data), and the privacy policy URL above.
+
+**Already in the app and required by the stores:** delete my account and data, Sign in with Apple next to Google, restore purchases, privacy cover, Pin/Face ID app lock, offline use, and
+share/help links.

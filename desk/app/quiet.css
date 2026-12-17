@@ -1029,3 +1029,9 @@ html.calm .fxrip,html.calm .fxglow{display:none}
 .pctime{align-self:center;font-size:12px;color:var(--t3);margin:6px 0 2px}
 .pcrow.p .pcb{white-space:normal;line-height:1.45}
 .pcb .pcacts{margin-top:10px}
+
+/* POLISH 5: privacy cover and store builds */
+#qolcover{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:light-dark(#FAFAF8,#0E0E10)}
+html.store [data-a=probuy],html.store [data-a=proupgrade],html.store [data-a=proportal],html.store .propricing,html.store .pricetoggle{display:none!important}
+.quiet .orow .oact .gbtn{padding:0 12px;font-size:13px}
+.quiet .orow .oact{gap:6px}
