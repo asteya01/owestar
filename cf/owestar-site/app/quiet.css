@@ -1021,3 +1021,11 @@ html.calm .fxrip,html.calm .fxglow{display:none}
 
 .screen.material:not(.wide) .bar:has(.baracts>*:nth-child(4)) h3{display:none}
 .screen.material:not(.wide) .bar:has(.baracts>*:nth-child(4)) .baracts{flex:1;justify-content:flex-end}
+
+/* POLISH 4: Pip chat: inline quick replies, time dividers, softer bubbles */
+.pcsug{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 2px 38px}
+.pcsug .pcchip{height:32px;color:#5E43C8;border-color:light-dark(#CFC2FF,#4A3F80);font-weight:600}
+.pcchips.off{display:none}
+.pctime{align-self:center;font-size:12px;color:var(--t3);margin:6px 0 2px}
+.pcrow.p .pcb{white-space:normal;line-height:1.45}
+.pcb .pcacts{margin-top:10px}

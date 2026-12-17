@@ -9,14 +9,11 @@ const pcMoney = (b, cur) => esc(totals(Object.fromEntries(Object.entries(b).map(
 const pcFirst = () => ((typeof myName === 'function' && myName()) || '').split(' ')[0];
 const PC_CHIPS = ['What’s my balance?', 'Who owes me?', 'What’s coming up?', 'How do I invite friends?', 'Scan a receipt', 'Is my data private?'];
 const PC_NO = [
-  q => `That one’s outside my nest. I know your money, your groups and how Owestar works, so try me on those.`,
-  q => `Hm, I can’t help with “${q.slice(0, 40)}” yet. I’m good at balances, bills, trips and settling up.`,
-  q => `I don’t have that one. I’m an owl of one trick: keeping you square. Ask me about that instead.`,
-  q => `Not something I can do from here, and I’d rather say so than guess. Want to see what I can do?`,
-  q => `I looked everywhere in my feathers and came up empty on that. Balances, bills and how-tos are my thing.`,
-  q => `Good question, wrong owl. I only know Owestar and your own numbers. Shall we start there?`,
-  q => `I can’t answer that one right now. Here is what I’m really good at, though.`,
-  q => `Whoo knows? Not me, on that one. Ask me about your tab, a trip, or how to do something in the app.`,
+  q => `That one’s outside my nest. I know your money, your groups and how Owestar works.`,
+  q => `I can’t help with “${q.slice(0, 40)}” yet. Balances, bills, trips and settling up are my thing.`,
+  q => `I don’t have an answer for that, and I’d rather say so than guess.`,
+  q => `I looked through all my feathers and came up empty on that one.`,
+  q => `Whoo knows? Not me, on that one. Your tab, a trip or a how-to, though, I’ve got.`,
 ];
 function pcSummary() {
   const { dt, ot } = allTotals(), nets = S.friends.map(f => [f, friendBal(f)]).filter(([, b]) => b.net);
@@ -54,7 +51,7 @@ const PC_TOPICS = [
   [/\b(splitwise|import)\b/, () => ({ t: 'In Splitwise, open a group and choose Export as spreadsheet. Then pick the file under “Switching from Splitwise?” on the welcome screen, or in Settings.', acts: [['Open Settings', 'nav', 'settings']] })],
   [/\b(demo|how does (it|this) work|tour|tutorial)\b/, () => ({ t: 'There’s a one-minute demo with made-up friends. Nothing is saved.', acts: [['Watch the demo', 'demostart']] })],
 ];
-function pipBrain(q) {
+function pcBrain0(q) {
   const low = q.toLowerCase().trim().replace(/\bhows\b/g, 'how is').replace(/\bwhats\b/g, 'what is').replace(/\bur\b/g, 'your').replace(/\bu\b/g, 'you').replace(/\br\b/g, 'are').replace(/[?!.]+$/g, ''), name = pcFirst();
   if (/^(hi|hello|hey|yo|hiya|sup|good (morning|afternoon|evening)|howdy)\b/.test(low)) return { t: pcPick([`Hi${name ? ' ' + name : ''}! Ready when you are.`, `Hello${name ? ', ' + name : ''}. Who do we need to square up today?`, `Hey${name ? ' ' + name : ''}! Ask me anything about your money or how Owestar works.`], 'g'), chips: true };
   if (/\b(thanks|thank you|thx|cheers|ty)\b/.test(low)) return { t: pcPick(['Anytime!', 'Happy to help. Everyone square.', 'You’re welcome. Hoot hoot.', 'My pleasure.'], 't') };
@@ -120,6 +117,66 @@ function pipBrain(q) {
   for (const [re, fn] of PC_TOPICS) if (re.test(low)) return fn();
   return { t: pcPick(PC_NO, 'n')(q), chips: true, no: 1 };
 }
+
+// ---- conversation layer: remembers what it just said, understands yes/no, suggests next steps ----
+const PC_CAPS = () => {
+  const n = S.friends.find(f => friendBal(f).net) || S.friends[0], nm = n ? n.name : 'Sam';
+  return { t: 'Here’s what I can do:\n• Tell you who owes whom and what’s coming up\n• Add an expense from a sentence, like “dinner 42 paid by ' + esc(nm) + '”\n• Note an IOU, like “I owe ' + esc(nm) + ' 12 for lunch”\n• Explain any feature, step by step\nTap one to try it.', html: 1, sug: ['What’s my balance?', 'Who owes me?', 'What’s coming up?', 'How do I invite friends?'] };
+};
+const PC_FOLLOW = [
+  [/balance|where do i stand/, ['Who owes me?', 'What do I owe?', 'What’s coming up?']],
+  [/who owes me|owes me/, ['What do I owe?', 'What’s my balance?']],
+  [/what do i owe|who do i owe/, ['Who owes me?', 'How do I pay someone back?']],
+  [/coming up|upcoming|deadline/, ['What’s my balance?', 'How do bills work?']],
+  [/scan|receipt/, ['How do I invite friends?', 'Is my data private?']],
+  [/invite/, ['How do I pay someone back?', 'Scan a receipt']],
+  [/pay|settle|venmo/, ['Who owes me?', 'What’s my balance?']],
+  [/private|privacy/, ['How does sync work?', 'What does Pro cost?']],
+  [/price|pricing|cost|pro\b|max\b/, ['Is my data private?', 'What can I do for free?']],
+];
+const PC_HELP = [
+  ['Add an expense', /add|expense|spent|bought|paid|dinner|lunch|bill|split|cost|receipt/, 'How do I add an expense?'],
+  ['Who owes me?', /owes?|debt|money|back|paid me|owed/, 'Who owes me?'],
+  ['What do I owe?', /owe|debt|pay|behind/, 'What do I owe?'],
+  ['What’s my balance?', /balance|total|net|stand|much/, 'What’s my balance?'],
+  ['How do I invite friends?', /invite|friend|group|share|join|link|qr/, 'How do I invite friends?'],
+  ['Scan a receipt', /scan|receipt|photo|camera/, 'Scan a receipt'],
+  ['How do I pay someone back?', /pay|settle|venmo|paypal|cash/, 'How do I pay someone back?'],
+  ['What’s coming up?', /due|soon|bill|rent|upcoming|deadline|calendar/, 'What’s coming up?'],
+  ['Is my data private?', /private|privacy|secure|safe|encrypt|data/, 'Is my data private?'],
+  ['What does Pro cost?', /price|cost|pro|max|premium|free|upgrade/, 'What does Pro cost?'],
+];
+function pcLast() { return [...S.pipChat].reverse().find(x => x.r === 'p'); }
+function pipBrain(q) {
+  const low = q.toLowerCase().trim().replace(/[?!.,]+$/g, '').replace(/\s+/g, ' ');
+  const last = pcLast(), pend = [...S.pipChat].reverse().find(x => x.card && !x.done && x.r === 'p');
+  if (/^(yes|yeah|yep|yup|sure|ok|okay|please|do it|go ahead|sounds good|why not|let'?s (do it|go)|y)( please)?$/.test(low) && !pend) {
+    if (last && last.ask === 'start') return PC_CAPS();
+    if (last && last.next) return pcBrain0(last.next);
+    return PC_CAPS();
+  }
+  if (/^(no|nope|nah|not now|never ?mind|nevermind|no thanks|no thank you|cancel|n)$/.test(low)) {
+    if (pend) { pend.done = 1; return { t: pcPick(['No problem, I won’t add it.', 'Okay, scrapped. Tell me again if you change your mind.'], 'no') }; }
+    return { t: pcPick(['Okay. I’m right here if you need me.', 'No problem. Just say the word.'], 'no2') };
+  }
+  if (/^(what can i ask|what should i ask|examples?|ideas?|menu|options|commands)$/.test(low) || /\bwhat can (you|i)\b.*\b(do|ask|say)\b/.test(low)) return PC_CAPS();
+  if (/\bhow do i add an? (expense|bill)\b|^add an expense$/.test(low)) { const n = (S.friends[0] || {}).name || 'Sam'; return { t: 'Just type it like a text, for example “dinner 84 paid by ' + esc(n) + '” or “taxi 18 split with ' + esc(n) + '”. I’ll show a card and you tap Add. Or use the Add expense button for every option.', html: 1, acts: [['Add expense', 'quickadd']], sug: ['Dinner 60 paid by ' + n] }; }
+  if (/\b(last|latest|most recent) (expense|thing|purchase)\b/.test(low)) { let best = null; S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && (!best || e.date > best[0].date)) best = [e, g]; })); return best ? { t: `Your latest expense is ${esc(best[0].desc)}, ${esc(formatMoney(best[0].amount, best[1].cur))} in ${esc(best[1].name)}, on ${new Date(best[0].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}.`, html: 1, acts: [['Open ' + best[1].name, 'group', best[1].id]] } : { t: 'No expenses yet. Type one like “coffee 6 paid by me” and I’ll add it.' }; }
+  if (/\b(biggest|largest|most expensive|priciest)\b/.test(low) && /expense|purchase|bill|thing|spend/.test(low)) { let best = null; S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && (!best || e.amount > best[0].amount)) best = [e, g]; })); return best ? { t: `Your biggest expense is ${esc(best[0].desc)} at ${esc(formatMoney(best[0].amount, best[1].cur))} in ${esc(best[1].name)}.`, html: 1, acts: [['Open ' + best[1].name, 'group', best[1].id]] } : { t: 'No expenses yet, so nothing to rank.' }; }
+  const nm = low.match(/^(?:my name is|call me|i am called|i'?m called)\s+([a-z][a-z'-]{1,20})$/);
+  if (nm && typeof S.settings === 'object') { const v = nm[1].replace(/^./, c => c.toUpperCase()); S.settings.pipCallMe = v; save(); return { t: `Nice to meet you, ${esc(v)}. I’ll remember that.`, html: 1 }; }
+  const r = pcBrain0(q);
+  if (r.no) {
+    // not understood: guess what they meant from the words they used
+    const words = low.replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(w => w.length > 2);
+    const hits = PC_HELP.map(([lab, re, send]) => [lab, send, words.filter(w => re.test(w)).length]).filter(x => x[2]).sort((a, b) => b[2] - a[2]).slice(0, 3);
+    if (hits.length) return { t: pcPick(['I’m not sure I caught that. Did you mean one of these?', 'Hm, I might have missed that. Is it one of these?'], 'dym'), sug: hits.map(h => h[1]) };
+    r.sug = ['What can you do?', 'What’s my balance?', 'Who owes me?'];
+    return r;
+  }
+  if (!r.sug && !r.card) { const f = PC_FOLLOW.find(([re]) => re.test(low)); if (f) r.sug = f[1].filter(s => s.toLowerCase().replace(/[^a-z ]/g, '') !== low); }
+  return r;
+}
 function pcAdd(card) {
   const g = S.groups.find(x => x.id === card.g); if (!g) return false;
   const e = { id: uid(), desc: card.desc, amount: card.amount, payers: { [card.payer]: card.amount }, type: 'equal', values: Object.fromEntries(card.who.map(id => [id, 1])), date: card.date || Date.now(), cat: card.cat, notes: '' };
@@ -131,16 +188,17 @@ function pcAdd(card) {
 function pcMsgHTML(m) {
   const mine = m.r === 'u'; let body = esc(m.t).replace(/\n/g, '<br>'); if (m.html) body = m.t.replace(/\n/g, '<br>');
   const card = m.card && !m.done ? (() => { const g = S.groups.find(x => x.id === m.card.g); return g ? `<div class="pccard"><b>${esc(m.card.desc)}</b> · ${esc(formatMoney(m.card.amount, g.cur))}<div class="faint">${esc(g.name)} · ${esc(name(g, m.card.payer))} paid · split ${m.card.who.length === g.members.length ? 'with everyone' : plural(m.card.who.length, 'way')}</div><div class="pcacts"><button class="gbtn pro sm" data-pc="addcard" data-i="${m.i}">Add it</button><button class="gbtn ghost sm" data-pc="skip" data-i="${m.i}">Not that</button></div></div>` : ''; })() : '';
+  const sug = (m.sug || []).length && m.r === 'p' ? `<div class="pcsug">${m.sug.map(s => `<button class="pcchip" data-pc="chip">${esc(s)}</button>`).join('')}</div>` : '';
   const acts = (m.acts || []).length ? `<div class="pcacts">${m.acts.map(([l, a, d]) => `<button class="pcact" data-pc="act" data-a2="${a}" data-d="${esc(d || '')}">${esc(l)}</button>`).join('')}</div>` : '';
-  return `<div class="pcrow ${mine ? 'u' : 'p'}">${mine ? '' : `<span class="pcav">${pip(30, '', PIP_HEAD)}</span>`}<div class="pcb">${body}${card}${acts}</div></div>`;
+  return `<div class="pcrow ${mine ? 'u' : 'p'}">${mine ? '' : `<span class="pcav">${pip(30, '', PIP_HEAD)}</span>`}<div class="pcb">${body}${card}${acts}</div></div>${sug}`;
 }
 function pcFullHTML(overlay) {
-  const h = S.pipChat.map((m, i) => (m.i = i, pcMsgHTML(m))).join('');
-  const intro = !S.pipChat.length ? `<div class="pcrow p"><span class="pcav">${pip(30, '', PIP_HEAD)}</span><div class="pcb">Hi${pcFirst() ? ' ' + esc(pcFirst()) : ''}, I’m Pip. Ask me about your balances, bills or how anything works. I can even add an expense from a sentence.</div></div>` : '';
+  const h = S.pipChat.map((m, i) => { m.i = i; const prev = S.pipChat[i - 1], gap = m.at && (!prev || !prev.at || m.at - prev.at > 600000) ? `<div class="pctime">${new Date(m.at).toLocaleString(undefined, new Date(m.at).toDateString() === new Date().toDateString() ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''; return gap + pcMsgHTML(m); }).join('');
+  const intro = !S.pipChat.length ? `<div class="pcrow p"><span class="pcav">${pip(30, '', PIP_HEAD)}</span><div class="pcb">Hi${pcFirst() ? ' ' + esc(pcFirst()) : ''}, I’m Pip. Ask me about your balances, bills or how anything works. I can even add an expense from a sentence.</div></div><div class="pcsug">${['What can you do?', 'What’s my balance?', 'Who owes me?'].map(s => `<button class="pcchip" data-pc="chip">${s}</button>`).join('')}</div>` : '';
   return `${overlay ? `<div class="pchd">${pip(40, '', PIP_HEAD)}<div class="grow"><b>Pip</b><span>Ask anything. No limits.</span></div><button class="icon" data-pc="clear" title="Clear chat" aria-label="Clear chat">${ms('delete')}</button><button class="icon" data-pc="close" aria-label="Close">${ms('close')}</button></div>` : `<div class="pchd">${pip(40, '', PIP_HEAD)}<div class="grow"><b>Pip</b><span>Ask anything. No limits.</span></div><button class="icon" data-pc="clear" title="Clear chat" aria-label="Clear chat">${ms('delete')}</button></div>`}
   <div class="pcmsgs" role="log" aria-live="polite">${intro}${h}${PC.think ? `<div class="pcrow p"><span class="pcav">${pip(30, '', PIP_HEAD)}</span><div class="pcb pcdots"><i></i><i></i><i></i></div></div>` : ''}</div>
-  <div class="pcchips">${PC_CHIPS.map(c => `<button class="pcchip" data-pc="chip">${esc(c)}</button>`).join('')}</div>
-  <form class="pcform" autocomplete="off"><input class="field" name="q" placeholder="Ask Pip, or type “dinner 42 paid by Sam”" aria-label="Message Pip" maxlength="300"><button class="gbtn pro" type="submit" aria-label="Send">${ms('send', 18)}</button></form>`;
+  <div class="pcchips${(pcLast() || {}).sug ? ' off' : ''}">${PC_CHIPS.map(c => `<button class="pcchip" data-pc="chip">${esc(c)}</button>`).join('')}</div>
+  <form class="pcform" autocomplete="off"><input class="field" name="q" placeholder="Ask Pip, or “dinner 42, Sam paid”" aria-label="Message Pip" maxlength="300"><button class="gbtn pro" type="submit" aria-label="Send">${ms('send', 18)}</button></form>`;
 }
 function pcMount(el, overlay) {
   if (!el) return;
@@ -172,7 +230,7 @@ function pcDo(a, d) {
 function pcSend(text, el, overlay) {
   S.pipChat.push({ r: 'u', t: text, at: Date.now() }); PC.think = true; save(); pcRemountAll();
   const r = pipBrain(text), wait = Math.min(1100, 380 + r.t.length * 3);
-  setTimeout(() => { PC.think = false; S.pipChat.push({ r: 'p', t: r.t, at: Date.now(), acts: r.acts, card: r.card, html: r.html });
+  setTimeout(() => { PC.think = false; S.pipChat.push({ r: 'p', t: r.t, at: Date.now(), acts: r.acts, card: r.card, html: r.html, sug: r.sug, ask: r.ask, next: r.next });
     if (S.pipChat.length > 80) S.pipChat = S.pipChat.slice(-80); save(); pcRemountAll(true); }, wait);
 }
 function pcRemountAll(focus) { document.querySelectorAll('#pipchat, .pipmount').forEach(el => { const keep = (el.querySelector('input[name=q]') || {}).value; pcMount(el, el.id === 'pipchat'); const i = el.querySelector('input[name=q]'); if (i && focus) i.focus(); }); }
