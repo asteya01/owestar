@@ -29,4 +29,6 @@ if [ -n "$URL" ]; then
   fi
   case "${A:-y}" in [Yy]*) node payments-setup.mjs "$URL" ;; *) echo "Skipped payments. Run  bash deploy.sh  again whenever you're ready." ;; esac
   node auth-setup.mjs "$URL" || true
+  read -r -p "Get a phone and laptop notification for each new subscriber, payment and refund? [Y/n] " N; N=${N:-y}
+  case "$N" in [Yy]*) node notify-setup.mjs || true ;; esac
 fi

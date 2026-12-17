@@ -12,6 +12,7 @@
 // Older subscriptions on STRIPE_PRICE_YEAR / STRIPE_PRICE_MONTH keep working and count as Pro.
 
 const HDR = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' };
+import { notifyOwner } from './notify.js';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...HDR } });
 const isId = s => /^[a-f0-9]{32}$/.test(String(s || ''));
 const GRACE = 7 * 864e5;          // a failed renewal keeps Pro for a week while Stripe retries the card
@@ -151,6 +152,7 @@ export async function handlePro(req, env, url) {
     if (!(await verifyStripe(body, req.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET))) return json({ error: 'bad_signature' }, 400);
     const ev = JSON.parse(body);
     const r = await call('event', { ev, priceYear: env.STRIPE_PRICE_YEAR, priceMonth: env.STRIPE_PRICE_MONTH, pricePro: env.STRIPE_PRICE_PRO, priceMax: env.STRIPE_PRICE_MAX });
+    if (!r.duplicate) await notifyOwner(env, ev);      // buzz the owner's phone and laptop (see notify.js)
     return json({ ok: true, ...r });
   }
   return json({ error: 'not_found' }, 404);

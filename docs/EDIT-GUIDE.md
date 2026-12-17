@@ -84,3 +84,11 @@ Pip does **not** call an outside AI service. It runs on the phone or laptop, so 
 - Say **what** and **where** in plain words: "In Pip, when someone says thanks, reply with something warmer."
 - Say what must not change: "Keep everything else."
 - I will run the tests and show you screenshots before calling it done.
+
+## 8. Stripe notifications on your phone and laptop
+
+The server buzzes you for: new subscriber or trial, payment received, payment failed, cancellation, refund, dispute.
+- **Turn on:** `cd owestar-server && node notify-setup.mjs` (also offered at the end of `bash deploy.sh`). It prints a private channel name.
+- **Phone:** install the free **ntfy** app, tap +, paste the name. **Laptop:** open `https://ntfy.sh/<your name>` and click Subscribe (or use the ntfy desktop app).
+- **Change the wording or which events buzz:** `owestar-server/src/notify.js`, function `describeEvent`. Then `bash deploy.sh`.
+- **Turn off:** `npx wrangler secret delete NOTIFY_TOPIC`.
