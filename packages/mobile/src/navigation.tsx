@@ -24,7 +24,7 @@ function Tabs() {
   return <Tab.Navigator screenListeners={{ tabPress: () => tap() }} screenOptions={{ headerShown: false, tabBarActiveTintColor: p.accent, tabBarInactiveTintColor: p.text3,
     tabBarStyle: { backgroundColor: p.card, borderTopColor: p.line, height: Platform.OS === 'ios' ? 88 : 66, paddingTop: 6 }, tabBarLabelStyle: { fontFamily: FONT.medium, fontSize: 11 } }}>
     <Tab.Screen name="Home" component={Home} options={{ tabBarIcon: ({ color }) => <Icon name="home" color={color} /> }} />
-    <Tab.Screen name="Owe" component={Owe} options={{ title: 'Owe & pay', tabBarIcon: ({ color }) => <Icon name="swap" color={color} /> }} />
+    <Tab.Screen name="Owe" component={Owe} options={{ title: 'Owe', tabBarIcon: ({ color }) => <Icon name="swap" color={color} /> }} />
     <Tab.Screen name="Add" component={AddExpense} options={{ title: 'Add', tabBarIcon: ({ color }) => <Icon name="plus" color={color} /> }} />
     <Tab.Screen name="Insights" component={Insights} options={{ tabBarIcon: ({ color }) => <Icon name="chart" color={color} /> }} />
     <Tab.Screen name="Pip" component={PipChat} options={{ tabBarIcon: ({ color }) => <Icon name="chat" color={color} /> }} />

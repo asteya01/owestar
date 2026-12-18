@@ -13,7 +13,7 @@ docs/EDIT-GUIDE.md   How to change things yourself  <- start here
 docs/STORE-LAUNCH.md How to publish
 ```
 
-**First time:** open the terminal in VS Code (Ctrl+`), run `npm install`, then Terminal > Run Task > **Check my computer is ready**.
+**First time:** open the terminal in VS Code (Ctrl+`), run `npm install`, then `npm run web` to test in your browser. Full steps: `docs/RUN-PHONE-APPS.md`.
 
 **Every day:** Terminal > Run Task > *Run iPhone app*, *Run Android app* or *Run desktop app*. For the phones, scan the QR code with the Expo Go app.
 

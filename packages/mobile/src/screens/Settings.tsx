@@ -26,12 +26,12 @@ export function Settings({ navigation }: { navigation: any }) {
     <Card><Segmented value={s.settings.theme} onChange={v => s.set({ theme: v })} options={[{ id: 'system', label: 'Match phone' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }]} /></Card>
     <SectionTitle>Privacy and security</SectionTitle>
     <Card>
-      <Row icon="lock" label="Lock with Face ID or fingerprint" right={<Switch value={s.settings.appLock} onValueChange={toggleLock} trackColor={{ true: p.accent }} />} />
-      <Row icon="image" label="Hide balances in the app switcher" right={<Switch value={s.settings.coverInSwitcher} onValueChange={v => s.set({ coverInSwitcher: v })} trackColor={{ true: p.accent }} />} />
+      <Row icon="lock" label="Lock with Face ID or fingerprint" right={<Switch value={s.settings.appLock} onValueChange={toggleLock} trackColor={{ true: p.accent }} thumbColor="#FFFFFF" />} />
+      <Row icon="image" label="Hide balances in the app switcher" right={<Switch value={s.settings.coverInSwitcher} onValueChange={v => s.set({ coverInSwitcher: v })} trackColor={{ true: p.accent }} thumbColor="#FFFFFF" />} />
       <Row icon="globe" label="Permissions" sub="What Owestar can use, and why" onPress={() => navigation.navigate('Permissions')} /></Card>
     <SectionTitle>Feel</SectionTitle>
-    <Card><Row icon="bell" label="Reminders" right={<Switch value={s.settings.reminders} onValueChange={v => { s.set({ reminders: v }); if (!v) cancelAllReminders(); }} trackColor={{ true: p.accent }} />} />
-      <Row icon="star" label="Haptic feedback" right={<Switch value={s.settings.haptics} onValueChange={v => s.set({ haptics: v })} trackColor={{ true: p.accent }} />} /></Card>
+    <Card><Row icon="bell" label="Reminders" right={<Switch value={s.settings.reminders} onValueChange={v => { s.set({ reminders: v }); if (!v) cancelAllReminders(); }} trackColor={{ true: p.accent }} thumbColor="#FFFFFF" />} />
+      <Row icon="star" label="Haptic feedback" right={<Switch value={s.settings.haptics} onValueChange={v => s.set({ haptics: v })} trackColor={{ true: p.accent }} thumbColor="#FFFFFF" />} /></Card>
     <SectionTitle>About</SectionTitle>
     <Card>
       <Row icon="send" label="Share Owestar" onPress={() => Share.share({ message: `${BRAND.name}. ${BRAND.tagline} ${BRAND.site}` })} />

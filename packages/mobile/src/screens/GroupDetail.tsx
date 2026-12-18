@@ -19,8 +19,8 @@ export function GroupDetail({ route, navigation }: { route: any; navigation: any
       <Avatar name={m.name} size={36} /><Text style={{ flex: 1 }}>{m.id === meId ? 'You' : m.name}</Text>
       <Money cents={Math.abs(net[m.id] || 0)} currency={g.currency} v="label" c={!net[m.id] ? 'text' : net[m.id] > 0 ? 'owed' : 'owe'} /></View>)}</Card>
     <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-      <Button title="Add expense" onPress={() => navigation.navigate('Add', { groupId: g.id })} style={{ flex: 1 }} />
-      <Button kind="soft" title="Settle up" onPress={() => navigation.navigate('Owe')} style={{ flex: 1 }} /></View>
+      <Button title="Add expense" onPress={() => navigation.navigate('Tabs', { screen: 'Add', params: { groupId: g.id } })} style={{ flex: 1 }} />
+      <Button kind="soft" title="Settle up" onPress={() => navigation.navigate('Tabs', { screen: 'Owe' })} style={{ flex: 1 }} /></View>
     {plan.length ? <><SectionTitle>Fewest payments to be square</SectionTitle>
       {plan.map((x, i) => <Rise key={i} i={i}><Card style={{ marginBottom: 8, flexDirection: 'row', justifyContent: 'space-between' }}><Text>{nameOf(g, x.from)} pays {nameOf(g, x.to)}</Text><Text v="label">{formatMoney(x.amount, g.currency)}</Text></Card></Rise>)}</> : null}
     <SectionTitle>Expenses</SectionTitle>

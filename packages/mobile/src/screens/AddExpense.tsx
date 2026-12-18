@@ -11,15 +11,19 @@ import { askPermission } from '../native/permissions';
 
 export function AddExpense({ route, navigation }: { route: any; navigation: any }) {
   const { groups, meId, addExpense } = useStore(), toast = useToast(), { p } = useTheme();
-  const [gid, setGid] = useState<string>(route.params?.groupId || groups[0]?.id || '');
+  // The Add tab stays mounted, so everything is derived from the current groups, never frozen at first render.
+  const [picked, setPicked] = useState<string | null>(null);
+  const gid = picked && groups.some(x => x.id === picked) ? picked : route.params?.groupId && groups.some(x => x.id === route.params.groupId) ? route.params.groupId : groups[0]?.id || '';
   const g = groups.find(x => x.id === gid);
-  const [desc, setDesc] = useState(''), [raw, setRaw] = useState(''), [paidBy, setPaidBy] = useState(meId), [cat, setCat] = useState('food');
-  const [mode, setMode] = useState<SplitMode>('equal'), [who, setWho] = useState<string[]>(g?.members.map(m => m.id) || []), [vals, setVals] = useState<Record<string, string>>({});
+  const [desc, setDesc] = useState(''), [raw, setRaw] = useState(''), [paidSel, setPaidBy] = useState<string | null>(null), [cat, setCat] = useState('food');
+  const [mode, setMode] = useState<SplitMode>('equal'), [whoSel, setWho] = useState<string[] | null>(null), [vals, setVals] = useState<Record<string, string>>({});
+  const paidBy = paidSel && g?.members.some(m => m.id === paidSel) ? paidSel : meId;
+  const who = whoSel ? whoSel.filter(id => g?.members.some(m => m.id === id)) : g?.members.map(m => m.id) || [];
   const [photo, setPhoto] = useState<string | null>(null);
   const amount = parseAmount(raw);
   const split = useMemo(() => ({ mode, with: who, values: Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, mode === 'exact' ? Math.round((Number(v) || 0) * 100) : Number(v) || 0])) }), [mode, who, vals]);
   const problem = amount ? splitProblem({ amount, split }) : null;
-  const pick = (id: string) => { setGid(id); setWho(groups.find(x => x.id === id)?.members.map(m => m.id) || []); setPaidBy(meId); };
+  const pick = (id: string) => { setPicked(id); setWho(null); setPaidBy(null); setVals({}); };
   const scan = async () => {
     const st = await askPermission('camera');
     if (st !== 'granted') { toast('Camera is off. You can turn it on in Settings > Permissions.'); return; }
@@ -33,7 +37,9 @@ export function AddExpense({ route, navigation }: { route: any; navigation: any 
   const save = () => {
     if (!g || !amount || !desc.trim() || problem) { warn(); return; }
     addExpense(g.id, { desc: desc.trim(), amount, paidBy, date: Date.now(), category: cat, split, note: photo ? 'receipt' : undefined });
-    success(); toast(`Added ${desc.trim()}`); navigation.goBack();
+    success(); toast(`Added ${desc.trim()}`);
+    setDesc(''); setRaw(''); setVals({}); setPhoto(null); setWho(null); setPaidBy(null);
+    if (route.params?.groupId) navigation.navigate('Group', { id: g.id }); else navigation.navigate('Home');
   };
   if (!g) return <Screen><Header title="Add expense" /><Text>Make a group first, then add expenses to it.</Text><Button title="New group" onPress={() => navigation.replace('NewGroup')} style={{ marginTop: 16 }} /></Screen>;
   const preview = amount && !problem ? shares({ amount, split }) : null;

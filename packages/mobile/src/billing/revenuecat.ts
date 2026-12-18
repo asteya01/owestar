@@ -15,6 +15,8 @@ export const revenueCat: BillingProvider = {
     try { const o = await Purchases.getOfferings(); const pk = o.current?.availablePackages.find(p => p.identifier === plan || p.product.identifier.includes(plan)); return pk ? `${pk.product.priceString} a year` : null; } catch { return null; }
   },
   async purchase(plan: PlanId): Promise<BillingResult> {
+    // While you are testing (no RevenueCat key yet) the button just unlocks the plan, so you can try every Premium screen. Release builds never do this.
+    if (!KEY && __DEV__) return { ok: true, tier: plan };
     if (!KEY) return { ok: false, tier: 'free', error: 'Purchases are not set up yet. Add your RevenueCat key (see docs/STORE-LAUNCH.md).' };
     try {
       const o = await Purchases.getOfferings(); const pk = o.current?.availablePackages.find(p => p.identifier === plan || p.product.identifier.includes(plan));

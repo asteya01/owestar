@@ -3,7 +3,11 @@
   "private": true,
   "version": "1.6.0",
   "description": "Owestar: desktop (desk/), iPhone (apps/ios) and Android (apps/android), sharing packages/core and packages/mobile.",
-  "workspaces": ["packages/*", "apps/ios", "apps/android"],
+  "workspaces": [
+    "packages/*",
+    "apps/ios",
+    "apps/android"
+  ],
   "scripts": {
     "ios": "npm run start --workspace apps/ios",
     "android": "npm run start --workspace apps/android",
@@ -11,6 +15,9 @@
     "test": "npm test --workspace packages/core",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "permissions:apply": "python3 desk/tools/sync_permissions.py && node scripts/check-permissions.mjs",
-    "doctor": "node scripts/doctor.mjs"
+    "doctor": "node scripts/doctor.mjs",
+    "web": "npm run web --workspace apps/ios",
+    "web:android": "npm run web --workspace apps/android",
+    "phone": "npm run start --workspace apps/ios -- --tunnel"
   }
 }

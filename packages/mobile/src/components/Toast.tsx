@@ -15,8 +15,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const show = useCallback((msg: string, undo?: () => void) => { setT({ msg, undo }); clearTimeout(timer.current); timer.current = setTimeout(() => setT(null), undo ? 5000 : 2600); }, []);
   return <Ctx.Provider value={show}>{children}
     {t ? <Animated.View entering={FadeInDown.springify().damping(15)} exiting={FadeOutDown} style={{ position: 'absolute', left: 16, right: 16, bottom: ins.bottom + 90, alignItems: 'center' }} pointerEvents="box-none">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: p.text, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18 }}>
-        <Text v="label" style={{ color: p.bg, fontSize: 14 }}>{t.msg}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: p.text, borderRadius: radius.l, paddingVertical: 12, paddingHorizontal: 18, maxWidth: 420 }}>
+        <Text v="label" style={{ color: p.bg, fontSize: 14, flexShrink: 1 }}>{t.msg}</Text>
         {t.undo ? <Press onPress={() => { t.undo?.(); setT(null); }}><Text v="label" style={{ color: p.accent, fontSize: 14 }}>Undo</Text></Press> : null}
       </View></Animated.View> : null}
   </Ctx.Provider>;

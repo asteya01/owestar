@@ -1,5 +1,24 @@
 {
-  "name": "@owestar/ios", "version": "1.6.0", "private": true, "main": "index.js",
-  "scripts": { "start": "expo start", "ios": "expo start --ios", "build": "eas build --platform ios --profile production", "submit": "eas submit --platform ios", "export": "expo export --platform ios" },
-  "dependencies": { "@owestar/mobile": "*", "@owestar/core": "*", "expo": "*", "react": "*", "react-native": "*" }
+  "name": "@owestar/ios",
+  "version": "1.6.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "build": "eas build --platform ios --profile production",
+    "submit": "eas submit --platform ios",
+    "export": "expo export --platform ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "^58.0.19",
+    "@owestar/core": "*",
+    "@owestar/mobile": "*",
+    "expo": "*",
+    "react": "*",
+    "react-dom": "^19.3.1",
+    "react-native": "*",
+    "react-native-web": "^0.22.0"
+  }
 }

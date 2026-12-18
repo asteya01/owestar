@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -14,6 +14,20 @@ import { Mark } from './components/Brand';
 import { useStore } from './store';
 import { billing } from './billing';
 import { setupChannel } from './native/notifications';
+
+/** If anything crashes, show the message on screen (and in the terminal) instead of a blank page, so errors are easy to copy and report. */
+class Boundary extends React.Component<{ children: React.ReactNode }, { err: Error | null }> {
+  state = { err: null as Error | null };
+  static getDerivedStateFromError(err: Error) { return { err }; }
+  componentDidCatch(err: Error, info: { componentStack?: string | null }) { console.error('Owestar crashed:', err.message, info.componentStack); }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return <View style={{ flex: 1, padding: 24, paddingTop: 80, backgroundColor: '#FAFAF8' }}>
+      <Text style={{ fontSize: 22, fontWeight: '700', marginBottom: 8 }}>Something broke</Text>
+      <Text selectable style={{ color: '#B4471B', marginBottom: 16 }}>{this.state.err.message}</Text>
+      <Text onPress={() => this.setState({ err: null })} style={{ color: '#5E43C8', fontSize: 16 }}>Try again</Text></View>;
+  }
+}
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -36,5 +50,5 @@ export default function App() {
   const [loaded] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_700Bold });
   useEffect(() => { if (loaded) SplashScreen.hideAsync().catch(() => {}); }, [loaded]);
   if (!loaded) return null;
-  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><ThemeProvider><ToastProvider><Gate /></ToastProvider></ThemeProvider></SafeAreaProvider></GestureHandlerRootView>;
+  return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><ThemeProvider><ToastProvider><Boundary><Gate /></Boundary></ToastProvider></ThemeProvider></SafeAreaProvider></GestureHandlerRootView>;
 }
