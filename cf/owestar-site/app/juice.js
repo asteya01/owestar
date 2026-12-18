@@ -5,7 +5,7 @@
    - something finished: a burst of confetti when you settle up or square a group, a spark burst for saves and adds
    - tabs pop when chosen, long screens reveal their cards as you scroll, the header lifts when you scroll
    Smooth motion off (Settings) or the system's reduce-motion setting turns all of it off. */
-const JSP = 'cubic-bezier(.18,1.2,.3,1)', JSE = 'cubic-bezier(.2,.9,.25,1)';
+const JSP = SPRING_SOFT, JSE = 'cubic-bezier(.2,.9,.25,1)';
 
 // ---------- lists glide to their new places ----------
 let juiceSnap = null, juiceKey = '';
@@ -65,7 +65,7 @@ document.addEventListener('pointermove', e => {
   if (!glowRaf) glowRaf = requestAnimationFrame(() => {
     glowRaf = 0; if (!glowT || !glowT.isConnected) return glowOff();
     const b = glowT.getBoundingClientRect(); if (!glowEl || !glowEl.isConnected) { glowEl = document.createElement('div'); glowEl.className = 'fxglow'; glowEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(glowEl); }
-    glowEl.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;border-radius:${getComputedStyle(glowT).borderRadius};opacity:1;--mx:${gx - b.left}px;--my:${gy - b.top}px`;
+    glowEl.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;border-radius:${glowT.__br || (glowT.__br = getComputedStyle(glowT).borderRadius)};opacity:1;--mx:${gx - b.left}px;--my:${gy - b.top}px`;
   });
 }, { passive: true });
 document.addEventListener('pointerleave', glowOff, true); addEventListener('blur', glowOff);

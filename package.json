@@ -1,7 +1,7 @@
 {
   "name": "owestar-workspace",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.6.2",
   "description": "Owestar: desktop (desk/), iPhone (apps/ios) and Android (apps/android), sharing packages/core and packages/mobile.",
   "workspaces": [
     "packages/*",
@@ -18,7 +18,12 @@
     "doctor": "node scripts/doctor.mjs",
     "web": "npm run web --workspace apps/ios",
     "web:android": "npm run web --workspace apps/android",
-    "phone": "npm run start --workspace apps/ios -- --tunnel",
-    "native:build": "python3 desk/web/build_native.py"
+    "phone": "node scripts/phone.mjs",
+    "native:build": "python3 desk/web/build_native.py",
+    "server:stripe": "cd owestar-server && node stripe-key.mjs",
+    "server:deploy": "cd owestar-server && bash deploy.sh",
+    "phone:android": "node scripts/phone.mjs android",
+    "phone:device": "npm run start --workspace apps/ios -- --lan",
+    "phone:tunnel": "npm run start --workspace apps/ios -- --tunnel"
   }
 }

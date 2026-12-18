@@ -4,7 +4,7 @@
    - every press springs back (buttons, rows, cards, chips), and cards lift a hair under the pointer
    - new things settle in: toasts, added rows, filled progress bars
    - Settings > "Smooth motion" switches the extras off (Calm); the system "reduce motion" setting always wins. */
-const FLOWS = 'cubic-bezier(.22,1.25,.36,1)', FLOWE = 'cubic-bezier(.2,.9,.25,1)';
+const FLOWS = SPRING, FLOWE = 'cubic-bezier(.2,.9,.25,1)';
 const calm = () => REDUCE() || (S.settings && S.settings.calm === true);
 const flowSeen = new Set();
 let flowGo = false, flowRoute = '';

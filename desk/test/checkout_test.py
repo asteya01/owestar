@@ -45,14 +45,14 @@ async def main():
     # blocked card script falls back to the hosted page
     C=await b.new_page(viewport={'width':1280,'height':860})
     await C.route('https://js.stripe.com/v3/', lambda r: r.abort())
-    await C.add_init_script("window.__opened=[]; window.open=function(u){window.__opened.push(u); return {}};")
+    await C.add_init_script("window.__ALLOW_HOSTED=true; window.__opened=[]; window.open=function(u){window.__opened.push(u); return {}};")
     await C.goto('http://localhost:8765/index.html'); await C.evaluate("localStorage.clear()"); await C.reload(); await C.click('[data-a=startempty]')
     await C.evaluate("S.settings.notify.asked=true;S.settings.chatServer='http://localhost:8787';save();modal=null;go({v:'pro'})"); await C.wait_for_timeout(400)
     await C.click('[data-a=probuy]'); await C.wait_for_timeout(2500)
     ok(await C.evaluate("window.__opened.length")==1,'if the card form cannot load, the hosted Stripe page is the fallback')
     # permissions section
     await A.evaluate("go({v:'settings'})"); await A.wait_for_timeout(800)
-    t=await A.inner_text('body')
+    t=await A.text_content('body')
     ok('Permissions' in t and 'Camera' in t and 'Notifications' in t and 'never sells or shares' in t,'Settings has a Permissions section with plain reasons')
     ok(await A.evaluate("typeof PERMS!=='undefined' && PERMS.permissions.camera.why.length>40"),'the wording comes from the editable permissions file')
     await A.screenshot(path='/tmp/t/ck-perms.png', full_page=False)

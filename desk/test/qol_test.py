@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg=b.new_page(viewport={'width':390,'height':844}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://localhost:8765/'); pg.wait_for_timeout(1200)
     pg.evaluate("S.settings.notify={asked:true};save();go({v:'settings'})"); pg.wait_for_timeout(700)
-    t=pg.inner_text('body')
+    t=pg.text_content('body')
     chk('More section rows', all(x in t for x in ['Restore purchases','Share Owestar','Help and feedback','Hide balances']))
     pg.click('[data-a=qolcover]'); pg.wait_for_timeout(300)
     chk('cover setting on', pg.evaluate("S.settings.cover===true"))

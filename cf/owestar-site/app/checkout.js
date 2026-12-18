@@ -67,5 +67,11 @@ async function inAppCheckout(want) {
   try { r = await inAppCheckout(want); }
   catch (e) { PRO.err = 'Couldn’t start checkout. Try again in a moment.'; r = 'error'; }
   finally { PRO.busy = false; CK.busy = false; render(); }
-  if (r === 'fallback') return _sc.apply(this, arguments);
+  if (r === 'fallback') {
+    // While you're building on your own computer, don't bounce to Stripe's page: say what to switch on, once.
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !S.settings.hostedCheckout && !window.__ALLOW_HOSTED) {
+      say('The card form isn’t switched on for your server yet. In the project folder run: npm run server:stripe', null, { icon: 'credit_card', noUndo: true, ms: 9000 }); return;
+    }
+    return _sc.apply(this, arguments);
+  }
 }; }

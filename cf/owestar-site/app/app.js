@@ -184,7 +184,8 @@ const add = (m, k, v) => (m[k] = (m[k] || 0) + v);
 const totals = m => { const p = Object.entries(m).filter(([, v]) => v).map(([c, v]) => formatMoney(v, c)); return p.length ? p.join(' + ') : formatMoney(0, '$'); };
 const mKey = d => d.getFullYear() + '-' + (d.getMonth() + 1);
 const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-const sdate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const SDF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const sdate = t => SDF.format(new Date(t));
 const rel = t => { const d = Math.round((Date.now() - t) / day); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : sdate(t); };
 const catOf = k => CATS[k] || (S.customCats.find(c => c.key === k)) || CATS.general;
 // What this device looks like (accent colour and system font), asked of the desktop app or the browser. Used by Match device.
@@ -865,7 +866,7 @@ function render() {
   app.innerHTML = h;
   Object.entries(keep).forEach(([id, v]) => { const x = document.getElementById(id); if (x && !x.value) { x.value = v; if (id === 'cur-q') x.dispatchEvent(new Event('input', { bubbles: true })); } });
   const b = app.querySelector('.body');
-  if (b) { b.scrollTop = scroll; b.addEventListener('scroll', () => app.classList.toggle('scrolled', b.scrollTop > 24), { passive: true }); app.classList.toggle('scrolled', b.scrollTop > 24); }
+  if (b) { b.scrollTo({ top: scroll, behavior: 'instant' }); if (!b.__sc) { b.__sc = 1; b.addEventListener('scroll', () => app.classList.toggle('scrolled', b.scrollTop > 24), { passive: true }); } app.classList.toggle('scrolled', b.scrollTop > 24); }
   let el = null;
   if (focusId) el = document.getElementById(focusId);
   else if (dv.v && !dv.a) el = app.querySelector(`[data-v="${dv.v}"]:not([data-a])`);

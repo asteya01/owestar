@@ -86,18 +86,36 @@ function demoPaint() {
       <h3>${s.h}</h3><p>${s.p}</p>
       <div class="demo-acts"><button class="gbtn ghost" data-d="back" ${i ? '' : 'disabled'} aria-label="Back">${ms('arrow_back', 18)}</button><span class="grow"></span><button class="gbtn pro" data-d="next">${i === n - 1 ? 'Finish' : 'Next'} ${ms('arrow_forward', 18)}</button></div>`}
     </div>`;
-  requestAnimationFrame(demoSpot);
+  demoTrackStart();
   if (s && s.type) demoType(s.type);
+}
+// The spotlight follows its target every frame while it moves (screens rise in, numbers count up, the page scrolls),
+// then rests. It never measures a half-animated card, so it always sits exactly on the thing it points at.
+let DEMO_TRACK = 0, DEMO_LAST = '';
+function demoTarget() {
+  const s = DEMO_STEPS[DEMO.step]; if (!s) return null;
+  for (const q of s.t.split(',')) { const c = [...app.querySelectorAll(q.trim())].find(x => { const r = x.getBoundingClientRect(); return r.width > 40 && r.height > 20; }); if (c) return c; }
+  return null;
 }
 function demoSpot() {
   if (!DEMO.on || !DEMO.el) return;
-  const spot = DEMO.el.querySelector('.demo-spot'), s = DEMO_STEPS[DEMO.step];
-  let el = null;
-  if (s) for (const q of s.t.split(',')) { const c = [...app.querySelectorAll(q.trim())].find(x => { const r = x.getBoundingClientRect(); return r.width > 40 && r.height > 20; }); if (c) { el = c; break; } }
+  const spot = DEMO.el.querySelector('.demo-spot');
+  const el = demoTarget();
   if (!el) { spot.style.opacity = '0'; return; }
   if (!DEMO.scrolled || DEMO.scrolled !== DEMO.step) { DEMO.scrolled = DEMO.step; el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
-  const r = el.getBoundingClientRect(), pad = 8, vh = innerHeight, maxH = vh * .5;
-  Object.assign(spot.style, { opacity: '1', left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: Math.min(r.height + pad * 2, maxH) + 'px' });
+  const r = el.getBoundingClientRect(), pad = 8, maxH = innerHeight * .5;
+  const h = Math.min(r.height + pad * 2, maxH);
+  const key = [r.left, r.top, r.width, h].map(v => Math.round(v * 2)).join();
+  if (key === DEMO_LAST && spot.style.opacity === '1') return;
+  DEMO_LAST = key;
+  // Centre tall targets on screen: a box that is cut off by the card or the edge is nudged into view.
+  Object.assign(spot.style, { opacity: '1', transform: `translate3d(${r.left - pad}px,${r.top - pad}px,0)`, width: (r.width + pad * 2) + 'px', height: h + 'px' });
+}
+function demoTrackStart() {
+  cancelAnimationFrame(DEMO_TRACK); DEMO_LAST = '';
+  const t0 = performance.now();
+  const tick = () => { if (!DEMO.on) return; demoSpot(); DEMO_TRACK = requestAnimationFrame(tick); };
+  DEMO_TRACK = requestAnimationFrame(tick);
 }
 let DEMO_TYPE = 0;
 function demoType(text) {

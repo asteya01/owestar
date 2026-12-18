@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Owestar phone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bz:14px;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0b0b0f;font:13px/1.3 "DM Sans",system-ui,sans-serif;color:#cfcdd8}
+body{display:grid;grid-template-rows:auto 1fr;background:radial-gradient(900px 600px at 50% 30%,#17142a 0%,#0b0b0f 70%)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 12px 4px}
+.bar select,.bar button{height:30px;border:1px solid #2a2833;background:#16151c;color:#e9e7f1;border-radius:9px;padding:0 11px;font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .2s cubic-bezier(.22,1.28,.36,1)}
+.bar select:hover,.bar button:hover{background:#1e1c27;border-color:#3a3748}.bar button:active{transform:scale(.96)}
+.stage{display:grid;place-items:center;min-height:0;padding:6px 10px 14px}
+.scaler{transform-origin:center;will-change:transform}
+.dev{position:relative;padding:var(--bz);background:linear-gradient(145deg,#2c2b33,#0d0d10 40%,#232229);border-radius:var(--r,64px);
+ box-shadow:0 0 0 1.5px #4a4955,0 0 0 3px #0a0a0c,0 40px 90px -20px #000c,0 0 80px -30px #6a4ff0aa;transition:opacity .3s}
+.dev::before{content:"";position:absolute;inset:3px;border-radius:calc(var(--r,64px) - 3px);box-shadow:inset 0 0 0 2px #050507;pointer-events:none}
+.btn{position:absolute;width:4px;border-radius:3px;background:#2a2930;box-shadow:inset 0 0 0 1px #4a4955}
+.scr{position:relative;overflow:hidden;background:#000;border-radius:calc(var(--r,64px) - var(--bz));width:var(--w);height:var(--h)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fafaf8}
+.ov{position:absolute;inset:0;pointer-events:none;z-index:3;color:#fff;mix-blend-mode:difference}
+.time{position:absolute;font-weight:700;font-size:16px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ind{position:absolute;display:flex;gap:6px;align-items:center}
+.isl{position:absolute;left:50%;transform:translateX(-50%);background:#000;z-index:4;pointer-events:none;border-radius:20px;mix-blend-mode:normal}
+.isl::after{content:"";position:absolute;right:12px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#26334f,#070912 60%)}
+.home{position:absolute;left:50%;transform:translateX(-50%);height:5px;border-radius:3px;background:#fff}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:#0e0e10;color:#9b98aa;z-index:2;transition:opacity .4s;gap:10px;align-content:center;text-align:center}
+.load i{width:26px;height:26px;border-radius:50%;border:3px solid #2c2a3a;border-top-color:#8A55FC;animation:sp .8s linear infinite}.load.off{opacity:0;pointer-events:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:11.5px;color:#6e6b7d;pointer-events:none}
+</style></head><body>
+<div class="bar">
+  <select id="dev" aria-label="Device"><option value="ios">iPhone 15 Pro</option><option value="se">iPhone SE</option><option value="android">Pixel 8</option></select>
+  <button id="rl" title="Reload (R)">Reload</button>
+  <button id="out" title="Open in your browser">Open in browser</button>
+</div>
+<div class="stage"><div class="scaler" id="sc"><div class="dev" id="d">
+  <i class="btn" style="left:-4px;top:118px;height:30px"></i><i class="btn" style="left:-4px;top:170px;height:54px"></i><i class="btn" style="left:-4px;top:236px;height:54px"></i><i class="btn" style="right:-4px;top:200px;height:88px"></i>
+  <div class="scr" id="s"><iframe id="f" title="Owestar" allow="camera; clipboard-write; clipboard-read; microphone"></iframe>
+    <div class="load" id="ld"><i></i><div>Starting Owestar…<br><small>The first start takes about a minute.</small></div></div>
+    <div class="ov" id="ov"></div><div class="isl" id="isl"></div></div>
+</div></div></div>
+<div class="hint">Cursor on the left, phone on the right: press Super + ← in Cursor and Super + → here.</div>
+<script>
+const APP = '__APP__';
+const DEVS = {
+  ios:     { w: 393, h: 852, r: 62, top: 54, bottom: 34, isl: { w: 124, h: 36, t: 11 }, name: 'ios' },
+  se:      { w: 375, h: 667, r: 44, top: 20, bottom: 0,  isl: null, name: 'ios', bz: 18, homebtn: true },
+  android: { w: 412, h: 915, r: 44, top: 36, bottom: 24, isl: { w: 14, h: 14, t: 14, hole: true }, name: 'android' }
+};
+const q = new URLSearchParams(location.search);
+let key = q.get('d') || localStorage.getItem('owestar.phone.dev') || 'ios'; if (!DEVS[key]) key = 'ios';
+const $ = id => document.getElementById(id);
+function fit() {
+  const sc = $('sc'), d = $('d'); sc.style.transform = 'none';
+  const st = document.querySelector('.stage').getBoundingClientRect(), r = d.getBoundingClientRect();
+  const k = Math.min(1, (st.height - 24) / r.height, (st.width - 24) / r.width); sc.style.transform = `scale(${k})`;
+  sc.style.margin = `${-(r.height * (1 - k)) / 2}px ${-(r.width * (1 - k)) / 2}px`;
+}
+function clock() { const t = new Date(); return t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[AP]M/i, ''); }
+function draw() {
+  const D = DEVS[key], d = $('d'), s = $('s');
+  d.style.setProperty('--r', D.r + 'px'); d.style.setProperty('--bz', (D.bz || 14) + 'px'); d.style.setProperty('--w', D.w + 'px'); d.style.setProperty('--h', D.h + 'px'); d.style.paddingBottom = D.homebtn ? '78px' : ''; d.style.paddingTop = D.homebtn ? '70px' : '';
+  const ov = $('ov'), I = $('isl'); ov.innerHTML = '';
+  const bat = '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" opacity=".45"/><rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/><path d="M24 4.5v4c.8-.3 1.5-1.2 1.5-2s-.7-1.7-1.5-2z" fill="#fff" opacity=".5"/></svg>';
+  const sig = '<svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>';
+  const wifi = '<svg width="17" height="12" viewBox="0 0 17 12" fill="#fff"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1-1.1A10.4 10.4 0 0 0 8.5.8C5.7.8 3.2 1.9 1.5 3.6l1 1.1a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1-1.1a6.4 6.4 0 0 0-8.8 0l1 1.1c.9-.8 2.1-1.3 3.4-1.3zM8.5 9.2a2 2 0 0 0-1.4.6L8.5 11.3l1.4-1.5a2 2 0 0 0-1.4-.6z"/></svg>';
+  if (key === 'android') {
+    ov.innerHTML = `<div class="time" style="left:26px;top:9px;font-size:14px">${clock()}</div><div class="ind" style="right:22px;top:11px">${wifi}${sig}${bat}</div><div class="home" style="width:110px;bottom:7px;height:4px"></div>`;
+    Object.assign(I.style, { width: '14px', height: '14px', top: '14px', borderRadius: '50%', display: 'block' }); I.innerHTML = '';
+  } else if (D.isl) {
+    ov.innerHTML = `<div class="time" style="left:44px;top:17px">${clock()}</div><div class="ind" style="right:34px;top:20px">${sig}${wifi}${bat}</div><div class="home" style="width:136px;bottom:8px"></div>`;
+    Object.assign(I.style, { width: D.isl.w + 'px', height: D.isl.h + 'px', top: D.isl.t + 'px', borderRadius: '20px', display: 'block' });
+  } else {
+    ov.innerHTML = `<div class="time" style="left:18px;top:2px;font-size:13px">${clock()}</div><div class="ind" style="right:16px;top:4px">${sig}${wifi}${bat}</div>`; I.style.display = 'none';
+    // the SE home button sits in the chin of the bezel
+    if (!d.querySelector('.hb')) { const h = document.createElement('i'); h.className = 'hb'; h.style.cssText = 'position:absolute;left:50%;bottom:14px;width:48px;height:48px;margin-left:-24px;border-radius:50%;box-shadow:inset 0 0 0 2px #3c3b45'; d.appendChild(h); }
+  }
+  if (key !== 'se') d.querySelector('.hb')?.remove();
+  $('dev').value = key; fit();
+}
+function load() { $('ld').classList.remove('off'); const f = $('f'); f.onload = () => setTimeout(() => $('ld').classList.add('off'), 600);
+  f.src = APP + (APP.includes('?') ? '&' : '?') + 'frame=' + DEVS[key].name + '&top=' + DEVS[key].top + '&bottom=' + DEVS[key].bottom + '&t=' + Date.now(); }
+$('dev').onchange = e => { key = e.target.value; localStorage.setItem('owestar.phone.dev', key); draw(); load(); };
+$('rl').onclick = load; $('out').onclick = () => window.open(APP, '_blank');
+addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey) load(); });
+addEventListener('resize', fit); setInterval(() => { const t = $('ov').querySelector('.time'); if (t) t.textContent = clock(); }, 20000);
+draw(); load();
+</script></body></html>

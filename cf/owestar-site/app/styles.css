@@ -1430,7 +1430,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 
 /* ===== The demo ===== */
 .demo-layer{position:fixed;inset:0;z-index:9000;pointer-events:none;font-family:inherit}
-.demo-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #0e0d1299,0 0 0 2px #CDBEFF,0 0 30px 4px #7B5CE680;transition:left .4s cubic-bezier(.2,.9,.3,1),top .4s cubic-bezier(.2,.9,.3,1),width .4s cubic-bezier(.2,.9,.3,1),height .4s cubic-bezier(.2,.9,.3,1),opacity .25s;opacity:0}
+.demo-spot{position:fixed;left:0;top:0;will-change:transform,width,height;border-radius:16px;box-shadow:0 0 0 9999px #0e0d1299,0 0 0 2px #CDBEFF,0 0 30px 4px #7B5CE680;transition:opacity .25s;opacity:0}
 .demo-pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:9999px;background:#141317;color:#fff;font-size:12.5px;font-weight:600;pointer-events:auto;box-shadow:0 8px 24px -8px #000a;white-space:nowrap}
 .demo-pill>svg,.demo-pill>.ms{color:#CDBEFF}
 .demo-pill button{border:0;border-radius:9999px;padding:5px 12px;background:#ffffff1f;color:#fff;font:inherit;cursor:pointer}
@@ -1609,10 +1609,10 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 .qbar i.pos{background:light-dark(#16794A,#4CC38A)}.qbar i.neg{background:light-dark(#B4471B,#F0845A)}
 @keyframes qbarin{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* quick actions: flat tiles that line up instead of ragged pills */
-.quiet .qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-.quiet .qacts .qa{height:auto;min-height:72px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;text-align:left;border-radius:12px;background:var(--s1)}
+.quiet .qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;justify-content:center}
+.quiet .qacts .qa{height:auto;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;border-radius:12px;background:var(--s1)}
 .quiet .qacts .qa svg,.quiet .qacts .qa .ms{color:var(--p)}
-@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 /* the demo card is a quiet surface, not a dashed alert */
 .card.setup.sample{border:1px solid var(--line);background:var(--s1)}
 @media(prefers-reduced-motion:reduce){.qbar i{animation:none}}
@@ -2025,3 +2025,23 @@ html.store [data-a=probuy],html.store [data-a=proupgrade],html.store [data-a=pro
 .permdeny{margin-top:4px;color:var(--t3)}
 .ckpanel .ckpay{display:block;background:linear-gradient(135deg,#6B4FE0,#5E43C8);color:#fff;border:0;font:inherit;font-weight:650;cursor:pointer;transition:transform .15s,opacity .15s}
 .ckpanel .ckpay:active{transform:scale(.98)}.ckpanel .ckpay:disabled{opacity:.6;cursor:default}
+
+/* ===== Motion v2: real springs, no layout work, no scroll jumps ===== */
+@supports (transition-timing-function:linear(0,1)){.quiet{--spring:linear(0, 0.033 2.3%, 0.117 4.5%, 0.233 6.8%, 0.363 9.1%, 0.496 11.4%, 0.623 13.6%, 0.736 15.9%, 0.834 18.2%, 0.914 20.5%, 0.977 22.7%, 1.023 25%, 1.054 27.3%, 1.073 29.5%, 1.082 31.8%, 1.083 34.1%, 1.079 36.4%, 1.071 38.6%, 1.061 40.9%, 1.05 43.2%, 1.039 45.5%, 1.028 47.7%, 1.019 50%, 1.012 52.3%, 1.005 54.5%, 1.001 56.8%, 0.997 59.1%, 0.995 61.4%, 0.994 63.6%, 0.993 65.9%, 0.993 68.2%, 0.994 70.5%, 0.994 72.7%, 0.995 75%, 0.996 77.3%, 0.997 79.5%, 0.998 81.8%, 0.999 84.1%, 0.999 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1.001 97.7%, 1);--spring-soft:linear(0, 0.023 2.3%, 0.081 4.5%, 0.162 6.8%, 0.255 9.1%, 0.352 11.4%, 0.449 13.6%, 0.54 15.9%, 0.624 18.2%, 0.7 20.5%, 0.765 22.7%, 0.822 25%, 0.869 27.3%, 0.908 29.5%, 0.939 31.8%, 0.964 34.1%, 0.982 36.4%, 0.996 38.6%, 1.006 40.9%, 1.013 43.2%, 1.017 45.5%, 1.019 47.7%, 1.02 50%, 1.02 52.3%, 1.018 54.5%, 1.017 56.8%, 1.015 59.1%, 1.013 61.4%, 1.011 63.6%, 1.009 65.9%, 1.008 68.2%, 1.006 70.5%, 1.005 72.7%, 1.004 75%, 1.003 77.3%, 1.002 79.5%, 1.001 81.8%, 1.001 84.1%, 1 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1 97.7%, 1)}}
+.quiet .body{scroll-behavior:auto}
+/* long lists only draw what is on screen (a 200 expense group redraws about five times faster) */
+.quiet .content :is(.ex,.lrow):not(.swrow){content-visibility:auto;contain-intrinsic-size:auto 64px}
+/* swipeable rows keep their Remove tile outside the box, so only the far end of a long list is skipped */
+.quiet .content .swrow:nth-child(n+31):not(.swiping):not(.swopen){content-visibility:auto;contain-intrinsic-size:auto 64px}
+.quiet .content>:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto 220px}
+.quiet .dash .col>:nth-child(n+5){content-visibility:auto;contain-intrinsic-size:auto 200px}
+/* fields: the ring eases in instead of snapping */
+.quiet .field,.quiet .iqbar{transition:border-color .2s,box-shadow .3s var(--settle),background-color .2s}
+.quiet .field:focus,.quiet .field:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 16%,transparent)}
+/* presses answer straight away and spring back; hover lifts by transform only */
+.quiet :is(.gbtn,.qa,.tile,.chip,.opt):not(:disabled){transition:transform .5s var(--spring),scale .5s var(--spring),border-color .15s,background-color .15s,box-shadow .3s var(--settle)}
+.quiet :is(.gbtn,.qa,.tile,.chip,.opt):not(:disabled):active{transition-duration:.08s;scale:.965}
+@media (hover:hover){.quiet :is(.qa,.tile):not(:disabled):hover{translate:0 -2px}}
+/* the screen never draws a layer it does not need */
+.quiet .blob{contain:strict}
+@media (prefers-reduced-motion:reduce){.quiet :is(.gbtn,.qa,.tile,.chip,.opt):active{scale:1}.quiet :is(.qa,.tile):hover{translate:none}}

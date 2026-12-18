@@ -1438,7 +1438,7 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 
 /* ===== The demo ===== */
 .demo-layer{position:fixed;inset:0;z-index:9000;pointer-events:none;font-family:inherit}
-.demo-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px #0e0d1299,0 0 0 2px #CDBEFF,0 0 30px 4px #7B5CE680;transition:left .4s cubic-bezier(.2,.9,.3,1),top .4s cubic-bezier(.2,.9,.3,1),width .4s cubic-bezier(.2,.9,.3,1),height .4s cubic-bezier(.2,.9,.3,1),opacity .25s;opacity:0}
+.demo-spot{position:fixed;left:0;top:0;will-change:transform,width,height;border-radius:16px;box-shadow:0 0 0 9999px #0e0d1299,0 0 0 2px #CDBEFF,0 0 30px 4px #7B5CE680;transition:opacity .25s;opacity:0}
 .demo-pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:9999px;background:#141317;color:#fff;font-size:12.5px;font-weight:600;pointer-events:auto;box-shadow:0 8px 24px -8px #000a;white-space:nowrap}
 .demo-pill>svg,.demo-pill>.ms{color:#CDBEFF}
 .demo-pill button{border:0;border-radius:9999px;padding:5px 12px;background:#ffffff1f;color:#fff;font:inherit;cursor:pointer}
@@ -1617,10 +1617,10 @@ nav.ttabs button.demotop:hover{background:#5136B8!important}
 .qbar i.pos{background:light-dark(#16794A,#4CC38A)}.qbar i.neg{background:light-dark(#B4471B,#F0845A)}
 @keyframes qbarin{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* quick actions: flat tiles that line up instead of ragged pills */
-.quiet .qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
-.quiet .qacts .qa{height:auto;min-height:72px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;text-align:left;border-radius:12px;background:var(--s1)}
+.quiet .qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;justify-content:center}
+.quiet .qacts .qa{height:auto;min-height:72px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;border-radius:12px;background:var(--s1)}
 .quiet .qacts .qa svg,.quiet .qacts .qa .ms{color:var(--p)}
-@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 /* the demo card is a quiet surface, not a dashed alert */
 .card.setup.sample{border:1px solid var(--line);background:var(--s1)}
 @media(prefers-reduced-motion:reduce){.qbar i{animation:none}}
@@ -2033,6 +2033,26 @@ html.store [data-a=probuy],html.store [data-a=proupgrade],html.store [data-a=pro
 .permdeny{margin-top:4px;color:var(--t3)}
 .ckpanel .ckpay{display:block;background:linear-gradient(135deg,#6B4FE0,#5E43C8);color:#fff;border:0;font:inherit;font-weight:650;cursor:pointer;transition:transform .15s,opacity .15s}
 .ckpanel .ckpay:active{transform:scale(.98)}.ckpanel .ckpay:disabled{opacity:.6;cursor:default}
+
+/* ===== Motion v2: real springs, no layout work, no scroll jumps ===== */
+@supports (transition-timing-function:linear(0,1)){.quiet{--spring:linear(0, 0.033 2.3%, 0.117 4.5%, 0.233 6.8%, 0.363 9.1%, 0.496 11.4%, 0.623 13.6%, 0.736 15.9%, 0.834 18.2%, 0.914 20.5%, 0.977 22.7%, 1.023 25%, 1.054 27.3%, 1.073 29.5%, 1.082 31.8%, 1.083 34.1%, 1.079 36.4%, 1.071 38.6%, 1.061 40.9%, 1.05 43.2%, 1.039 45.5%, 1.028 47.7%, 1.019 50%, 1.012 52.3%, 1.005 54.5%, 1.001 56.8%, 0.997 59.1%, 0.995 61.4%, 0.994 63.6%, 0.993 65.9%, 0.993 68.2%, 0.994 70.5%, 0.994 72.7%, 0.995 75%, 0.996 77.3%, 0.997 79.5%, 0.998 81.8%, 0.999 84.1%, 0.999 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1.001 97.7%, 1);--spring-soft:linear(0, 0.023 2.3%, 0.081 4.5%, 0.162 6.8%, 0.255 9.1%, 0.352 11.4%, 0.449 13.6%, 0.54 15.9%, 0.624 18.2%, 0.7 20.5%, 0.765 22.7%, 0.822 25%, 0.869 27.3%, 0.908 29.5%, 0.939 31.8%, 0.964 34.1%, 0.982 36.4%, 0.996 38.6%, 1.006 40.9%, 1.013 43.2%, 1.017 45.5%, 1.019 47.7%, 1.02 50%, 1.02 52.3%, 1.018 54.5%, 1.017 56.8%, 1.015 59.1%, 1.013 61.4%, 1.011 63.6%, 1.009 65.9%, 1.008 68.2%, 1.006 70.5%, 1.005 72.7%, 1.004 75%, 1.003 77.3%, 1.002 79.5%, 1.001 81.8%, 1.001 84.1%, 1 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1 97.7%, 1)}}
+.quiet .body{scroll-behavior:auto}
+/* long lists only draw what is on screen (a 200 expense group redraws about five times faster) */
+.quiet .content :is(.ex,.lrow):not(.swrow){content-visibility:auto;contain-intrinsic-size:auto 64px}
+/* swipeable rows keep their Remove tile outside the box, so only the far end of a long list is skipped */
+.quiet .content .swrow:nth-child(n+31):not(.swiping):not(.swopen){content-visibility:auto;contain-intrinsic-size:auto 64px}
+.quiet .content>:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto 220px}
+.quiet .dash .col>:nth-child(n+5){content-visibility:auto;contain-intrinsic-size:auto 200px}
+/* fields: the ring eases in instead of snapping */
+.quiet .field,.quiet .iqbar{transition:border-color .2s,box-shadow .3s var(--settle),background-color .2s}
+.quiet .field:focus,.quiet .field:focus-visible{box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 16%,transparent)}
+/* presses answer straight away and spring back; hover lifts by transform only */
+.quiet :is(.gbtn,.qa,.tile,.chip,.opt):not(:disabled){transition:transform .5s var(--spring),scale .5s var(--spring),border-color .15s,background-color .15s,box-shadow .3s var(--settle)}
+.quiet :is(.gbtn,.qa,.tile,.chip,.opt):not(:disabled):active{transition-duration:.08s;scale:.965}
+@media (hover:hover){.quiet :is(.qa,.tile):not(:disabled):hover{translate:0 -2px}}
+/* the screen never draws a layer it does not need */
+.quiet .blob{contain:strict}
+@media (prefers-reduced-motion:reduce){.quiet :is(.gbtn,.qa,.tile,.chip,.opt):active{scale:1}.quiet :is(.qa,.tile):hover{translate:none}}
 
 </style>
 <meta name="theme-color" content="#050611"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAABmJLR0QA/wD/AP+gvaeTAAAbqklEQVR4nO2deXgc1Znu31NLb9pa+25t1u4FG+MNO2AbGyc2EDxhC5jg5A5hmGQIk2QyTxhumGGyMUmeTEISQnIJY2fI8pgQTAgmxgvYBq8YGcuWvGmzLFm7ZKnV6uquc/+wJGvpXd1VavX3+8PuparOW63znvPVqe+cYpgmmEwJBQoXyhlYGQMvgYpSMCQCiAOQACAGgElvnYRf2AEMAOgFcBUcXRBwloOd5eA1MlPP2O29dXqLBACmV8EmkzXP5cIqMLaaA6sYkKOXFkJ7OHCJAXvA+V5JYnsGB7sb9dChsQGsVlnGnQA2g7E1ehqQmG6w42DqNmXI+QrQ365ZqVoUIsvJSzhzfY2B3QHAqEWZRMQyBGAHuPADRek8Eu7CwmoASUpcIQj4Bgc2hrMcYobCcFAAvj801P1G+IoIAwZD4lzO8FNw3BKO4xNRBsdextiXHY6u6lAfWgzt4bIsBoP8FAe2ASgK7bGJqIWhAMCjomBJUdWYg4DNEbpDhwjJmLQWnL9EozlEmGnigrrFae/dHYqDhaIHEA2GpG8B/EUGWENwPILwRgLjbLMkms0ul33vtRHV4JlSD2CxpGQpLtfvwPGJqRyHIIKCY68iiw/C1tES7CGCNoDBkFzGob4NYFawxyCIENAgMPH2oaGO2mB2FoLZSZYTFnGmvkeVn5gG5Knc9b4kJS0LZueADSCZEtaACXvBkRpMgQQRBpKYwP8mmRJWB7pjQCGQLCffBKbuARAbaEEEoQE2rrK1TmfX+/7u4LcBjMb4YlWVDoDxtKDlEUS4YehgXFjpcHTW+LO5XyGQxZKSpXLxHar8xLSHI4VD3QlLSqY/m/tjAEFR1G10wUtEEHmyy/U7f+5z+dzAYEh8FgyfC5k0gtCGfEm0cJdrcJ+3jbxeA0gm6yqmsl2hzxkiCE1QOWPrnUNduzxt4MUAKXGSwXWacnuICKdJcUgVQHu/uy89tuyybPgOY2x9WKURRPhJkERVdLns77j70m0PYDAkVXLwEwDksMsjiPDjZMBCh6P744lfuB0F4oz/jCo/MYOQOGc/dvfFJANIJusqmslFzDgYXy1JiSsnfjzJAMwlPKWZKILQEEHApLo97hpAlpMXg6mHNVVFEFrChcWK0nl05O24HoAz19d1EUUQWsHUr417e/1lfJJsEC/Tuj3EDMeuOHgm0NODsT2ALIv3U+UnogCTLAv3jry5HgIxbNZLEUFoisBH6zrDyEK1KqvXVRRBaAeXRCF3cLCzWQAAlwsBTyUjiAiGOZ2u1RgNgRhbpbcigtAUJqzCiAE4QAYgogy+BgCYyZRQ4FKFi3rLIQitEQWeLyhcqNBbCEHogZML5QIDK9VbCEHoAYNaKjBwMgARpbBSASqK9ZZBELqgshIBDCl66yAIXWA8WRh+Di9BRCNxAhit80lEKQzxAjj1AESUwhEnUAo0EcWYgnpABkHMFMgARFRDBiCiGjIAEdWQAYiohgxARDVkACKqIQMQUQ0ZgIhqyAA6ER+bC4spWW8ZUQ8ZQAeWznsCj91/HF+8vwo5GUv1lhPVkAE0xmiIw5L5T4BDgCSbsGLRN/WWFNWQATSmrPBuGI3xo8sS52QtgzW+UG9ZUQsZQGPmljwIPvyaMwBgmFP2WX1FRTFkAA1JshYjM+1GgGHUBGBAZcl9YIwexawHZAANqSy+7/oTGRhGjRAbm4n8nFt1VhedkAE0gjERc4qvLUvPh03Acd0EleUUBukBGUAj8rNvQWxM1vXKzzCuNyjMXw+jMUFPiVEJGUAj5pU9PC7uH2HEEKJkRMnsu/SQFtWQATQgxpSK2Xm3j4v7x14Ij5igsvxBHVVGJ2QADagsvR9MlIEJcT8mhEEZ6TciJaVSR6XRBxlAAypL7gfcxP1wY4g5lfSoNi0hA4SZzLQbkZxY6jbudzcaVFryGUgSrVSjFWSAMDO39EGvcf/EXsFksqKwcINOaqMPMkAYkSUzSos+7TXuH2GsISoqH9JBbXRCBggjxQUbYRiT+OYp7p/YK+TmrkBcXK4OiqMPSW8BM5m55ddbcm9x/+ReQUB55QM4cui5kGlhgojY+FwkJBfAkpCNWOssxMRnwxyXDktcGiSDBUwQIZriJunl3IXB/jb09zSht60W7Y1H0dlwDIP9bSHTpxdMNiRyP7YjAiQhPh//54GjAGPXK7ubuH/iZyPb9l1twtaXbgTnasBlmy2pSMmYg8S0CiRnzEVCSjGsqWUQJePksif2RBN1etDOAfS21aLx5Ouo/+hVXG2/MIVfSz/IAGFi+aJvYNmir49r4X1VtImV88/b78alpv0+y0rLWojUjBtgsqTAHJMCJkiw9bdiYKAVdlsXlKE+qKoLgiCOhluiZIRkjIHRkgxLfAbik4uQnD0fMYl5k/X6MCvnKhpPvo6TO7+H/o7IMgIZIAwwJuLvHzyOuNgcz5UG4yuXu4pWW7Mdu956zFdpkGUzFMUWEu2WuHRkl61FbsVGZJWsBpjgd6+gOAZx/E9fR/3R34dEixaIomh+Rm8RM43CvHWYX7nFZ8s5Nu5319omJBbiVNVLcDntXstTVSVk2hXHALoun0Rd1XY0nHodMdZsxKfOnqzXzbkJkgE5czfA3t+B7qYTIdMUTmgUKAzMKXvA53g/vIwGjXwvySYUl92tofLx9Ladxb6tD+HIjn+Byp0eR63ARv8BZ8DCTd9FYu4NOqkODDJAiDGbklAwa51f4/0YY4LR7SYYoqTiXi3lu+XsBy/ho7/+x/jeawQGcLDx4ZwooXztV/QRGyBkgBBTWnQ3RMkA+DHeP9YknoZH07MWwZqk/5Nszxz4BXqv1HgfQcL188matwGyOV4ntf5DBggxFWVjEt98jPe7DZMm9QoM5fOnwZ1hztFQ9dq1l+N0Dr+ZqJ0JMFuz9dEaAGSAEJKcVIaMtAVBxf3eeoXi8r+bFpPmbb0tHuN+uOkVDJbpP8ONDBBC5lduCTruH3ntrlewxGagsHRj+E/ABwaz9doLN3G/u3NT7P36CA0AMkCIKMr/JOZVfC4kcf+kqZMMWLb2O4iz5mt1Om5JKVjsU+cIKneiv+2c9iIDhHKBpgRDXvZKLJj3KAry1gHCtfZk6nH/ZEPExKTjnr8/gDMnXkZN1W/R3V6j4XkCpvgMZJav9Rr3j72XceXMPriUIU01BgMZIAis8YWoKLkHFSX3ID4+32Oez1Ti/kkmAiBJJsxd/BjmLH4MXe2ncb56O86f+hMG+i6F/Zwr13wFomy8Fvp4S4sY3r7x6B/DrikUUCqEn5hNiSgpvAsVs+9FVubiSS18oHk+U0lCG/8/R2vTIVw8/Rrqq9/AoK095OeePGsh1nzpTTDR4Ne52boa8fazS6A6HSHXEmrIAF5hyMtaiXllmzG74FMQRTfZlEHm+Xjaxx8TeTIe5y401+9H3ak/obHmrxga7JnyL2C0JGLdk+/AkpTnNrPVnd6jv/0SGg//bsplawEZwA2x5nTMKXkAc0sfhDWhwOsf29/KqWmvwADV5UDzhX2oO/Uammp3QrFfDfh3EGUjbn30VaQULh2N+z2WPfx5V9MJ7PvB7eCqK+Dy9IAMMAxjAgqzV2Ne2WYUzVoHJsiBVc4w9ApujxOEiZyuIVw+txv11W+gueZtOOx9Pn8PQZSxfPOvkTN3g/shT3flOGzY/dwq9F85H9wfQQei3gCxlgzML3kI80o+e30aImPTvoV3u60foZXLNYTLF97F+SNbcenMTre/iSAasHzzrzxXfg+m//AP/4y6A/8T3B9CJ6J0FIghP3MlFpQ9guJZ668tWjVaWdiUMjmnOt7vaXg02CHVwf5WdF6uQteVM+htr0V/VwP6uxox2H/F7S8jyiYs3/wSsivX+cj+HP9Z3QfbIq7yI9oMYJBjMKfoPiwq/wKSrCWAt8rp5Y8dujwf7yYKxnh9XRdw+eJ7aK0/iLbGo7D1Nvv9+xhjkrDika1ILVjqdrx/3LmN+Y3azx/ER3/8F7/LmU5EhQES4wpxY9kWzJv9WRiN8R4r2kh3P0qIK6c/vcLYsjFhf7cmAkfbpWOor96BxtqduNpVF9RvlJBehk984X8RkzQ8JRI+LnqH9+trrcEHv9ocEUOe7pjRBshJuwnLKv8Js3OG79J6i73HVP5Q9Aqj2/nRK4w9pqeKNtFE/T0NOFf1B5w98TsM9DZN6XfKrvwUlt73PGRL/LiGwNe5XW09i/3P/x0UW++UyteTGWcAxgQUZ9+OpZX/iJz0JYCH0RWMfe1n3D/yWs+4v7nuPZw+/AKazr0T1IoRY2GChHnrv4mKW78MLjDf5zbms55LH+PAzz+DoasdU9KgNzPGAIIgoTJ/E5ZXPoEUa4nvVjbC4v7m+vdwbPez6Lgcmrm2cSlFWHr/80jJu2mCTt9xf3fDCRz4+WfgsE39RpveRLwBREFGZf4mrJjzJBLjizy3ssMvp2Xc78V4bS0ncHzPs2iue28qP9OY82MoWfp5zN/wDCSjeYLpfcf9nReP4OAL90EZ9H0vIRKIaAMwJuDz63chPbHSv8o5XeP+iWUC6O08j6P7vo36mr8APDS3asyxaVh8738jq2ytG9P7jvubq97A0W3/AJdjMCR6pgMRfyNsVtpSJCcUI9acgYSYHJjNKYgzZyAmJgOxljQvd1WDW7EtFDejvO3jUp2oev/HOHHgR1BdoRtZmTXvTtx09w9hjEn0oNNLng84avb8BNU7/nPK1x3TjYg3gDdE0Yj4mBwkxeUjObEMydZiJFlLkJZcCUmOcf/H9idFIRx3gRnQ130Re3c8jrZLx0L2G5jjM7H47ueQXfFJLzo9hz4upx3HXvknNB1/NWSaphMz2gCeEAQJydZSpKXMRWbqQqSn3YD01PlgI0sHatErTDDehepXsf+tf4biGAjJOTImoGjxQ1j4qX+HZIrzUrbnPJ/Bnkt4/6VH0N0QGYtcBUNUGsAdBkMsstIWITtrObKzlyMz/UYIohz2PB9VdeHovmdRdej5kJ1LSu5CLLrz+0jOXeB2CHjiAIC7c2up3omjv30cjgge4/cHMoAHDIZYZGfdjKKC9cgvuB0xMWkhj/sdig27X9uCpgu7Q6LZHJeBBeufRsHCe8cl9Hlq4d3F/aqq4NRfvo3avc+H7OJ7OkMG8APGBORkr0BJ6SYUzd4Io8k65V7Bbu/Gzj8+gLbmqcf7omxCxYrHUXHLE5CMMX5ecE+O+/s7LuDQ1i+iu3HmhjwTIQMEiCgakV+wFuVzHkJe/ipAGF6vJ4C432Zrx5uvbEJ3+5kpaWFMQP78TViw7ilYEnPdlzmhbE+hT92hbfjotafgHArNNUikMGMNEGvJQL+tNbxlxGWjYu5mVM7/HMyWVL8unh1DfXjjlU+js/XklMrOLV2H+eueQmJmpe9RKy9xv623Gcd+/yRaa0IThkUaM9IAN5Q9jJaOj3ClY2qVzF8kyYSln3gacxd+0Wv44XIO4a0/3IvLjQeDLis9fxkWrPs3pOYtCfiCe1zcD46Lh3+Lqh3/d8bc1Q2GiL4TPBmGNUufRW9fk2aVHwCcTjsO7HkKcdYC5M/2PJFk/9++HnTlT8qcixvWPoWcktvchzmYcAfa7R3da28Guupx/I9fRevZfcGd8AxixhiAMQHrlv0XYi1p2H3oaV00nDj8Y+TNXue2ZT5z4n9wtuqVgI+ZlDkP82/9KnIrPjV+ZAeT0y+8Z3IyqC4Fte/+HKf/9l9wzqB0hqkwIwzAmIhP3vwjlBbciV+9uhxj2kRNaW0+go62j5GSPndcrk1by4d4/51vBnSsxIxKzL/lq8irvAOcsck5Rh5ydtylfHMwdNQfxrHtX0Vvy9QuvGcaEW8AQZCwceXPUF60CXuOPI1+W4uuek5/9DJWrv8hMFw5ncog9u74B7ic/i0TmDZrCeau/ApySm4DhOGa7KOFd5tgN7yPvb8TVX/9D9QdeSUqxvUDJaINwJiIu255ESUFd6Df1ooPz/xGb0k4d3o7lqx6BvLw83aP7HsWvV0+npzIGHKKVmHOyq8gI3+5Xy28r7ifq06cO/QyTu38Phy27tCf6Awhog2wbun3UFJwBwDgaPUv4XLpvxir4hjAudPbUbFwC640H0H18V973FaUjCiYczcqlz6GpMw5AbXw3nqFltq9OLHj39B3pTYcpzijiFgDLCh7BDeUPwIAGHIOoKp2+izJcfrEyyhf+Dm8v+spt+nD5phUlC16BGU3fR6m2FQgRFMne6/U4KO/fAuXo3RMPxgi0gDZaYuwZsm3r71hQMPldzHkCHzpv3DR1VaN/Tu/hvaW8SkF6bmLUb7oC8ivuAOCZPBrYo0/vcLg1VacfPu7qDv2+4hZknC6EHEGiDWn4+5Vv4EoXn8QXVvnKb1lTaLmxFYAgNFsxew596B04cNITC8P6YR6x2APTr/7U5w9+CINawZJRBmAMRGfXvX/EBOTAYwZ6ei+GtxaOGGDMWTkLEHZwodRUH4XBNkIBDmhfuR7jNlnaLAXtQd/idr9L/i1zifhmYgywMKyLcjOGLPUCQCAwTkNLn4BIM6aj+I596B43j2ISyyclIQ2riIHEfc77H2oOfgCag/8Eo7BmZ2nrxURY4AYUypWLPzXa29GK8i1vJZZWStwtu4NXXTFJeShqPxOFJTdiZSsBQG38P7E/Y6hq6g5+AJqDrxAFT/ERIwBlsz7MkzGa4/dnNhyFhdswLuHn4Hi1CYOjkvIQ1HZnSgcqfRhXDKlt+0sdr14B+wDnZqcW7QREQYwGRIwv3Qz4GE9nxhLBlYueRp7DgaWbuA/DMmpFZhVeBsKyzYiJWPB5PBmGJ8pCgHG/SfeeoYqfxiJCAOU5G+AQY4dF/dPbDkXzHkUZnMKdr37JBzK1Cd1JFgLkZW7FDl5tyI7byVMMamTyhyR4k8LH0zc33m5Cpdqd035XAjPRIQBinLHLOTkZR3PstmbkJe7CifPbMPZC39GR+dpqKrT67EFQUZc/CwkJZciJbUSaZkLkJaxEOaYlEkrN0wqM8gW3t/x/o/3/JDyd8JMREyIeezeY4iPyxsX+kyqnO4mnTtt6Og6jYGBVqi4fkdWNsZBkkyIt86CJTYDjIk+ZlF5KcfHbKxgF9Lqaa3Gmz+5lQwQZiKiB4iNyZoU9wO+75TKBgsyMxb5nKPrMZvSXciiQdwPBny890dU+TVA0FuA/4R2HU+3sbe7fdwcM9C4v6/rIoYGu/0e7+9rP4+mj/UZ1o02IsIAfQOXPFZO9xNApnBRGqIWfmioF7XHtuLNlzbg1Z8sQc2xl/2K+wHg9Hs/mXFrcE5XIiIEqmt+DzckFLqtnL56BX9a+EBM5G28X1HsuHR+Fy6cehWXzu0aNwmmofoNzLvlSZ95Pra+y6j7cPtUfi4iACLCAMdPvYC5pQ9AkIxBV85wxf0ORz+azu9C3ZkduHRhN5wOm9tz6Gr9GP29TYix5nrN8zn97vMhXRWa8E5EGKCr9zz2Hv4W1tz8vcBDFl9j7j72ASZsy4D+vmY0nHsbjWffQkvj+/5Nd+Qc9dVvoHLF49ePN8F4tv52XDi6LdCfh5gCEWEAADhR/Wu4uAOrb/4uBNHof9yP4OL+sb2CotjQcukQWurfQ1PdPnRdCS79urF6BypWPO7ReLX7f0FpzRoTMQYAgJOnt6K55TBWLv93FM66LWxxf//AFXS0fIiWS4fR0vQBOlqrfN5Q84f2puOw9TXDnJA9qUdy2Hpw7pD+c5qjjYgyAAB0dtfiz2/ej0TrbJQVb0J+/lqkpFRemyATYNxvH+xGT88F9HSdR0/3BXR11qKz7RSu9jaGRzznaDj9JsqWPzqqYURn7Qe/gmKfPrPaooWIuBPsC1E0ICmpDImJRTCZEmEwxEI2JoCNSZtQHFdhH+rG4GAn+vtb0Nt9EfbBLs21phfcjLWPvj7OlE7HAF7/3gIMDWivJ9qJuB7AHS6XA+3tJ9Hert1yiMHS1nAIgwMdMMWmjIZj5w69TJVfJyLiRthMgqsuNJ36y2i45lKGULP/F3rLilrIADpQX7V99Pqk9uCLGOwL7zLuhGdmxDVAJFK46AHEphbh1N++D9Wl6C0naiEDEFENhUBEVEMGIKIaMgAR1ZABiKiGDEBENWQAIqohAxBRDRmAiGrIAERUQwYgohoyABHVCACmx9MlCEJ77AIYaB4eEZ0wXBXAyQBElMLRJwDo11sHQejEVQEcHXqrIAhd4KxTgICzeusgCF0QeK0AsFq9dRCEPvBaQQUnAxBRCYdQK8hMPaO3EILQA4mpNQwAZENiA4BZegsiCA1pVBzdeSOpEO/qLIYgNIa/g9FcIM736i2HILSEge3FiAEkie3GmNW6CWKGwyVJ3IMRAwwOdjcCOKS3KoLQBIb9NlvHZYxLh+agZ/MQ0YHKRuv6mEdGJCTKBqEFgFEnWQShBXbFwTOBnh6MnxDT2w1gh47CCEILXh+p/Jg0I4wLP9BDEUFoBhd+OPbtOAMoSucR8GvjowQx02DAW4rSeXTsZ5PmBHMR39ZUFUFohKriOxM/m2QAp71nHzjoxhgxs+B8l9PZfWDix25XhWCMfQkAPbaEmCk4GBOfcPeF6O5Dl2uwXRLNcQBuDrs0gggzDHjO4ej6g4fvPJFlkQ2D1QDyw6iNIMJNo+IwVABXBtx96WVhrMs2LvAtAFxhFEcQ4UTlgvAFT5UfnkKg0b2d9npJtIgAbgmLPIIIIxz8GedQ92+8beMlBBpFkGXr22DsttBJI4gww7FPUbpv8xXB+LM2qKrI0sMA6kOnjiDCSp1ikO/3J3z3b3FcW0eLwFxrwfmVUKgjiLDB0CEw8ZMYaPOrrvq9OvTQUN95gG8EaClFYtpig8ruGBrq8Hulk4CWR1eU3mNcUD9NyykS05B+Lqh3KEpXQBO7/LkInoQsJywCxDfBeFow+xNEiOniKtvodHZ9EOiOQT0gQ1F6j4miaxmAC8HsTxAhpF5g4vJgKj+m8oQYu733oiKJKylxjtANznYrsrw0kJh/Il5vhPlEsfWrqn2rIJoHGbCKHrlEaITKgOcUpXsLlIEpDcoEdQ3gDsmUsJqpwssAckN1TIJwQwMX+CNOe8++UBxsaj3AGFTnUJ3qSvqlJLqcAJYBkEJ1bIIAoICznymK9BnV2RWyJf1D1gOMxWBIquAcPwXjq8NxfCLK4PwdxsQvOxydNaE+dFgMMIIkJa4QBHyDAxvCXRYxA2E4yJn6Lae9d3f4itAAWU6+CUz9GoA7AZi0KJOIWOwAXgdXf6AovcfCXZjGrXJigizzuwBsBmNrqFcgrsOOg6nblCHX/wJXNXtunW4V0GxOznY6XavBhNUAX03PJ4g6GgC2B1zdK8vS7pG1OrVm2rTAJpM1z8mFcga1FGClUFkpGE8EkACGeHDEUvgUMdjB0A+OPgC94KwLAj8L8FoOoVZi6hm7vadBb5EA8P8BssMp8zyYJbgAAAAASUVORK5CYII="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Owestar"></head><body>
@@ -5374,7 +5394,8 @@ const add = (m, k, v) => (m[k] = (m[k] || 0) + v);
 const totals = m => { const p = Object.entries(m).filter(([, v]) => v).map(([c, v]) => formatMoney(v, c)); return p.length ? p.join(' + ') : formatMoney(0, '$'); };
 const mKey = d => d.getFullYear() + '-' + (d.getMonth() + 1);
 const ord = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-const sdate = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const SDF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const sdate = t => SDF.format(new Date(t));
 const rel = t => { const d = Math.round((Date.now() - t) / day); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : sdate(t); };
 const catOf = k => CATS[k] || (S.customCats.find(c => c.key === k)) || CATS.general;
 // What this device looks like (accent colour and system font), asked of the desktop app or the browser. Used by Match device.
@@ -6055,7 +6076,7 @@ function render() {
   app.innerHTML = h;
   Object.entries(keep).forEach(([id, v]) => { const x = document.getElementById(id); if (x && !x.value) { x.value = v; if (id === 'cur-q') x.dispatchEvent(new Event('input', { bubbles: true })); } });
   const b = app.querySelector('.body');
-  if (b) { b.scrollTop = scroll; b.addEventListener('scroll', () => app.classList.toggle('scrolled', b.scrollTop > 24), { passive: true }); app.classList.toggle('scrolled', b.scrollTop > 24); }
+  if (b) { b.scrollTo({ top: scroll, behavior: 'instant' }); if (!b.__sc) { b.__sc = 1; b.addEventListener('scroll', () => app.classList.toggle('scrolled', b.scrollTop > 24), { passive: true }); } app.classList.toggle('scrolled', b.scrollTop > 24); }
   let el = null;
   if (focusId) el = document.getElementById(focusId);
   else if (dv.v && !dv.a) el = app.querySelector(`[data-v="${dv.v}"]:not([data-a])`);
@@ -7448,7 +7469,7 @@ function sendProfile(c, force) {
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
 // The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
-const WEB_VERSION = '1.6.0';
+const WEB_VERSION = '1.6.2';
 const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
@@ -9392,7 +9413,9 @@ const REDUCE = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || window.__PLAT === 'ios';
 const IS_AND = /Android/.test(navigator.userAgent) || window.__PLAT === 'android';
-const SPRING = 'cubic-bezier(.22,1.25,.36,1)', SETTLE = 'cubic-bezier(.2,.9,.25,1)', IOS_EASE = 'cubic-bezier(.32,.72,0,1)';
+// Real springs: a physical curve (small overshoot, then it settles) sampled into CSS linear(). Browsers without linear() get the old bezier.
+const LIN_OK = (() => { try { return CSS.supports('transition-timing-function', 'linear(0,1)'); } catch (e) { return false; } })();
+const SPRING = LIN_OK ? 'linear(0, 0.033 2.3%, 0.117 4.5%, 0.233 6.8%, 0.363 9.1%, 0.496 11.4%, 0.623 13.6%, 0.736 15.9%, 0.834 18.2%, 0.914 20.5%, 0.977 22.7%, 1.023 25%, 1.054 27.3%, 1.073 29.5%, 1.082 31.8%, 1.083 34.1%, 1.079 36.4%, 1.071 38.6%, 1.061 40.9%, 1.05 43.2%, 1.039 45.5%, 1.028 47.7%, 1.019 50%, 1.012 52.3%, 1.005 54.5%, 1.001 56.8%, 0.997 59.1%, 0.995 61.4%, 0.994 63.6%, 0.993 65.9%, 0.993 68.2%, 0.994 70.5%, 0.994 72.7%, 0.995 75%, 0.996 77.3%, 0.997 79.5%, 0.998 81.8%, 0.999 84.1%, 0.999 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1.001 97.7%, 1)' : 'cubic-bezier(.22,1.25,.36,1)', SPRING_SOFT = LIN_OK ? 'linear(0, 0.023 2.3%, 0.081 4.5%, 0.162 6.8%, 0.255 9.1%, 0.352 11.4%, 0.449 13.6%, 0.54 15.9%, 0.624 18.2%, 0.7 20.5%, 0.765 22.7%, 0.822 25%, 0.869 27.3%, 0.908 29.5%, 0.939 31.8%, 0.964 34.1%, 0.982 36.4%, 0.996 38.6%, 1.006 40.9%, 1.013 43.2%, 1.017 45.5%, 1.019 47.7%, 1.02 50%, 1.02 52.3%, 1.018 54.5%, 1.017 56.8%, 1.015 59.1%, 1.013 61.4%, 1.011 63.6%, 1.009 65.9%, 1.008 68.2%, 1.006 70.5%, 1.005 72.7%, 1.004 75%, 1.003 77.3%, 1.002 79.5%, 1.001 81.8%, 1.001 84.1%, 1 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1 97.7%, 1)' : 'cubic-bezier(.18,1.2,.3,1)', SETTLE = 'cubic-bezier(.2,.9,.25,1)', IOS_EASE = 'cubic-bezier(.32,.72,0,1)';
 
 // ---------- haptics ----------
 let lastHaptic = 0, iosSwitch = null;
@@ -10651,18 +10674,36 @@ function demoPaint() {
       <h3>${s.h}</h3><p>${s.p}</p>
       <div class="demo-acts"><button class="gbtn ghost" data-d="back" ${i ? '' : 'disabled'} aria-label="Back">${ms('arrow_back', 18)}</button><span class="grow"></span><button class="gbtn pro" data-d="next">${i === n - 1 ? 'Finish' : 'Next'} ${ms('arrow_forward', 18)}</button></div>`}
     </div>`;
-  requestAnimationFrame(demoSpot);
+  demoTrackStart();
   if (s && s.type) demoType(s.type);
+}
+// The spotlight follows its target every frame while it moves (screens rise in, numbers count up, the page scrolls),
+// then rests. It never measures a half-animated card, so it always sits exactly on the thing it points at.
+let DEMO_TRACK = 0, DEMO_LAST = '';
+function demoTarget() {
+  const s = DEMO_STEPS[DEMO.step]; if (!s) return null;
+  for (const q of s.t.split(',')) { const c = [...app.querySelectorAll(q.trim())].find(x => { const r = x.getBoundingClientRect(); return r.width > 40 && r.height > 20; }); if (c) return c; }
+  return null;
 }
 function demoSpot() {
   if (!DEMO.on || !DEMO.el) return;
-  const spot = DEMO.el.querySelector('.demo-spot'), s = DEMO_STEPS[DEMO.step];
-  let el = null;
-  if (s) for (const q of s.t.split(',')) { const c = [...app.querySelectorAll(q.trim())].find(x => { const r = x.getBoundingClientRect(); return r.width > 40 && r.height > 20; }); if (c) { el = c; break; } }
+  const spot = DEMO.el.querySelector('.demo-spot');
+  const el = demoTarget();
   if (!el) { spot.style.opacity = '0'; return; }
   if (!DEMO.scrolled || DEMO.scrolled !== DEMO.step) { DEMO.scrolled = DEMO.step; el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
-  const r = el.getBoundingClientRect(), pad = 8, vh = innerHeight, maxH = vh * .5;
-  Object.assign(spot.style, { opacity: '1', left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: Math.min(r.height + pad * 2, maxH) + 'px' });
+  const r = el.getBoundingClientRect(), pad = 8, maxH = innerHeight * .5;
+  const h = Math.min(r.height + pad * 2, maxH);
+  const key = [r.left, r.top, r.width, h].map(v => Math.round(v * 2)).join();
+  if (key === DEMO_LAST && spot.style.opacity === '1') return;
+  DEMO_LAST = key;
+  // Centre tall targets on screen: a box that is cut off by the card or the edge is nudged into view.
+  Object.assign(spot.style, { opacity: '1', transform: `translate3d(${r.left - pad}px,${r.top - pad}px,0)`, width: (r.width + pad * 2) + 'px', height: h + 'px' });
+}
+function demoTrackStart() {
+  cancelAnimationFrame(DEMO_TRACK); DEMO_LAST = '';
+  const t0 = performance.now();
+  const tick = () => { if (!DEMO.on) return; demoSpot(); DEMO_TRACK = requestAnimationFrame(tick); };
+  DEMO_TRACK = requestAnimationFrame(tick);
 }
 let DEMO_TYPE = 0;
 function demoType(text) {
@@ -11245,6 +11286,7 @@ function pipBrain(q) {
   if (/\b(biggest|largest|most expensive|priciest)\b/.test(low) && /expense|purchase|bill|thing|spend/.test(low)) { let best = null; S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && (!best || e.amount > best[0].amount)) best = [e, g]; })); return best ? { t: `Your biggest expense is ${esc(best[0].desc)} at ${esc(formatMoney(best[0].amount, best[1].cur))} in ${esc(best[1].name)}.`, html: 1, acts: [['Open ' + best[1].name, 'group', best[1].id]] } : { t: 'No expenses yet, so nothing to rank.' }; }
   const nm = low.match(/^(?:my name is|call me|i am called|i'?m called)\s+([a-z][a-z'-]{1,20})$/);
   if (nm && typeof S.settings === 'object') { const v = nm[1].replace(/^./, c => c.toUpperCase()); S.settings.pipCallMe = v; save(); return { t: `Nice to meet you, ${esc(v)}. I’ll remember that.`, html: 1 }; }
+  const mk = pcMake(q); if (mk) return mk;
   const r = pcBrain0(q);
   if (r.no) {
     // not understood: guess what they meant from the words they used
@@ -11256,6 +11298,54 @@ function pipBrain(q) {
   }
   if (!r.sug && !r.card) { const f = PC_FOLLOW.find(([re]) => re.test(low)); if (f) r.sug = f[1].filter(s => s.toLowerCase().replace(/[^a-z ]/g, '') !== low); }
   return r;
+}
+
+// ---- making things from a sentence: "make a group with a new friend named Jimmy", "add friend Priya", "add Sam to Lake trip" ----
+const PC_STOP = /^(a|an|the|new|friend|friends|person|people|someone|named|called|my|and|with|me|please)$/i;
+const pcTitle = s => s.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+function pcNames(str) {
+  return (str || '').replace(/[.!?]+$/, '').split(/\s*(?:,|&|\+|\band\b)\s*/i).map(x => x.split(/\s+/).filter(w => !PC_STOP.test(w)).join(' ')).map(x => x.replace(/[^\p{L}\p{N} '’.-]/gu, '').trim()).filter(x => x && x.length < 30).map(pcTitle);
+}
+function pcMake(q) {
+  const s = q.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').replace(/\s+(please|pls)$/i, '').replace(/^(please|pls|hey pip|pip)[ ,]+/i, '');
+  if (/\d/.test(s) && !/\bgroup\b/i.test(s)) return null;
+  let m;
+  // a new group, with or without people
+  if ((m = s.match(/^(?:can you |could you |i want to |i('d)? like to |let'?s |lets )?(?:make|create|start|set ?up|add|build|open)\s+(?:me\s+)?(?:a\s+|an\s+|the\s+)?(?:new\s+)?group(?:\s+(?:called|named|for)\s+(.+?))?(?:\s+(?:with|for|including)\s+(.+))?$/i))) {
+    let gname = m[2] ? m[2].trim() : '', people = m[3] ? pcNames(m[3]) : [];
+    if (m[2] && /^(me|us|my|a|an)\b/i.test(gname) && !m[3]) { people = pcNames(gname); gname = ''; }
+    if (gname && /\bwith\b/i.test(gname)) { const k = gname.split(/\bwith\b/i); gname = k[0].trim(); people = people.concat(pcNames(k[1])); }
+    people = [...new Set(people.filter(n => n.toLowerCase() !== 'you'))];
+    if (!gname && !people.length) { return { t: 'Sure. What should the group be called, and who’s in it? For example “make a group called Ski trip with Sam and Priya”.', sug: ['Make a group with a new friend named Jimmy'], ask: 'group' }; }
+    if (!gname) gname = people.length === 1 ? 'You & ' + people[0] : people.length === 2 ? people.join(' & ') : 'New group';
+    gname = pcTitle(gname).slice(0, 40);
+    const code = (S.groups[0] && S.groups[0].code) || 'USD', ng = { id: uid(), name: gname, cur: (S.groups[0] && S.groups[0].cur) || CURRENCIES[code] || '$', code, trip: null, icon: S.groups.length % 8, color: S.groups.length % 8, members: [{ id: uid(), name: 'You' }, ...people.map(n => ({ id: uid(), name: n }))], expenses: [] };
+    const fBefore = S.friends.length;
+    S.groups.unshift(ng); if (typeof syncFriends === 'function') syncFriends(); save(); if (typeof render === 'function') render();
+    const added = S.friends.slice(fBefore).map(f => f.id);
+    say(`Made ${gname}`, () => { S.groups = S.groups.filter(g => g.id !== ng.id); S.friends = S.friends.filter(f => !added.includes(f.id)); save(); render(); });
+    return { t: `Done. I made <b>${esc(gname)}</b>${people.length ? ' with ' + people.map(esc).join(' and ') : ''}. Tap Undo on the toast if that’s not what you meant. Add the first expense by typing it, like “dinner 60 paid by ${esc(people[0] || 'me')}”.`, html: 1, acts: [['Open ' + gname, 'group', ng.id]], sug: people.length ? ['Dinner 60 paid by ' + people[0]] : undefined };
+  }
+  // a new friend
+  if ((m = s.match(/^(?:can you |could you |i want to |let'?s )?(?:make|create|add|new|save)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?(?:friends?|person|contact)(?:\s+(?:named|called))?\s+(.+)$/i))) {
+    const names = pcNames(m[1]); if (!names.length) return null;
+    const made = [], had = [];
+    names.forEach(n => { if (typeof friendByName === 'function' && friendByName(n)) had.push(n); else { const f = { id: 'f_' + uid(), name: n, email: '', phone: '', pay: {} }; S.friends.push(f); made.push(f); } });
+    save(); render();
+    if (made.length) say(`Added ${made.map(f => f.name).join(' and ')}`, () => { S.friends = S.friends.filter(f => !made.includes(f)); save(); render(); });
+    return { t: made.length ? `Added ${made.map(f => esc(f.name)).join(' and ')} to your friends.${had.length ? ' ' + had.map(esc).join(' and ') + ' was already there.' : ''} Want a group with ${made.length > 1 ? 'them' : 'them'}?` : `${had.map(esc).join(' and ')} ${had.length > 1 ? 'are' : 'is'} already in your friends.`, html: 1, sug: made.length ? [`Make a group with ${made[0].name}`] : undefined, acts: [['Open Friends', 'nav', 'friends']] };
+  }
+  // add someone to a group
+  if ((m = s.match(/^(?:can you |could you )?add\s+(.+?)\s+(?:to|into|in)\s+(?:the\s+|my\s+)?(.+?)(?:\s+group)?$/i))) {
+    const g = S.groups.find(x => x.name.toLowerCase() === m[2].trim().toLowerCase()) || S.groups.find(x => x.name.toLowerCase().includes(m[2].trim().toLowerCase()));
+    if (!g) return { t: `I couldn’t find a group called “${esc(m[2])}”. Your groups: ${S.groups.slice(0, 5).map(x => esc(x.name)).join(', ') || 'none yet'}.`, html: 1, acts: S.groups.length ? undefined : [['Make a group', 'newgroup']] };
+    const names = pcNames(m[1]).filter(n => !g.members.some(x => x.name.toLowerCase() === n.toLowerCase())); if (!names.length) return { t: `They’re already in ${esc(g.name)}.`, html: 1 };
+    const mem = names.map(n => ({ id: uid(), name: n })), fBefore = S.friends.length; g.members.push(...mem); if (typeof syncFriends === 'function') syncFriends(); save(); render();
+    const added = S.friends.slice(fBefore).map(f => f.id);
+    say(`Added ${names.join(' and ')} to ${g.name}`, () => { g.members = g.members.filter(x => !mem.includes(x)); S.friends = S.friends.filter(f => !added.includes(f.id)); save(); render(); });
+    return { t: `Added ${names.map(esc).join(' and ')} to <b>${esc(g.name)}</b>.`, html: 1, acts: [['Open ' + g.name, 'group', g.id]] };
+  }
+  return null;
 }
 function pcAdd(card) {
   const g = S.groups.find(x => x.id === card.g); if (!g) return false;
@@ -12280,7 +12370,13 @@ async function inAppCheckout(want) {
   try { r = await inAppCheckout(want); }
   catch (e) { PRO.err = 'Couldn’t start checkout. Try again in a moment.'; r = 'error'; }
   finally { PRO.busy = false; CK.busy = false; render(); }
-  if (r === 'fallback') return _sc.apply(this, arguments);
+  if (r === 'fallback') {
+    // While you're building on your own computer, don't bounce to Stripe's page: say what to switch on, once.
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !S.settings.hostedCheckout && !window.__ALLOW_HOSTED) {
+      say('The card form isn’t switched on for your server yet. In the project folder run: npm run server:stripe', null, { icon: 'credit_card', noUndo: true, ms: 9000 }); return;
+    }
+    return _sc.apply(this, arguments);
+  }
 }; }
 
 </script><script>
@@ -12384,7 +12480,7 @@ function permsSettings() {
    - every press springs back (buttons, rows, cards, chips), and cards lift a hair under the pointer
    - new things settle in: toasts, added rows, filled progress bars
    - Settings > "Smooth motion" switches the extras off (Calm); the system "reduce motion" setting always wins. */
-const FLOWS = 'cubic-bezier(.22,1.25,.36,1)', FLOWE = 'cubic-bezier(.2,.9,.25,1)';
+const FLOWS = SPRING, FLOWE = 'cubic-bezier(.2,.9,.25,1)';
 const calm = () => REDUCE() || (S.settings && S.settings.calm === true);
 const flowSeen = new Set();
 let flowGo = false, flowRoute = '';
@@ -12494,7 +12590,7 @@ try { document.documentElement.classList.toggle('calm', S.settings && S.settings
    - something finished: a burst of confetti when you settle up or square a group, a spark burst for saves and adds
    - tabs pop when chosen, long screens reveal their cards as you scroll, the header lifts when you scroll
    Smooth motion off (Settings) or the system's reduce-motion setting turns all of it off. */
-const JSP = 'cubic-bezier(.18,1.2,.3,1)', JSE = 'cubic-bezier(.2,.9,.25,1)';
+const JSP = SPRING_SOFT, JSE = 'cubic-bezier(.2,.9,.25,1)';
 
 // ---------- lists glide to their new places ----------
 let juiceSnap = null, juiceKey = '';
@@ -12554,7 +12650,7 @@ document.addEventListener('pointermove', e => {
   if (!glowRaf) glowRaf = requestAnimationFrame(() => {
     glowRaf = 0; if (!glowT || !glowT.isConnected) return glowOff();
     const b = glowT.getBoundingClientRect(); if (!glowEl || !glowEl.isConnected) { glowEl = document.createElement('div'); glowEl.className = 'fxglow'; glowEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(glowEl); }
-    glowEl.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;border-radius:${getComputedStyle(glowT).borderRadius};opacity:1;--mx:${gx - b.left}px;--my:${gy - b.top}px`;
+    glowEl.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;border-radius:${glowT.__br || (glowT.__br = getComputedStyle(glowT).borderRadius)};opacity:1;--mx:${gx - b.left}px;--my:${gy - b.top}px`;
   });
 }, { passive: true });
 document.addEventListener('pointerleave', glowOff, true); addEventListener('blur', glowOff);

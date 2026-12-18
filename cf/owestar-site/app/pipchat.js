@@ -165,6 +165,7 @@ function pipBrain(q) {
   if (/\b(biggest|largest|most expensive|priciest)\b/.test(low) && /expense|purchase|bill|thing|spend/.test(low)) { let best = null; S.groups.forEach(g => g.expenses.forEach(e => { if (!e.settle && (!best || e.amount > best[0].amount)) best = [e, g]; })); return best ? { t: `Your biggest expense is ${esc(best[0].desc)} at ${esc(formatMoney(best[0].amount, best[1].cur))} in ${esc(best[1].name)}.`, html: 1, acts: [['Open ' + best[1].name, 'group', best[1].id]] } : { t: 'No expenses yet, so nothing to rank.' }; }
   const nm = low.match(/^(?:my name is|call me|i am called|i'?m called)\s+([a-z][a-z'-]{1,20})$/);
   if (nm && typeof S.settings === 'object') { const v = nm[1].replace(/^./, c => c.toUpperCase()); S.settings.pipCallMe = v; save(); return { t: `Nice to meet you, ${esc(v)}. I’ll remember that.`, html: 1 }; }
+  const mk = pcMake(q); if (mk) return mk;
   const r = pcBrain0(q);
   if (r.no) {
     // not understood: guess what they meant from the words they used
@@ -176,6 +177,54 @@ function pipBrain(q) {
   }
   if (!r.sug && !r.card) { const f = PC_FOLLOW.find(([re]) => re.test(low)); if (f) r.sug = f[1].filter(s => s.toLowerCase().replace(/[^a-z ]/g, '') !== low); }
   return r;
+}
+
+// ---- making things from a sentence: "make a group with a new friend named Jimmy", "add friend Priya", "add Sam to Lake trip" ----
+const PC_STOP = /^(a|an|the|new|friend|friends|person|people|someone|named|called|my|and|with|me|please)$/i;
+const pcTitle = s => s.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+function pcNames(str) {
+  return (str || '').replace(/[.!?]+$/, '').split(/\s*(?:,|&|\+|\band\b)\s*/i).map(x => x.split(/\s+/).filter(w => !PC_STOP.test(w)).join(' ')).map(x => x.replace(/[^\p{L}\p{N} '’.-]/gu, '').trim()).filter(x => x && x.length < 30).map(pcTitle);
+}
+function pcMake(q) {
+  const s = q.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').replace(/\s+(please|pls)$/i, '').replace(/^(please|pls|hey pip|pip)[ ,]+/i, '');
+  if (/\d/.test(s) && !/\bgroup\b/i.test(s)) return null;
+  let m;
+  // a new group, with or without people
+  if ((m = s.match(/^(?:can you |could you |i want to |i('d)? like to |let'?s |lets )?(?:make|create|start|set ?up|add|build|open)\s+(?:me\s+)?(?:a\s+|an\s+|the\s+)?(?:new\s+)?group(?:\s+(?:called|named|for)\s+(.+?))?(?:\s+(?:with|for|including)\s+(.+))?$/i))) {
+    let gname = m[2] ? m[2].trim() : '', people = m[3] ? pcNames(m[3]) : [];
+    if (m[2] && /^(me|us|my|a|an)\b/i.test(gname) && !m[3]) { people = pcNames(gname); gname = ''; }
+    if (gname && /\bwith\b/i.test(gname)) { const k = gname.split(/\bwith\b/i); gname = k[0].trim(); people = people.concat(pcNames(k[1])); }
+    people = [...new Set(people.filter(n => n.toLowerCase() !== 'you'))];
+    if (!gname && !people.length) { return { t: 'Sure. What should the group be called, and who’s in it? For example “make a group called Ski trip with Sam and Priya”.', sug: ['Make a group with a new friend named Jimmy'], ask: 'group' }; }
+    if (!gname) gname = people.length === 1 ? 'You & ' + people[0] : people.length === 2 ? people.join(' & ') : 'New group';
+    gname = pcTitle(gname).slice(0, 40);
+    const code = (S.groups[0] && S.groups[0].code) || 'USD', ng = { id: uid(), name: gname, cur: (S.groups[0] && S.groups[0].cur) || CURRENCIES[code] || '$', code, trip: null, icon: S.groups.length % 8, color: S.groups.length % 8, members: [{ id: uid(), name: 'You' }, ...people.map(n => ({ id: uid(), name: n }))], expenses: [] };
+    const fBefore = S.friends.length;
+    S.groups.unshift(ng); if (typeof syncFriends === 'function') syncFriends(); save(); if (typeof render === 'function') render();
+    const added = S.friends.slice(fBefore).map(f => f.id);
+    say(`Made ${gname}`, () => { S.groups = S.groups.filter(g => g.id !== ng.id); S.friends = S.friends.filter(f => !added.includes(f.id)); save(); render(); });
+    return { t: `Done. I made <b>${esc(gname)}</b>${people.length ? ' with ' + people.map(esc).join(' and ') : ''}. Tap Undo on the toast if that’s not what you meant. Add the first expense by typing it, like “dinner 60 paid by ${esc(people[0] || 'me')}”.`, html: 1, acts: [['Open ' + gname, 'group', ng.id]], sug: people.length ? ['Dinner 60 paid by ' + people[0]] : undefined };
+  }
+  // a new friend
+  if ((m = s.match(/^(?:can you |could you |i want to |let'?s )?(?:make|create|add|new|save)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?(?:friends?|person|contact)(?:\s+(?:named|called))?\s+(.+)$/i))) {
+    const names = pcNames(m[1]); if (!names.length) return null;
+    const made = [], had = [];
+    names.forEach(n => { if (typeof friendByName === 'function' && friendByName(n)) had.push(n); else { const f = { id: 'f_' + uid(), name: n, email: '', phone: '', pay: {} }; S.friends.push(f); made.push(f); } });
+    save(); render();
+    if (made.length) say(`Added ${made.map(f => f.name).join(' and ')}`, () => { S.friends = S.friends.filter(f => !made.includes(f)); save(); render(); });
+    return { t: made.length ? `Added ${made.map(f => esc(f.name)).join(' and ')} to your friends.${had.length ? ' ' + had.map(esc).join(' and ') + ' was already there.' : ''} Want a group with ${made.length > 1 ? 'them' : 'them'}?` : `${had.map(esc).join(' and ')} ${had.length > 1 ? 'are' : 'is'} already in your friends.`, html: 1, sug: made.length ? [`Make a group with ${made[0].name}`] : undefined, acts: [['Open Friends', 'nav', 'friends']] };
+  }
+  // add someone to a group
+  if ((m = s.match(/^(?:can you |could you )?add\s+(.+?)\s+(?:to|into|in)\s+(?:the\s+|my\s+)?(.+?)(?:\s+group)?$/i))) {
+    const g = S.groups.find(x => x.name.toLowerCase() === m[2].trim().toLowerCase()) || S.groups.find(x => x.name.toLowerCase().includes(m[2].trim().toLowerCase()));
+    if (!g) return { t: `I couldn’t find a group called “${esc(m[2])}”. Your groups: ${S.groups.slice(0, 5).map(x => esc(x.name)).join(', ') || 'none yet'}.`, html: 1, acts: S.groups.length ? undefined : [['Make a group', 'newgroup']] };
+    const names = pcNames(m[1]).filter(n => !g.members.some(x => x.name.toLowerCase() === n.toLowerCase())); if (!names.length) return { t: `They’re already in ${esc(g.name)}.`, html: 1 };
+    const mem = names.map(n => ({ id: uid(), name: n })), fBefore = S.friends.length; g.members.push(...mem); if (typeof syncFriends === 'function') syncFriends(); save(); render();
+    const added = S.friends.slice(fBefore).map(f => f.id);
+    say(`Added ${names.join(' and ')} to ${g.name}`, () => { g.members = g.members.filter(x => !mem.includes(x)); S.friends = S.friends.filter(f => !added.includes(f.id)); save(); render(); });
+    return { t: `Added ${names.map(esc).join(' and ')} to <b>${esc(g.name)}</b>.`, html: 1, acts: [['Open ' + g.name, 'group', g.id]] };
+  }
+  return null;
 }
 function pcAdd(card) {
   const g = S.groups.find(x => x.id === card.g); if (!g) return false;

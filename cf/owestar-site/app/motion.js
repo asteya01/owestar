@@ -10,7 +10,9 @@ const REDUCE = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || window.__PLAT === 'ios';
 const IS_AND = /Android/.test(navigator.userAgent) || window.__PLAT === 'android';
-const SPRING = 'cubic-bezier(.22,1.25,.36,1)', SETTLE = 'cubic-bezier(.2,.9,.25,1)', IOS_EASE = 'cubic-bezier(.32,.72,0,1)';
+// Real springs: a physical curve (small overshoot, then it settles) sampled into CSS linear(). Browsers without linear() get the old bezier.
+const LIN_OK = (() => { try { return CSS.supports('transition-timing-function', 'linear(0,1)'); } catch (e) { return false; } })();
+const SPRING = LIN_OK ? 'linear(0, 0.033 2.3%, 0.117 4.5%, 0.233 6.8%, 0.363 9.1%, 0.496 11.4%, 0.623 13.6%, 0.736 15.9%, 0.834 18.2%, 0.914 20.5%, 0.977 22.7%, 1.023 25%, 1.054 27.3%, 1.073 29.5%, 1.082 31.8%, 1.083 34.1%, 1.079 36.4%, 1.071 38.6%, 1.061 40.9%, 1.05 43.2%, 1.039 45.5%, 1.028 47.7%, 1.019 50%, 1.012 52.3%, 1.005 54.5%, 1.001 56.8%, 0.997 59.1%, 0.995 61.4%, 0.994 63.6%, 0.993 65.9%, 0.993 68.2%, 0.994 70.5%, 0.994 72.7%, 0.995 75%, 0.996 77.3%, 0.997 79.5%, 0.998 81.8%, 0.999 84.1%, 0.999 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1.001 97.7%, 1)' : 'cubic-bezier(.22,1.25,.36,1)', SPRING_SOFT = LIN_OK ? 'linear(0, 0.023 2.3%, 0.081 4.5%, 0.162 6.8%, 0.255 9.1%, 0.352 11.4%, 0.449 13.6%, 0.54 15.9%, 0.624 18.2%, 0.7 20.5%, 0.765 22.7%, 0.822 25%, 0.869 27.3%, 0.908 29.5%, 0.939 31.8%, 0.964 34.1%, 0.982 36.4%, 0.996 38.6%, 1.006 40.9%, 1.013 43.2%, 1.017 45.5%, 1.019 47.7%, 1.02 50%, 1.02 52.3%, 1.018 54.5%, 1.017 56.8%, 1.015 59.1%, 1.013 61.4%, 1.011 63.6%, 1.009 65.9%, 1.008 68.2%, 1.006 70.5%, 1.005 72.7%, 1.004 75%, 1.003 77.3%, 1.002 79.5%, 1.001 81.8%, 1.001 84.1%, 1 86.4%, 1 88.6%, 1 90.9%, 1 93.2%, 1 95.5%, 1 97.7%, 1)' : 'cubic-bezier(.18,1.2,.3,1)', SETTLE = 'cubic-bezier(.2,.9,.25,1)', IOS_EASE = 'cubic-bezier(.32,.72,0,1)';
 
 // ---------- haptics ----------
 let lastHaptic = 0, iosSwitch = null;
