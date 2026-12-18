@@ -2,87 +2,193 @@
 <html lang="en"><head><meta charset="utf-8"><title>Owestar phone</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bz:14px;color-scheme:dark}
+:root{color-scheme:dark;--ink:#e9e7f1;--mut:#8b889b;--line:#2a2833;--sb:#fff}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#0b0b0f;font:13px/1.3 "DM Sans",system-ui,sans-serif;color:#cfcdd8}
-body{display:grid;grid-template-rows:auto 1fr;background:radial-gradient(900px 600px at 50% 30%,#17142a 0%,#0b0b0f 70%)}
-.bar{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 12px 4px}
-.bar select,.bar button{height:30px;border:1px solid #2a2833;background:#16151c;color:#e9e7f1;border-radius:9px;padding:0 11px;font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .2s cubic-bezier(.22,1.28,.36,1)}
-.bar select:hover,.bar button:hover{background:#1e1c27;border-color:#3a3748}.bar button:active{transform:scale(.96)}
-.stage{display:grid;place-items:center;min-height:0;padding:6px 10px 14px}
+html,body{height:100%;overflow:hidden;background:#09090d;font:13px/1.3 "DM Sans",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{display:grid;grid-template-rows:auto 1fr;background:
+  radial-gradient(700px 520px at 50% 38%,#1b1633 0%,transparent 70%),
+  radial-gradient(900px 700px at 50% 120%,#120f22 0%,transparent 65%),#09090d}
+
+/* ---------- toolbar ---------- */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:12px 12px 2px;z-index:10}
+.seg{display:inline-flex;padding:3px;gap:2px;background:#14131a;border:1px solid var(--line);border-radius:12px}
+.seg button{all:unset;cursor:pointer;height:28px;padding:0 12px;border-radius:9px;color:var(--mut);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:background .25s,color .25s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:#2a2740;color:#fff;box-shadow:inset 0 0 0 1px #3d3a5c}
+.seg button:focus-visible,.tb:focus-visible,.sw:focus-visible{outline:2px solid #8A55FC;outline-offset:2px}
+.sws{display:inline-flex;gap:7px;padding:0 4px}
+.sw{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff40,0 0 0 2px #09090d,0 0 0 3px transparent;transition:box-shadow .25s,transform .35s cubic-bezier(.22,1.28,.36,1)}
+.sw:hover{transform:scale(1.12)}.sw[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ffffff40,0 0 0 2px #09090d,0 0 0 3.5px #8A55FC}
+.tb{all:unset;cursor:pointer;height:34px;padding:0 13px;border-radius:12px;background:#14131a;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:background .2s,border-color .2s,transform .3s cubic-bezier(.22,1.28,.36,1)}
+.tb:hover{background:#1c1a26;border-color:#3a3748}.tb:active{transform:scale(.96)}
+.tb svg,.seg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- stage ---------- */
+.stage{display:grid;place-items:center;min-height:0;padding:6px 14px 26px;position:relative}
 .scaler{transform-origin:center;will-change:transform}
-.dev{position:relative;padding:var(--bz);background:linear-gradient(145deg,#2c2b33,#0d0d10 40%,#232229);border-radius:var(--r,64px);
- box-shadow:0 0 0 1.5px #4a4955,0 0 0 3px #0a0a0c,0 40px 90px -20px #000c,0 0 80px -30px #6a4ff0aa;transition:opacity .3s}
-.dev::before{content:"";position:absolute;inset:3px;border-radius:calc(var(--r,64px) - 3px);box-shadow:inset 0 0 0 2px #050507;pointer-events:none}
-.btn{position:absolute;width:4px;border-radius:3px;background:#2a2930;box-shadow:inset 0 0 0 1px #4a4955}
-.scr{position:relative;overflow:hidden;background:#000;border-radius:calc(var(--r,64px) - var(--bz));width:var(--w);height:var(--h)}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fafaf8}
-.ov{position:absolute;inset:0;pointer-events:none;z-index:3;color:#fff;mix-blend-mode:difference}
-.time{position:absolute;font-weight:700;font-size:16px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.ind{position:absolute;display:flex;gap:6px;align-items:center}
-.isl{position:absolute;left:50%;transform:translateX(-50%);background:#000;z-index:4;pointer-events:none;border-radius:20px;mix-blend-mode:normal}
-.isl::after{content:"";position:absolute;right:12px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#26334f,#070912 60%)}
-.home{position:absolute;left:50%;transform:translateX(-50%);height:5px;border-radius:3px;background:#fff}
-.load{position:absolute;inset:0;display:grid;place-items:center;background:#0e0e10;color:#9b98aa;z-index:2;transition:opacity .4s;gap:10px;align-content:center;text-align:center}
-.load i{width:26px;height:26px;border-radius:50%;border:3px solid #2c2a3a;border-top-color:#8A55FC;animation:sp .8s linear infinite}.load.off{opacity:0;pointer-events:none}
-@keyframes sp{to{transform:rotate(360deg)}}
-.hint{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:11.5px;color:#6e6b7d;pointer-events:none}
+.dev{position:relative;--sheen:50%;filter:drop-shadow(0 46px 60px #000d) drop-shadow(0 0 70px #6a4ff033)}
+.dev::after{content:"";position:absolute;left:8%;right:8%;bottom:-34px;height:26px;border-radius:50%;background:radial-gradient(closest-side,#000a,transparent);filter:blur(6px);z-index:-1}
+/* the metal frame: a ring painted as a conic gradient so light seems to run round the edge */
+.rail{position:relative;padding:var(--rail);border-radius:var(--R);background:var(--metal);
+  box-shadow:inset 0 0 0 1px #ffffff55,inset 0 0 0 2px #0000002e,0 0 0 1px #000a}
+.rail::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,#0000 1px 3px);mix-blend-mode:overlay;pointer-events:none}
+.rail::after{content:"";position:absolute;inset:calc(var(--rail) - 1.5px);border-radius:calc(var(--R) - var(--rail) + 1.5px);box-shadow:inset 0 0 0 1.5px #0009;pointer-events:none}
+.glass{position:relative;padding:var(--bzt) var(--bzs) var(--bzb);border-radius:calc(var(--R) - var(--rail));background:var(--front,#050507);box-shadow:inset 0 0 0 1px #ffffff14,inset 0 0 14px #000}
+.scr{position:relative;width:var(--w);height:var(--h);border-radius:var(--sr);overflow:hidden;background:#000;isolation:isolate;transform:translateZ(0);box-shadow:0 0 0 1px #000}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e0e10;transition:opacity .45s}
+.load{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b0b0f;color:#8f8ca0;text-align:center;font-size:13px;transition:opacity .5s}
+.load.off{opacity:0;pointer-events:none}
+.load .mk{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#8A55FC,#4DA8FE);display:grid;place-items:center;animation:bob 1.6s ease-in-out infinite;box-shadow:0 14px 30px -10px #8A55FC99}
+.load .mk svg{width:28px;height:28px;fill:#fff}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.03)}}
+/* the glass: a soft diagonal sheen that leans toward the pointer */
+.gl{position:absolute;inset:0;z-index:9;pointer-events:none;background:linear-gradient(115deg,#ffffff00 calc(var(--sheen) - 34%),#ffffff0f var(--sheen),#ffffff00 calc(var(--sheen) + 34%)),linear-gradient(160deg,#ffffff0a,#0000 30%)}
+.sleep{position:absolute;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+.asleep .sleep{opacity:1;pointer-events:auto}
+
+/* ---------- status bar, island, home bar ---------- */
+.ov{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--sb);transition:color .35s}
+.ov>*{position:absolute;transition:opacity .25s}
+.ov.hide .sbl,.ov.hide .sbr{opacity:0}
+.sbl,.sbr{display:flex;align-items:center;justify-content:center}
+.time{font:600 17px/22px -apple-system,"SF Pro Text","Inter","DM Sans",system-ui,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.sbr{gap:5.5px}.sbr svg,.sbl svg{display:block;fill:currentColor}
+.hm{height:5px;border-radius:3px;background:var(--sb);left:50%;transform:translateX(-50%);transition:background .35s}
+.isl{position:absolute;left:50%;top:11px;width:125px;height:36px;margin-left:-62.5px;border-radius:20px;background:#000;z-index:6;pointer-events:none;box-shadow:0 0 0 .5px #ffffff10}
+.isl i{position:absolute;right:13px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#3b4d78 0,#0c1124 38%,#04050a 70%);box-shadow:0 0 0 2.5px #0a0a0e}
+.isl b{position:absolute;right:38px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle,#10131c,#050609);opacity:.8}
+.cam{position:absolute;left:50%;top:14px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#2c3a5e,#080b17 55%,#000);z-index:6;pointer-events:none;box-shadow:0 0 0 1.5px #000}
+.se-top{position:absolute;left:0;right:0;top:-72px;height:60px;z-index:2;display:none}
+.glass .earp{position:absolute;left:50%;width:54px;height:6px;margin-left:-27px;border-radius:3px;background:linear-gradient(#0b0b0e,#1d1d22);box-shadow:inset 0 1px 2px #000,0 0 0 1px #ffffff0d}
+.glass .fcam{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#2c3a5e,#080b17 55%,#000);box-shadow:0 0 0 2px #0e0e12,0 0 0 3px #ffffff10}
+.glass .hbtn{position:absolute;left:50%;bottom:19px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#1a1a1f,#08080a);box-shadow:inset 0 0 0 2px #2c2c33,inset 0 3px 6px #0009,0 1px 0 #ffffff14;cursor:pointer;transition:transform .3s cubic-bezier(.22,1.28,.36,1)}
+.glass .hbtn:active{transform:scale(.94)}
+.glass .hbtn::after{content:"";position:absolute;inset:18px;border-radius:7px;box-shadow:inset 0 0 0 1.6px #3a3a42}
+
+/* ---------- hardware buttons ---------- */
+.k{position:absolute;width:5px;border-radius:2.5px;background:var(--keys);box-shadow:inset 0 0 0 1px #00000040,inset 0 1px 0 #ffffff3a,0 0 0 .5px #000a;z-index:-1}
+.k.l{left:-3.5px}.k.r{right:-3.5px}
+.k.pw{cursor:pointer;pointer-events:auto;transition:transform .2s}.k.pw:hover{filter:brightness(1.25)}.k.pw:active{transform:translateX(1.5px)}
+.k.l.pw:active{transform:translateX(-1.5px)}
+
+.hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11.5px;color:#5f5c70;pointer-events:none}
 </style></head><body>
 <div class="bar">
-  <select id="dev" aria-label="Device"><option value="ios">iPhone 15 Pro</option><option value="se">iPhone SE</option><option value="android">Pixel 8</option></select>
-  <button id="rl" title="Reload (R)">Reload</button>
-  <button id="out" title="Open in your browser">Open in browser</button>
+  <div class="seg" id="devs" role="group" aria-label="Device">
+    <button data-d="ios">iPhone 15 Pro</button><button data-d="se">iPhone SE</button><button data-d="android">Pixel 8</button>
+  </div>
+  <div class="sws" id="sws" role="group" aria-label="Colour"></div>
+  <div class="seg" id="theme" role="group" aria-label="App theme">
+    <button data-t="auto" title="Follow the system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /></svg>Auto</button>
+    <button data-t="light" title="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button data-t="dark" title="Dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+  </div>
+  <button class="tb" id="rl" title="Reload (R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.1M20 4v7h-7"/></svg>Reload</button>
+  <button class="tb" id="out" title="Open in your browser"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Browser</button>
 </div>
-<div class="stage"><div class="scaler" id="sc"><div class="dev" id="d">
-  <i class="btn" style="left:-4px;top:118px;height:30px"></i><i class="btn" style="left:-4px;top:170px;height:54px"></i><i class="btn" style="left:-4px;top:236px;height:54px"></i><i class="btn" style="right:-4px;top:200px;height:88px"></i>
-  <div class="scr" id="s"><iframe id="f" title="Owestar" allow="camera; clipboard-write; clipboard-read; microphone"></iframe>
-    <div class="load" id="ld"><i></i><div>Starting Owestar…<br><small>The first start takes about a minute.</small></div></div>
-    <div class="ov" id="ov"></div><div class="isl" id="isl"></div></div>
-</div></div></div>
-<div class="hint">Cursor on the left, phone on the right: press Super + ← in Cursor and Super + → here.</div>
+<div class="stage"><div class="scaler" id="sc"><div class="dev" id="d"></div></div>
+<div class="hint" id="hint"></div></div>
 <script>
 const APP = '__APP__';
-const DEVS = {
-  ios:     { w: 393, h: 852, r: 62, top: 54, bottom: 34, isl: { w: 124, h: 36, t: 11 }, name: 'ios' },
-  se:      { w: 375, h: 667, r: 44, top: 20, bottom: 0,  isl: null, name: 'ios', bz: 18, homebtn: true },
-  android: { w: 412, h: 915, r: 44, top: 36, bottom: 24, isl: { w: 14, h: 14, t: 14, hole: true }, name: 'android' }
+const SVG = {
+  sig: '<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3.2" height="4.5" rx="1"/><rect x="4.9" y="5" width="3.2" height="7" rx="1"/><rect x="9.8" y="2.5" width="3.2" height="9.5" rx="1"/><rect x="14.7" y="0" width="3.2" height="12" rx="1"/></svg>',
+  wifi: '<svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2A10.6 10.6 0 0 0 8.5.8C5.6.8 3 2 1.4 3.6l1.1 1.2a8.7 8.7 0 0 1 6-2.4zm0 3.7c1.3 0 2.5.5 3.4 1.3L13 6.2a6.5 6.5 0 0 0-9 0l1.1 1.2c.9-.8 2.1-1.3 3.4-1.3zm0 3.5c-.6 0-1.1.2-1.5.6L8.5 11.8 10 10.2c-.4-.4-.9-.6-1.5-.6z"/></svg>',
+  bat: '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22.5" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19.5" height="9" rx="2.5"/><path d="M24.4 4.4v4.2c.9-.3 1.6-1.2 1.6-2.1s-.7-1.8-1.6-2.1z" opacity=".45"/></svg>',
+  batA: '<svg width="22" height="12" viewBox="0 0 22 12"><rect x="1" y="1" width="17" height="10" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/><rect x="2.6" y="2.6" width="14" height="6.8" rx="1.5"/><rect x="19" y="4" width="2" height="4" rx="1" opacity=".5"/></svg>',
+  wifiA: '<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.2 .6 3.6A10.5 10.5 0 0 1 8 .6c2.8 0 5.4 1.1 7.4 3z"/></svg>',
+  sigA: '<svg width="14" height="12" viewBox="0 0 14 12"><path d="M13.5 1 1 11.5h12.5z"/></svg>',
+  mark: '<svg viewBox="0 0 24 24"><path d="M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>'
 };
-const q = new URLSearchParams(location.search);
-let key = q.get('d') || localStorage.getItem('owestar.phone.dev') || 'ios'; if (!DEVS[key]) key = 'ios';
-const $ = id => document.getElementById(id);
-function fit() {
-  const sc = $('sc'), d = $('d'); sc.style.transform = 'none';
-  const st = document.querySelector('.stage').getBoundingClientRect(), r = d.getBoundingClientRect();
-  const k = Math.min(1, (st.height - 24) / r.height, (st.width - 24) / r.width); sc.style.transform = `scale(${k})`;
-  sc.style.margin = `${-(r.height * (1 - k)) / 2}px ${-(r.width * (1 - k)) / 2}px`;
+// Real sizes in points (iPhone) and dp (Pixel). Rail = the metal frame, bz = the black glass border around the screen.
+const DEVS = {
+  ios: { name: 'iPhone 15 Pro', w: 393, h: 852, sr: 55, rail: 5, bzt: 11, bzs: 11, bzb: 11, top: 54, bottom: 34, island: true, plat: 'ios', colors: {
+    'Natural titanium': ['#dad6ce', '#8d8a83', '#bcb8af'], 'Blue titanium': ['#7f8ea3', '#2e3948', '#566884'], 'White titanium': ['#f0efeb', '#b4b3ad', '#d8d7d1'], 'Black titanium': ['#6a6b70', '#17181b', '#3d3e43'] },
+    keys: [[112, 30, 'l'], [170, 58, 'l'], [240, 58, 'l'], [200, 96, 'r', 'pw']] },
+  se: { name: 'iPhone SE', w: 375, h: 667, sr: 7, rail: 4, bzt: 100, bzs: 24, bzb: 100, top: 20, bottom: 0, plat: 'ios', colors: {
+    'Midnight': ['#5b5e68', '#1a1b20', '#383a43', '#06060a'], 'Starlight': ['#efe3d2', '#b8a68f', '#d9cab6', '#f4f2ec'], 'Product Red': ['#e0414e', '#8a1520', '#b82a37', '#06060a'] },
+    keys: [[88, 22, 'l'], [140, 44, 'l'], [196, 44, 'l'], [148, 58, 'r', 'pw']], R: 46 },
+  android: { name: 'Pixel 8', w: 412, h: 915, sr: 36, rail: 3.5, bzt: 9, bzs: 9, bzb: 9, top: 32, bottom: 24, plat: 'android', colors: {
+    'Obsidian': ['#74777e', '#202228', '#464950'], 'Hazel': ['#b4bda9', '#657060', '#8e9a87'], 'Rose': ['#ecc9c5', '#a9807b', '#d1a49f'] },
+    keys: [[205, 92, 'r'], [318, 52, 'r', 'pw']] }
+};
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+let key = q.get('d') || ls('owestar.phone.dev') || 'ios'; if (!DEVS[key]) key = 'ios';
+let colorOf = {}; try { colorOf = JSON.parse(ls('owestar.phone.color') || '{}'); } catch (e) {}
+let theme = ls('owestar.phone.theme') || 'auto';
+
+const clock = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[AP]M/i, '');
+function metal(c) { const [a, b, m] = c; return `conic-gradient(from 200deg at 50% 50%, ${a}, ${m} 9%, ${b} 20%, ${a} 31%, ${m} 44%, ${b} 56%, ${a} 66%, ${m} 78%, ${b} 90%, ${a})`; }
+
+function overlay(D) {
+  if (D.plat === 'android') return `
+    <div class="sbl" style="left:26px;top:7px;height:18px"><span class="time" style="font:500 14px/18px 'Google Sans','DM Sans',system-ui,sans-serif;letter-spacing:0">${clock()}</span></div>
+    <div class="sbr" style="right:24px;top:9px;gap:6px;height:14px">${SVG.wifiA}${SVG.sigA}${SVG.batA}</div>
+    <div class="hm" style="width:108px;height:4px;bottom:8px"></div>`;
+  if (key === 'se') return `
+    <div class="sbl" style="left:8px;top:2px;height:16px;gap:5px;color:inherit"><span style="display:flex;transform:scale(.8);transform-origin:left">${SVG.sig}</span><span style="display:flex;transform:scale(.8);transform-origin:left;margin-left:-4px">${SVG.wifi}</span></div>
+    <div class="sbl" style="left:0;right:0;top:2px;height:16px"><span class="time" style="font-size:12.5px;line-height:16px;letter-spacing:-.01em">${clock()}</span></div>
+    <div class="sbr" style="right:7px;top:3px;height:14px;font:600 11.5px 'DM Sans',sans-serif;gap:4px">100%<span style="display:flex;transform:scale(.82);transform-origin:right">${SVG.bat}</span></div>`;
+  return `
+    <div class="sbl" style="left:0;width:134px;top:19px;height:22px"><span class="time">${clock()}</span></div>
+    <div class="sbr" style="right:0;width:134px;top:21px;height:22px">${SVG.sig}${SVG.wifi}${SVG.bat}</div>
+    <div class="hm" style="width:136px;bottom:8px"></div>`;
 }
-function clock() { const t = new Date(); return t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[AP]M/i, ''); }
 function draw() {
-  const D = DEVS[key], d = $('d'), s = $('s');
-  d.style.setProperty('--r', D.r + 'px'); d.style.setProperty('--bz', (D.bz || 14) + 'px'); d.style.setProperty('--w', D.w + 'px'); d.style.setProperty('--h', D.h + 'px'); d.style.paddingBottom = D.homebtn ? '78px' : ''; d.style.paddingTop = D.homebtn ? '70px' : '';
-  const ov = $('ov'), I = $('isl'); ov.innerHTML = '';
-  const bat = '<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#fff" opacity=".45"/><rect x="2" y="2" width="19" height="9" rx="2" fill="#fff"/><path d="M24 4.5v4c.8-.3 1.5-1.2 1.5-2s-.7-1.7-1.5-2z" fill="#fff" opacity=".5"/></svg>';
-  const sig = '<svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>';
-  const wifi = '<svg width="17" height="12" viewBox="0 0 17 12" fill="#fff"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1-1.1A10.4 10.4 0 0 0 8.5.8C5.7.8 3.2 1.9 1.5 3.6l1 1.1a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1-1.1a6.4 6.4 0 0 0-8.8 0l1 1.1c.9-.8 2.1-1.3 3.4-1.3zM8.5 9.2a2 2 0 0 0-1.4.6L8.5 11.3l1.4-1.5a2 2 0 0 0-1.4-.6z"/></svg>';
-  if (key === 'android') {
-    ov.innerHTML = `<div class="time" style="left:26px;top:9px;font-size:14px">${clock()}</div><div class="ind" style="right:22px;top:11px">${wifi}${sig}${bat}</div><div class="home" style="width:110px;bottom:7px;height:4px"></div>`;
-    Object.assign(I.style, { width: '14px', height: '14px', top: '14px', borderRadius: '50%', display: 'block' }); I.innerHTML = '';
-  } else if (D.isl) {
-    ov.innerHTML = `<div class="time" style="left:44px;top:17px">${clock()}</div><div class="ind" style="right:34px;top:20px">${sig}${wifi}${bat}</div><div class="home" style="width:136px;bottom:8px"></div>`;
-    Object.assign(I.style, { width: D.isl.w + 'px', height: D.isl.h + 'px', top: D.isl.t + 'px', borderRadius: '20px', display: 'block' });
-  } else {
-    ov.innerHTML = `<div class="time" style="left:18px;top:2px;font-size:13px">${clock()}</div><div class="ind" style="right:16px;top:4px">${sig}${wifi}${bat}</div>`; I.style.display = 'none';
-    // the SE home button sits in the chin of the bezel
-    if (!d.querySelector('.hb')) { const h = document.createElement('i'); h.className = 'hb'; h.style.cssText = 'position:absolute;left:50%;bottom:14px;width:48px;height:48px;margin-left:-24px;border-radius:50%;box-shadow:inset 0 0 0 2px #3c3b45'; d.appendChild(h); }
-  }
-  if (key !== 'se') d.querySelector('.hb')?.remove();
-  $('dev').value = key; fit();
+  const D = DEVS[key], cols = D.colors, names = Object.keys(cols);
+  let cn = colorOf[key]; if (!cols[cn]) cn = names[0]; colorOf[key] = cn;
+  const c = cols[cn], R = D.R || (D.sr + Math.max(D.bzs, 9) + D.rail);
+  const front = c[3] || (key === 'ios' ? '#050507' : '#040406');
+  const d = $('d'); d.className = 'dev'; d.dataset.k = key;
+  const st = d.style;
+  st.setProperty('--w', D.w + 'px'); st.setProperty('--h', D.h + 'px'); st.setProperty('--sr', D.sr + 'px'); st.setProperty('--rail', D.rail + 'px');
+  st.setProperty('--bzt', D.bzt + 'px'); st.setProperty('--bzs', D.bzs + 'px'); st.setProperty('--bzb', D.bzb + 'px'); st.setProperty('--R', R + 'px');
+  st.setProperty('--metal', metal(c)); st.setProperty('--keys', `linear-gradient(90deg,${c[1]},${c[0]} 45%,${c[2]})`); st.setProperty('--front', front);
+  const keys = D.keys.map(([t, h, side, pw]) => `<i class="k ${side} ${pw ? 'pw' : ''}" style="top:${t + D.rail + (key === 'se' ? 0 : 0)}px;height:${h}px" ${pw ? 'data-pw="1" title="Sleep / wake (P)"' : ''}></i>`).join('');
+  const island = D.island ? '<div class="isl"><b></b><i></i></div>' : D.plat === 'android' ? '<div class="cam"></div>' : '';
+  const chin = key === 'se' ? `<div class="earp" style="top:42px"></div><div class="fcam" style="top:39px;left:calc(50% - 52px)"></div><div class="hbtn"></div>` : '';
+  d.innerHTML = `${keys}<div class="rail"><div class="glass">${chin}
+    <div class="scr" id="s"><iframe id="f" title="Owestar" allow="camera; clipboard-write; clipboard-read; microphone"></iframe>
+      <div class="load" id="ld"><div class="mk">${SVG.mark}</div><div>Starting Owestar…<br><small>The first start takes about a minute.</small></div></div>
+      <div class="ov" id="ov">${overlay(D)}</div>${island}<div class="gl"></div><div class="sleep" id="sl"></div></div></div></div>`;
+  // swatches
+  $('sws').innerHTML = names.map(n => `<button class="sw" data-c="${n}" title="${n}" aria-label="${n}" aria-pressed="${n === cn}" style="background:linear-gradient(135deg,${cols[n][0]},${cols[n][1]})"></button>`).join('');
+  document.querySelectorAll('#devs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === key));
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === theme));
+  $('hint').textContent = D.island ? 'Rest the pointer on the Dynamic Island to see the Owestar Island.' : 'Editor on the left, phone on the right: Super + Left in Cursor, Super + Right here.';
+  d.querySelector('[data-pw]')?.addEventListener('click', toggleSleep);
+  fit(); applyBar();
 }
-function load() { $('ld').classList.remove('off'); const f = $('f'); f.onload = () => setTimeout(() => $('ld').classList.add('off'), 600);
-  f.src = APP + (APP.includes('?') ? '&' : '?') + 'frame=' + DEVS[key].name + '&top=' + DEVS[key].top + '&bottom=' + DEVS[key].bottom + '&t=' + Date.now(); }
-$('dev').onchange = e => { key = e.target.value; localStorage.setItem('owestar.phone.dev', key); draw(); load(); };
+function fit() {
+  const sc = $('sc'), d = $('d'); sc.style.transform = 'none'; sc.style.margin = '0';
+  const st = document.querySelector('.stage').getBoundingClientRect(), r = d.getBoundingClientRect();
+  const k = Math.min(1, (st.height - 30) / r.height, (st.width - 40) / r.width);
+  sc.style.transform = `scale(${k})`; sc.style.margin = `${-(r.height * (1 - k)) / 2}px ${-(r.width * (1 - k)) / 2}px`;
+}
+function load() {
+  const D = DEVS[key], f = $('f'), ld = $('ld'); ld.classList.remove('off');
+  f.onload = () => { setTimeout(() => ld.classList.add('off'), 700); setTimeout(() => sendTheme(), 900); };
+  f.src = APP + (APP.includes('?') ? '&' : '?') + `frame=${D.plat}&top=${D.top}&bottom=${D.bottom}&island=${D.island ? 1 : 0}&t=${Date.now()}`;
+}
+function sendTheme() { try { $('f').contentWindow.postMessage({ owestar: 'theme', mode: theme }, '*'); } catch (e) {} }
+function applyBar(rgb) {
+  const m = (rgb || '').match(/[\d.]+/g); if (!m) return;
+  const lum = (0.2126 * +m[0] + 0.7152 * +m[1] + 0.0722 * +m[2]) / 255;
+  document.documentElement.style.setProperty('--sb', lum > .55 ? '#0b0b0d' : '#fff');
+}
+function toggleSleep() { $('d').classList.toggle('asleep'); }
+addEventListener('message', e => {
+  const d = e.data; if (!d || !d.owestar) return;
+  if (d.owestar === 'bg') applyBar(d.color);
+  else if (d.owestar === 'island') $('ov')?.classList.toggle('hide', !!d.active);
+});
+$('devs').onclick = e => { const b = e.target.closest('button'); if (!b) return; key = b.dataset.d; ls('owestar.phone.dev', key); draw(); load(); };
+$('sws').onclick = e => { const b = e.target.closest('button'); if (!b) return; colorOf[key] = b.dataset.c; ls('owestar.phone.color', JSON.stringify(colorOf)); draw(); const f = $('f'); /* keep the running app */ restoreFrame(); };
+$('theme').onclick = e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.t; ls('owestar.phone.theme', theme); document.querySelectorAll('#theme button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === theme)); sendTheme(); };
 $('rl').onclick = load; $('out').onclick = () => window.open(APP, '_blank');
-addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey) load(); });
-addEventListener('resize', fit); setInterval(() => { const t = $('ov').querySelector('.time'); if (t) t.textContent = clock(); }, 20000);
+function restoreFrame() { load(); }
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'r' || e.key === 'R') load(); else if (e.key === 'p' || e.key === 'P') toggleSleep(); });
+addEventListener('resize', fit);
+document.addEventListener('pointermove', e => { $('d').style.setProperty('--sheen', Math.round(e.clientX / innerWidth * 100) + '%'); }, { passive: true });
+setInterval(() => { const t = document.querySelector('.time'); if (t) t.textContent = clock(); }, 20000);
 draw(); load();
 </script></body></html>

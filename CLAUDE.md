@@ -320,3 +320,9 @@ Open `Owestar.code-workspace` in VS Code. Guides: `README-VSCODE.md`, `docs/EDIT
 - Demo: `demoSpot` now tracks its target every frame (it used to measure while the screen was still sliding in, so the highlight sat off-centre). Test: `desk/test/demo_center_test.py`.
 - Pip: `pcMake` in pipchat.js turns "make a group with a new friend named Jimmy", "add friend Mark", "add Dana to Ski trip" into real changes with an Undo toast. Test: `desk/test/pip_make_test.py`.
 - Motion: real spring easing (`SPRING`, `SPRING_SOFT` in motion.js, `--spring` in quiet.css as CSS `linear()`, bezier fallback). `render()` restores scroll with `behavior:'instant'` (a smooth restore made every redraw flash to the top). Long lists use `content-visibility:auto`. `sdate` uses one cached `Intl.DateTimeFormat`.
+
+## v1.6.3: premium phone window
+- `scripts/phone/frame.html`: iPhone 15 Pro (titanium rail, Dynamic Island, side buttons), iPhone SE (home button) and Pixel 8 (punch-hole). Toolbar: device, colour swatch, Auto/Light/Dark app theme, Reload, Browser. Power button (or key P) sleeps/wakes. Status bar and home indicator follow the app colour.
+- **Owestar Island hover is iPhone 15 Pro only** (`?island=1` → `window.__FRAME`): island.js `frameHover()`. Rest on the island: peek, then open; leave: closes; click pins it. Class is `owf` (NOT `frame`: styles.css already has a scanner `.frame` with a 999px dim shadow that once greyed the whole app).
+- `native_pre.js` applies safe-area insets in the browser phone window too (header no longer sits under the status bar).
+- Test: `desk/test/phone_frame_test.py` (9 checks; needs Expo web on :8081).

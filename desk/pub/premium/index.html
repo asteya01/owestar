@@ -7469,7 +7469,7 @@ function sendProfile(c, force) {
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
 // The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
-const WEB_VERSION = '1.6.2';
+const WEB_VERSION = '1.6.3';
 const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
@@ -9656,6 +9656,14 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 .owi-act button:first-child{background:linear-gradient(135deg,#8A55FC,#4DA8FE)}
 .owi-act button:active{transform:scale(.95)}.owi-act button:focus-visible{box-shadow:0 0 0 2px #fff}
 .owi .owimark{display:inline-flex;height:20px}.owi .owimark svg{height:20px;width:auto}
+/* Browser phone window, iPhone 15 Pro only: sits invisibly on the real island, grows into the Owestar pill when the pointer rests on it, opens fully after a moment or a click. */
+.owi.island.owf{--owi-w:124px;--owi-h:36px;--owi-r:19px;pointer-events:auto;z-index:9600}
+.owi.island.owf .owi-c{opacity:0}
+.owi.island.owf.peek,.owi.island.owf.flash{--owi-w:236px;--owi-h:37px}
+.owi.island.owf.flash{--owi-w:304px}
+.owi.island.owf.peek .owi-c,.owi.island.owf.flash .owi-c{opacity:1;transition:opacity .25s .08s}
+.owi.island.owf.open{--owi-w:min(374px,calc(100vw - 16px));--owi-h:196px;--owi-r:38px}
+.owi.island.owf.open .owi-c{opacity:0}
 @media(prefers-reduced-motion:reduce){.owi,.owi-c,.owi-x{transition:none}.owi.flash .owi-m{animation:none}}
 `;
   let host = null, doc = document, el = null, mode = null, flashT = 0, autoT = 0, built = false, probeH = 0;
@@ -9664,6 +9672,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
     try { const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(p); const h = p.offsetHeight; p.remove(); return h; } catch (e) { return 0; }
   }
   function detect() {
+    if (window.__FRAME && window.__FRAME.island) return { mode: 'island', host: document.body, doc: document, frame: true };
     // Phone preview shell (same origin): the pill is drawn on the shell's screen, over its simulated Dynamic Island.
     try {
       if (window.parent !== window) {
@@ -9716,6 +9725,7 @@ ${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:$
     el = doc.createElement('div'); el.className = 'owi ' + mode; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', 'Owestar balance'); el.setAttribute('aria-expanded', 'false');
     if (cfg.preview) el.style.position = 'absolute';
     host.appendChild(el); built = true; refresh();
+    if (cfg.frame) frameHover();
     el.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-oi]');
       if (b) { e.stopPropagation(); const k = b.dataset.oi; collapse(); if (k === 'add') press('quickadd'); else if (k === 'settle') go({ v: 'owe' }); else if (k === 'scan') press('scan'); return; }
@@ -9725,6 +9735,27 @@ ${d.single && d.a + d.b > 0 ? `<div class="owi-bar"><i class="pos" style="flex:$
     doc.addEventListener('pointerdown', e => { if (el && el.classList.contains('open') && !el.contains(e.target)) collapse(); }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
     return true;
+  }
+  // Pointer rests on the island: peek, then open. Leaving closes it again unless it was clicked open.
+  let hoverT = 0, leaveT = 0, pinned = false;
+  const tell = on => { try { window.top.postMessage({ owestar: 'island', active: !!on }, '*'); } catch (e) { /* ignore */ } };
+  function frameHover() {
+    el.classList.add('owf');
+    el.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return; clearTimeout(leaveT); el.classList.add('peek'); tell(true);
+      clearTimeout(hoverT); hoverT = setTimeout(() => { if (el.matches(':hover')) { refresh(); el.classList.add('open'); el.setAttribute('aria-expanded', 'true'); } }, 650);
+    });
+    el.addEventListener('pointerleave', () => {
+      clearTimeout(hoverT); clearTimeout(leaveT);
+      leaveT = setTimeout(() => { if (pinned) return; el.classList.remove('open', 'peek'); el.setAttribute('aria-expanded', 'false'); tell(false); }, 260);
+    });
+    el.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('[data-oi]')) { pinned = false; el.classList.remove('peek'); tell(false); return; }   // an action: the normal handler closes it
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (!el.classList.contains('open')) { refresh(); el.classList.add('open', 'peek'); el.setAttribute('aria-expanded', 'true'); }
+      pinned = true; tell(true);
+    }, true);
+    document.addEventListener('pointerdown', e => { if (pinned && !el.contains(e.target)) { pinned = false; el.classList.remove('open', 'peek'); tell(false); } }, true);
   }
   function refresh() {
     if (!built || !el) return;

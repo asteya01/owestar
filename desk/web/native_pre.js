@@ -1,7 +1,23 @@
 /* Runs FIRST inside the phone shell (React Native WebView), before the app. Gives the web app what a browser
    normally gives it, wired to the real phone: saved data, notifications, downloads, links. */
 (function () {
-  var RN = window.ReactNativeWebView; if (!RN) return;
+  var RN = window.ReactNativeWebView;
+  // Inside the browser phone window (npm run phone): no native bridge, but the pretend phone still gives us its screen insets
+  // and wants to know the page colour, so its status bar can turn light or dark like the real one.
+  if (!RN) {
+    if (window.__PLAT) {
+      var fp = window.__PLAT, fi = window.__INSETS || { top: 0, bottom: 0, left: 0, right: 0 };
+      document.documentElement.classList.add('plat-' + fp, 'framed');
+      var fs = document.createElement('style');
+      fs.textContent = 'html .screen{--sat:' + fi.top + 'px;--sab:' + fi.bottom + 'px;--sal:' + fi.left + 'px;--sar:' + fi.right + 'px}html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}';
+      (document.head || document.documentElement).appendChild(fs);
+      var fl = '';
+      setInterval(function () {
+        try { var a = document.getElementById('app') || document.body, c = getComputedStyle(a).backgroundColor; if (c && c !== fl && !/, 0\)$/.test(c)) { fl = c; window.top.postMessage({ owestar: 'bg', color: c }, '*'); } } catch (e) {}
+      }, 350);
+    }
+    return;
+  }
   var post = function (o) { try { RN.postMessage(JSON.stringify(o)); } catch (e) {} };
   window.__NATIVE = true;
   // Which phone this is, and how much room the notch / home bar / status bar take (the phone tells us exactly).
