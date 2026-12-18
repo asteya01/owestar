@@ -1,5 +1,7 @@
 # Run and test the iPhone and Android apps yourself
 
+The phone apps now run **the real Owestar app** (the same one as your artifacts and the desktop app) inside a native shell, so they look identical. After you change anything in `desk/app`, run `npm run native:build` once so the phone apps pick it up.
+
 You are on Asahi Linux, so the easiest ways to test are these two. Neither needs Xcode.
 
 ## A. In your browser (fastest, 1 minute)

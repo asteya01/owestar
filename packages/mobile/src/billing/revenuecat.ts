@@ -5,6 +5,7 @@ import { ENTITLEMENTS, PLANS, type BillingProvider, type BillingResult, type Pla
 /** Public SDK keys from RevenueCat (these are not secrets). Put them in apps/ios/.env and apps/android/.env as EXPO_PUBLIC_RC_KEY. */
 const KEY = process.env.EXPO_PUBLIC_RC_KEY || '';
 const tierOf = (ent: Record<string, unknown>): Tier => ent[ENTITLEMENTS.max] ? 'max' : ent[ENTITLEMENTS.pro] ? 'pro' : 'free';
+const untilOf = (ent: Record<string, any>): number | undefined => { const e = ent[ENTITLEMENTS.max] || ent[ENTITLEMENTS.pro]; return e && e.expirationDateMillis ? Number(e.expirationDateMillis) : undefined; };
 
 export const revenueCat: BillingProvider = {
   name: Platform.OS === 'ios' ? 'App Store' : 'Google Play',
@@ -22,12 +23,12 @@ export const revenueCat: BillingProvider = {
       const o = await Purchases.getOfferings(); const pk = o.current?.availablePackages.find(p => p.identifier === plan || p.product.identifier.includes(plan));
       if (!pk) return { ok: false, tier: 'free', error: 'That plan isn’t available right now.' };
       const r = await Purchases.purchasePackage(pk); const t = tierOf(r.customerInfo.entitlements.active);
-      return { ok: t !== 'free', tier: t };
+      return { ok: t !== 'free', tier: t, until: untilOf(r.customerInfo.entitlements.active) };
     } catch (e: unknown) { const x = e as { userCancelled?: boolean; message?: string }; return x.userCancelled ? { ok: false, tier: 'free', cancelled: true } : { ok: false, tier: 'free', error: x.message || 'The purchase didn’t go through.' }; }
   },
   async restore() {
     if (!KEY) return { ok: false, tier: 'free', error: 'Purchases are not set up yet.' };
-    try { const t = tierOf((await Purchases.restorePurchases()).entitlements.active); return { ok: t !== 'free', tier: t }; } catch (e: unknown) { return { ok: false, tier: 'free', error: (e as Error).message }; }
+    try { const ci = await Purchases.restorePurchases(); const t = tierOf(ci.entitlements.active); return { ok: t !== 'free', tier: t, until: untilOf(ci.entitlements.active) }; } catch (e: unknown) { return { ok: false, tier: 'free', error: (e as Error).message }; }
   },
   manageUrl: () => Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions',
 };

@@ -3,19 +3,46 @@
   "version": "1.6.0",
   "private": true,
   "main": "src/index.ts",
-  "scripts": { "typecheck": "tsc --noEmit" },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
+    "@expo-google-fonts/dm-sans": "*",
     "@owestar/core": "*",
+    "@react-native-async-storage/async-storage": "*",
     "@react-navigation/bottom-tabs": "^7.0.0",
     "@react-navigation/native": "^7.0.0",
     "@react-navigation/native-stack": "^7.0.0",
-    "@react-native-async-storage/async-storage": "*",
-    "@expo-google-fonts/dm-sans": "*",
-    "expo-camera": "*", "expo-contacts": "*", "expo-file-system": "*", "expo-font": "*", "expo-haptics": "*", "expo-image-picker": "*",
-    "expo-linking": "*", "expo-local-authentication": "*", "expo-localization": "*", "expo-notifications": "*", "expo-sharing": "*", "expo-splash-screen": "*", "expo-status-bar": "*",
-    "react-native-gesture-handler": "*", "react-native-purchases": "*", "react-native-reanimated": "*", "react-native-safe-area-context": "*", "react-native-screens": "*", "react-native-svg": "*", "react-native-worklets": "*",
+    "expo-camera": "*",
+    "expo-contacts": "*",
+    "expo-file-system": "*",
+    "expo-font": "*",
+    "expo-haptics": "*",
+    "expo-image-picker": "*",
+    "expo-linking": "*",
+    "expo-local-authentication": "*",
+    "expo-localization": "*",
+    "expo-notifications": "*",
+    "expo-sharing": "*",
+    "expo-splash-screen": "*",
+    "expo-status-bar": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-purchases": "*",
+    "react-native-reanimated": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-screens": "*",
+    "react-native-svg": "*",
+    "react-native-webview": "^14.0.1",
+    "react-native-worklets": "*",
     "zustand": "^5.0.0"
   },
-  "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" },
-  "devDependencies": { "@types/react": "*", "typescript": "^5.6.0" }
+  "peerDependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@types/react": "*",
+    "typescript": "^5.6.0"
+  }
 }

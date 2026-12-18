@@ -1,7 +1,7 @@
 import type { Tier } from './types';
 
 export type PlanId = 'pro' | 'max';
-export interface BillingResult { ok: boolean; tier: Tier; cancelled?: boolean; error?: string; }
+export interface BillingResult { ok: boolean; tier: Tier; /** when the paid period ends (ms since 1970), if the store says */ until?: number; cancelled?: boolean; error?: string; }
 /**
  * One interface, three implementations:
  *   - iPhone:  Apple in-app purchase (StoreKit), through RevenueCat

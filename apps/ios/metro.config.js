@@ -4,4 +4,5 @@ const root = path.resolve(__dirname, '../..');
 const config = getDefaultConfig(__dirname);
 config.watchFolders = [root];
 config.resolver.nodeModulesPaths = [path.join(__dirname, 'node_modules'), path.join(root, 'node_modules')];
+config.resolver.sourceExts = [...config.resolver.sourceExts];
 module.exports = config;

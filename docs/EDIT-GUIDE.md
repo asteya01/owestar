@@ -92,3 +92,6 @@ The server buzzes you for: new subscriber or trial, payment received, payment fa
 - **Phone:** install the free **ntfy** app, tap +, paste the name. **Laptop:** open `https://ntfy.sh/<your name>` and click Subscribe (or use the ntfy desktop app).
 - **Change the wording or which events buzz:** `owestar-server/src/notify.js`, function `describeEvent`. Then `bash deploy.sh`.
 - **Turn off:** `npx wrangler secret delete NOTIFY_TOPIC`.
+
+## 9. Changing the phone apps
+The iPhone and Android apps show the same app as the laptop and web. So to change how something looks or what it says, edit it in `desk/app` (see the table above, left column), then run `npm run native:build`. The `packages/core/src/config.ts` column only applies to the older all-native screens.

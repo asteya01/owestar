@@ -18,6 +18,7 @@
     "doctor": "node scripts/doctor.mjs",
     "web": "npm run web --workspace apps/ios",
     "web:android": "npm run web --workspace apps/android",
-    "phone": "npm run start --workspace apps/ios -- --tunnel"
+    "phone": "npm run start --workspace apps/ios -- --tunnel",
+    "native:build": "python3 desk/web/build_native.py"
   }
 }
