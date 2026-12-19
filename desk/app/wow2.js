@@ -195,10 +195,10 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
 
 // ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
-const WOW_VER = '1.6.6', WOW_NEW = [
-  ['palette', 'Vibes work everywhere', 'Pick a vibe and Owestar switches to the Quiet look so you can see it.'],
-  ['push_pin', 'Pin to your dock', 'Settings has steps and a launcher file to open Owestar in one click.'],
-  ['bug_report', 'Report and hide', 'Report a message, or hide anyone in a chat on your device.'],
+const WOW_VER = '1.6.7', WOW_NEW = [
+  ['palette', 'Colours that change everything', 'Pick an accent and the whole app takes on its colour, not just the buttons.'],
+  ['auto_awesome', 'Liquid glass, redone', 'Clear, neutral glass on the tab bar and toasts, with a light that follows your finger.'],
+  ['workspace_premium', 'Perks for Pro and Max', 'Any colour, spending forecast, private mode, Pip’s wardrobe and smart rules.'],
   ['emoji_events', 'The leaderboard', 'An animated podium with three very happy Pips.'],
 ];
 const wowStats = () => { let ex = 0, pay = 0; S.groups.forEach(g => g.expenses.forEach(e => e.settle ? pay++ : ex++)); return { ex, pay, groups: S.groups.length, friends: (S.friends || []).length }; };

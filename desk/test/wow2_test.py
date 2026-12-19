@@ -12,7 +12,7 @@ with sync_playwright() as p:
         pg.click('[data-a=startempty]'); pg.evaluate("S.settings.notify.asked=true;modal=null;render()")
         check(f'{name}: Home has a Leaderboard tile', pg.locator('[data-w=board]').count() == 1)
         rows = pg.evaluate("(()=>{const t=[...document.querySelectorAll('.qacts .qa')].map(e=>Math.round(e.getBoundingClientRect().top/30));const m={};t.forEach(x=>m[x]=(m[x]||0)+1);return Object.values(m)})()")
-        check(f'{name}: tiles fill the grid ({rows})', sum(rows) == 10 and (rows == [3, 3, 3, 1] if name == 'phone' else rows == [5, 5]))
+        check(f'{name}: tiles fill the grid ({rows})', sum(rows) == 11 and (rows == [3, 3, 3, 1, 1] if name == 'phone' else rows == [5, 5, 1]))
         pg.click('[data-w=board]'); pg.wait_for_timeout(2600)
         check(f'{name}: podium shows User1, User2, User3 in places 1 to 3', all(t in pg.inner_text('#lb') for t in ('User1', 'User2', 'User3')) and pg.evaluate("[...document.querySelectorAll('.lb-col')].map(c=>c.className.match(/r(\\d)/)[1]).join('')") == '213')
         check(f'{name}: three different Pips', pg.locator('.lb .pip-feel').count() == 3 and pg.evaluate("new Set([...document.querySelectorAll('.lb .pip-feel')].map(e=>e.getAttribute('class'))).size") == 3)
