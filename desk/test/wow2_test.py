@@ -27,5 +27,13 @@ with sync_playwright() as p:
         check(f'{name}: then (not before) the tell-a-friend card', 'Tell a friend' in pg.inner_text('body') and 'Not now' in pg.inner_text('body'))
         pg.screenshot(path=f'/tmp/t/ask_{name}.png'); pg.click('[data-w=askno]'); pg.wait_for_timeout(300)
         check(f'{name}: no page errors', not errs); pg.close()
+
+    pg = b.new_page(viewport={'width': 1280, 'height': 860}); pg.goto('http://localhost:8765/index.html'); pg.evaluate("localStorage.clear()"); pg.reload()
+    pg.click('[data-a=startempty]'); pg.evaluate("S.settings.notify.asked=true;S.settings.style='auto';modal=null;save();go({v:'settings'})"); pg.wait_for_timeout(400)
+    pg.locator('[data-w=vibe][data-id=mint]').scroll_into_view_if_needed(); pg.click('[data-w=vibe][data-id=mint]'); pg.wait_for_timeout(500)
+    check('vibe from Match device switches to Quiet and shows', pg.evaluate("document.getElementById('app').className").find('vibe-mint') > 0 and pg.evaluate("isQuiet()"))
+    pg.locator('[data-w=dock]').scroll_into_view_if_needed(); pg.click('[data-w=dock]'); pg.wait_for_timeout(300)
+    check('Pin to dock guide opens with launcher download', 'Pin Owestar to your dock' in pg.evaluate("document.body.textContent") and pg.locator('[data-w=dockfile]').count() == 1)
+    pg.close()
     b.close()
 print(sum(res), '/', len(res)); raise SystemExit(0 if all(res) else 1)

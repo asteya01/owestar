@@ -371,7 +371,9 @@ document.addEventListener('click', e => {
   else if (w === 'vibe') {
     const v = vibeOf(b.dataset.id);
     if (v.t === 'pro' && !needPro('Vibes')) return; if (v.t === 'max' && !needPro('Vibes Max')) return;
+    const wasQ = isQuiet(); if (!wasQ) S.settings.style = 'quiet'; /* Vibes only dress the Quiet look, so choosing one switches to it */
     S.settings.vibe = v.id; save(); applyTheme(); render(); try { haptic('select'); } catch (x) {}
+    if (!wasQ) say('Switched to the Quiet look so your vibe shows', () => { S.settings.style = 'auto'; save(); render(); });
   }
 }, true);
 document.addEventListener('change', e => { if (e.target && e.target.id === 'wow-file' && e.target.files.length) wowImportRun(e.target.files); }, true);

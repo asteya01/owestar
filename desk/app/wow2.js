@@ -232,3 +232,32 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 .wn-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--p,#5E43C8) 14%,transparent);color:var(--p,#5E43C8)}
 .wn-pip{display:flex;justify-content:center;animation:lbbob 2.8s ease-in-out infinite}.col{display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){.wn-pip{animation:none}}`; document.head.appendChild(s); })();
+
+
+// ---------------------------------------------------------------- pin to dock (browser and installed web app)
+Object.assign(ICONS, { push_pin: ICONS.push_pin || ['0 -960 960 960', '<path d="m640-480 80 80v80H520v240l-40 40-40-40v-240H240v-80l80-80v-280h-40v-80h400v80h-40v280Z"/>'] });
+function wowDockSteps() {
+  const ua = navigator.userAgent, lin = /linux/i.test(ua) && !/android/i.test(ua), mac = /mac/i.test(ua) && !/iphone|ipad/i.test(ua), win = /windows/i.test(ua);
+  const ins = (typeof standalone !== 'undefined' && standalone);
+  const first = ins ? [] : [typeof INSTALL !== 'undefined' && INSTALL ? 'Tap <b>Install Owestar</b> below. It opens in its own window.' : 'Install Owestar first: use the <b>install icon</b> in the address bar (Chrome or Edge), then open the app window.'];
+  if (lin) return first.concat(['With Owestar open in its own window, <b>right-click its icon in the dock</b>.', 'Choose <b>Add to Favorites</b> (GNOME) or <b>Pin to Dock</b>. It now opens in one click.', 'Prefer a launcher file? Download it below, open it once, then pin it the same way.']);
+  if (mac) return first.concat(['Right-click the Owestar icon in the Dock.', 'Choose <b>Options</b>, then <b>Keep in Dock</b>.', 'Safari: <b>File, Add to Dock</b> does both steps at once.']);
+  if (win) return first.concat(['Right-click the Owestar icon in the taskbar.', 'Choose <b>Pin to taskbar</b>.']);
+  return first.concat(['Open Owestar in its own window, then pin its icon from your dock or taskbar.']);
+}
+function wowDockOpen() {
+  const lin = /linux/i.test(navigator.userAgent) && !/android/i.test(navigator.userAgent);
+  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Pin to dock" style="max-width:440px"><div class="mhd">${ms('push_pin', 20)}<b class="grow">Pin Owestar to your dock</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><ol style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px;line-height:1.45">${wowDockSteps().map(x => `<li>${x}</li>`).join('')}</ol>${typeof INSTALL !== 'undefined' && INSTALL ? `<button class="gbtn pro" data-a="hinstall" style="width:100%;justify-content:center;margin-bottom:8px">Install Owestar</button>` : ''}${lin ? `<button class="gbtn" data-w="dockfile" style="width:100%;justify-content:center">Download launcher file</button>` : ''}</div></div></div>` };
+  render();
+}
+function wowDockFile() {
+  const url = location.origin + '/app/';
+  const txt = '[Desktop Entry]\nType=Application\nName=Owestar\nComment=Everyone square, every time.\nExec=sh -c \'for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge brave-browser; do command -v $b >/dev/null && exec $b --app=' + url + '; done; xdg-open ' + url + '\'\nIcon=' + location.origin + '/app/icon-192.png\nTerminal=false\nCategories=Office;Finance;\nStartupWMClass=' + location.host + '\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/x-desktop' })); a.download = 'owestar.desktop'; document.body.appendChild(a); a.click(); a.remove();
+  say('Saved owestar.desktop. Move it to ~/.local/share/applications, then pin it.', undefined, { icon: 'push_pin', noUndo: true });
+}
+{ const _i = typeof installSettings === 'function' ? installSettings : null;
+  if (_i) installSettings = function () { const h = _i.apply(this, arguments) || ''; if (typeof DESK !== 'undefined' && DESK) return h; if (/iphone|ipad/i.test(navigator.userAgent) || /android/i.test(navigator.userAgent)) return h;
+    const row = `<div class="setrow"><div class="si" style="--c:#5E43C8">${ms('push_pin')}</div><div class="grow"><div class="st">Pin to your dock</div><div class="sd">Opens Owestar in one click from your dock or taskbar. Steps for your computer.</div></div><button class="gbtn sm pro" data-w="dock">Pin to dock</button></div>`;
+    return h.includes('class="card setgroup">') ? h.replace('class="card setgroup">', 'class="card setgroup">' + row) : h + `<div class="sec">Dock</div><div class="card setgroup">${row}</div>`; }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-w=dock],[data-w=dockfile]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.dataset.w === 'dock') wowDockOpen(); else wowDockFile(); }, true);
