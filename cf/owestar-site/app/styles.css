@@ -2112,3 +2112,10 @@ html.store [data-a=probuy],html.store [data-a=proupgrade],html.store [data-a=pro
 
 .quiet .qacts{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(3,minmax(0,1fr));max-width:640px}}
+
+/* ANDROID: a flat, full-width bottom bar (no floating capsule, no curves), edge to edge */
+html.plat-android .screen.quiet:not(.wide) .tabs,html.plat-android .screen.quiet.lg:not(.wide) .tabs{left:0;right:0;bottom:0;border-radius:0;padding:6px calc(4px + var(--sar,0px)) calc(6px + var(--sab,0px)) calc(4px + var(--sal,0px));border:0;border-top:1px solid var(--line);background:var(--s1);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html.plat-android .screen.quiet:not(.wide) .tabs button,html.plat-android .screen.quiet:not(.wide) .tabs button[aria-pressed=true],html.plat-android .screen.quiet.lg:not(.wide) .tabs button,html.plat-android .screen.quiet.lg:not(.wide) .tabs button[aria-pressed=true]{border-radius:0;box-shadow:none}
+html.plat-android .screen.quiet:not(.wide) .tabs button[aria-pressed=true]{background:var(--p-soft);color:var(--p-ink)}
+html.plat-android .screen.quiet:not(.wide) .tabs button[aria-pressed=true] .ms{background:none!important;border-radius:0;width:auto}
+html.plat-android .screen.quiet.lg:not(.wide) .body{padding-bottom:calc(84px + var(--sab,0px))}
