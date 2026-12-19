@@ -36,3 +36,8 @@ Answer **y** when it asks to set up payments again, and paste the live key. Your
   back after paying.
 - Pro members who upgrade to Max are moved to the Max price on the same subscription and only pay the difference.
 - To announce an outage in every app, set `STATUS = "outage"` in `wrangler.toml` and run `npx wrangler deploy`.
+
+## Email reminders (optional)
+1. Make a free Brevo account, verify a sender address, create an API key.
+2. In `wrangler.toml` set `MAIL_FROM`, `MAIL_FROM_NAME`, `SUPABASE_URL`, `SUPABASE_ANON` (public key only).
+3. Run `npm run server:mail` (stores the Brevo key as an encrypted Cloudflare secret), then `bash deploy.sh`.

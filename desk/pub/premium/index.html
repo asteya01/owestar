@@ -7536,7 +7536,7 @@ function sendProfile(c, force) {
    - Damaged saved data: repaired or restored on start-up (see app.js), with tools in Settings. */
 
 // The web app is always served fresh, so its version is the release it was built with (keep in step with desk/package.json).
-const WEB_VERSION = '1.6.4';
+const WEB_VERSION = '1.6.5';
 const APP_VERSION = (DESK && DESK.version) || WEB_VERSION;
 const cmpVer = (a, b) => { const x = String(a || '0').split('.').map(n => parseInt(n) || 0), y = String(b || '0').split('.').map(n => parseInt(n) || 0); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NET = { online: navigator.onLine !== false, server: 'unknown', fails: 0, meta: null, checked: 0, retryAt: 0, dismissed: {} };
@@ -8594,29 +8594,46 @@ async function pinHash(pin, salt) {
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations: 150000 }, k, 256);
   return b64(new Uint8Array(bits));
 }
+let waitFlag = false;
 let LOCKED = false, lastActive = Date.now(), lockTries = 0;
+// wrong PINs are counted on the device (survives reloads): 5 free tries, then 30 s, 1 min, 5 min, 15 min, 1 hour
+const LF = 'owestar.lockfail';
+const lfGet = () => { try { return JSON.parse(localStorage.getItem(LF) || '{}'); } catch (e) { return {}; } };
+const lfSet = o => { try { localStorage.setItem(LF, JSON.stringify(o)); } catch (e) { } };
+const lfDelay = n => n < 5 ? 0 : [30, 60, 300, 900, 3600][Math.min(n - 5, 4)] * 1000;
+const lfLeft = () => Math.max(0, (lfGet().until || 0) - Date.now());
+const lfFmt = ms => { const s = Math.ceil(ms / 1000); return s >= 60 ? Math.ceil(s / 60) + ' min' : s + ' s'; };
+function lockWipe() { try { Object.keys(localStorage).filter(k => k.startsWith('owestar')).forEach(k => localStorage.removeItem(k)); } catch (e) { } try { indexedDB.databases && indexedDB.databases().then(d => d.forEach(x => indexedDB.deleteDatabase(x.name))); } catch (e) { } setTimeout(() => location.reload(), 150); }
 function lockNow() {
   const L = S.settings.lock; if (!L || LOCKED) return;
   LOCKED = true; let pin = '';
   const el = document.createElement('div'); el.id = 'lockscr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Owestar is locked');
-  const draw = (err) => { el.innerHTML = `<div class="lockin">${LOGO(64)}<div class="lockt">${wordmark(30)}</div><div class="muted">${err ? '<span class="neg">Wrong PIN. Try again.</span>' : 'Enter your PIN to open'}</div>
+  const draw = (err) => { waitFlag = !!lfLeft(); el.innerHTML = `<div class="lockin">${LOGO(64)}<div class="lockt">${wordmark(30)}</div><div class="muted">${lfLeft() ? `<span class="neg">Too many wrong tries. Try again in ${lfFmt(lfLeft())}.</span>` : err ? `<span class="neg">Wrong PIN.${L.wipe ? ' ' + Math.max(0, 10 - (lfGet().n || 0)) + ' tries left before this device is erased.' : ''}</span>` : 'Enter your PIN to open'}</div>
     <div class="dots ${err ? 'shake' : ''}">${[0, 1, 2, 3, 4, 5].slice(0, Math.max(4, L.len || 4)).map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" ${lfLeft() ? 'disabled' : ''}>${k}</button>`).join('')}</div>
+    ${L.pk ? `<button class="gbtn" data-k="passkey" style="margin-top:10px">${ms('fingerprint', 18)} Use passkey</button>` : ''}
     <button class="lnk faint" data-k="forgot">Forgot your PIN?</button></div>`; };
   const tryIt = async () => {
+    if (lfLeft()) { pin = ''; draw(); return; }
     const h = await pinHash(pin, L.salt);
-    if (h === L.hash) { LOCKED = false; lockTries = 0; el.classList.add('out'); setTimeout(() => el.remove(), 260); lastActive = Date.now(); document.removeEventListener('keydown', key, true); return; }
+    if (h === L.hash) { try { localStorage.removeItem(LF); } catch (x) { } unlockOK(); return; }
+    const lf = lfGet(); lf.n = (lf.n || 0) + 1; lf.until = Date.now() + lfDelay(lf.n); lfSet(lf);
+    if (L.wipe && lf.n >= 10) { lockWipe(); return; }
     lockTries++; pin = ''; draw(true); if (typeof haptic === 'function') haptic('error');
   };
+  const unlockOK = () => { LOCKED = false; lockTries = 0; clearInterval(tick); el.classList.add('out'); setTimeout(() => el.remove(), 260); lastActive = Date.now(); document.removeEventListener('keydown', key, true); };
+  const tick = setInterval(() => { if (!LOCKED) return clearInterval(tick); if (lfLeft() || waitFlag) { pin = ''; draw(); } }, 1000);
   const press = k => {
     if (k === 'forgot') { draw(); el.querySelector('.muted').innerHTML = 'Your PIN only lives on this device. If you’ve forgotten it, sign in again with an account key from another device (Settings › Account there), or erase this device’s data from the sign-in screen.'; return; }
+    if (k === 'passkey') { if (typeof wowPasskeyGet === 'function') wowPasskeyGet(L.pk).then(ok => { if (ok) { try { localStorage.removeItem(LF); } catch (x) { } unlockOK(); } else { el.querySelector('.muted').innerHTML = '<span class="neg">Passkey didn’t match. Use your PIN.</span>'; } }); return; }
+    if (lfLeft()) return;
     if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 6) pin += k;
     draw(); if (pin.length === (L.len || 4)) setTimeout(tryIt, 60);
   };
-  const key = ev => { if (!LOCKED) return; ev.stopPropagation(); ev.preventDefault(); if (/^\d$/.test(ev.key)) press(ev.key); else if (ev.key === 'Backspace') press('⌫'); };
+  const key = ev => { if (!LOCKED) return; ev.stopPropagation(); ev.preventDefault(); if (lfLeft()) return; if (/^\d$/.test(ev.key)) press(ev.key); else if (ev.key === 'Backspace') press('⌫'); };
   el.addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (b) press(b.dataset.k); });
   document.addEventListener('keydown', key, true);
-  draw(); document.body.appendChild(el);
+  draw(); document.body.appendChild(el); if (L.pk && typeof wowPasskeyGet === 'function') setTimeout(() => { if (LOCKED) press('passkey'); }, 350);
   // Macs with Touch ID: unlock with a fingerprint, the PIN still works.
   if (DESK && DESK.touchIdCan) DESK.touchIdCan().then(can => { if (!can || !LOCKED) return;
     const tid = async () => { if (await DESK.touchId()) { LOCKED = false; lockTries = 0; el.classList.add('out'); setTimeout(() => el.remove(), 260); lastActive = Date.now(); document.removeEventListener('keydown', key, true); } };
@@ -11908,7 +11925,7 @@ const SB = {
   ses: null, busy: false, err: '', step: 'email', email: '', ideas: null, mine: new Set(),
   load() { try { this.ses = JSON.parse(localStorage.getItem(SBK) || 'null'); } catch (e) { this.ses = null; } },
   keep() { try { this.ses ? localStorage.setItem(SBK, JSON.stringify(this.ses)) : localStorage.removeItem(SBK); } catch (e) { } },
-  user() { return this.ses && this.ses.user || null; },
+  user() { return this.ses && !this.ses.pending && this.ses.user || null; },
   async req(path, { method = 'GET', body, headers = {}, auth = true, prefer } = {}) {
     if (!this.on()) throw new Error('off');
     if (auth) await this.fresh();
@@ -11931,14 +11948,32 @@ const SB = {
     this.keep(); return true;
   },
   // ---- sign in ----
-  async sendCode(email) { await this.req('/auth/v1/otp', { method: 'POST', body: { email, create_user: true }, auth: false }); },
-  async verify(email, token) { const j = await this.req('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token }, auth: false }); if (!this.take(j)) throw new Error('That code didn’t work'); },
+  async sendCode(email) { this.thr('otp', 5, 36e5); this.thr('otpgap', 1, 30000); this.thrAdd('otp', 36e5); this.thrAdd('otpgap', 30000); await this.req('/auth/v1/otp', { method: 'POST', body: { email, create_user: true }, auth: false }); },
+  async verify(email, token) { this.thr('otpfail', 5, 15 * 6e4); let j; try { j = await this.req('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token }, auth: false }); } catch (e) { this.thrAdd('otpfail', 15 * 6e4); throw e; } if (!this.take(j)) { this.thrAdd('otpfail', 15 * 6e4); throw new Error('That code didn’t work'); } await this.checkMfa(); },
   oauth(provider) { location.href = `${OWESTAR_SUPABASE.url}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`; },
   fromHash() {   // coming back from Google / Apple
     const h = location.hash || ''; if (!/access_token=/.test(h)) return false;
     const q = new URLSearchParams(h.slice(1)); const ok = this.take({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in') || 3600 });
     history.replaceState(null, '', location.pathname + location.search); return ok;
   },
+  // ---- extra sign-in protection: throttles, two-step sign-in (authenticator app), sign out everywhere ----
+  thr(name, max, ms) { let a = []; try { a = JSON.parse(localStorage.getItem('owestar.sb.thr.' + name) || '[]'); } catch (e) { } const now = Date.now(); a = a.filter(t => now - t < ms); if (a.length >= max) throw new Error(`Too many tries. Try again in ${Math.max(1, Math.ceil((ms - (now - a[0])) / 60000))} min.`); },
+  thrAdd(name, ms) { let a = []; const k = 'owestar.sb.thr.' + name; try { a = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { } const now = Date.now(); a = a.filter(t => now - t < ms); a.push(now); try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) { } },
+  pending: '',   // id of the authenticator factor we still need a code from
+  async checkMfa() { try { const f = await this.factors(); if (f.length && this.ses) { this.pending = f[0].id; this.ses.pending = true; this.keep(); } } catch (e) { } return !!this.pending; },
+  async factors() { const u = await this.req('/auth/v1/user'); return ((u && u.factors) || []).filter(f => f.factor_type === 'totp' && f.status === 'verified'); },
+  async mfaEnroll() { const j = await this.req('/auth/v1/factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'Owestar ' + new Date().toISOString().slice(0, 10) + ' ' + Math.random().toString(36).slice(2, 6) } }); this.enroll = { id: j.id, qr: (j.totp || {}).qr_code, secret: (j.totp || {}).secret }; },
+  async mfaCode(factorId, code) {
+    this.thr('mfa', 5, 15 * 6e4);
+    try {
+      const ch = await this.req(`/auth/v1/factors/${factorId}/challenge`, { method: 'POST', body: {} });
+      const j = await this.req(`/auth/v1/factors/${factorId}/verify`, { method: 'POST', body: { challenge_id: ch.id, code } });
+      if (!this.take(j)) throw new Error('That code didn’t work');
+    } catch (e) { this.thrAdd('mfa', 15 * 6e4); throw e; }
+    this.pending = ''; this.mfaOn = factorId;
+  },
+  async mfaRemove() { if (!this.mfaOn) return; await this.req('/auth/v1/factors/' + this.mfaOn, { method: 'DELETE' }); this.mfaOn = ''; },
+  async signOutAll() { try { await this.req('/auth/v1/logout?scope=global', { method: 'POST' }); } catch (e) { } this.ses = null; this.pending = ''; this.keep(); },
   async signOut() { try { await this.req('/auth/v1/logout', { method: 'POST' }); } catch (e) { } this.ses = null; this.keep(); },
   async deleteAccount() { await this.req('/functions/v1/delete-account', { method: 'POST', body: {} }); this.ses = null; this.keep(); },
   // ---- ideas ----
@@ -11998,7 +12033,7 @@ const SB = {
   },
 };
 SB.load();
-try { if (SB.fromHash()) setTimeout(() => { try { say('Signed in', null, { icon: 'check' }); render(); } catch (e) { } }, 600); } catch (e) { }
+try { if (SB.fromHash()) SB.checkMfa().then(p => setTimeout(() => { try { if (p) { SB.step = 'mfa'; modal = { kind: 'sbin', html: sbModalSignIn }; } else say('Signed in', null, { icon: 'check' }); render(); } catch (e) { } }, 600)); } catch (e) { }
 addEventListener('online', () => SB.flush()); setTimeout(() => SB.flush(), 5000);
 // real errors only, and only when the person turned reports on
 addEventListener('error', e => SB.log('js_error', { msg: e.message, file: String(e.filename || '').split('/').pop(), line: e.lineno }, 'error'));
@@ -12012,23 +12047,40 @@ function sbCard() {
   return `<div class="sec">Cloud and feedback</div><div class="card flush sbcard">
     <div class="lrow">${ms('cloud', 20)}<div class="grow"><div class="t">${u ? sbEsc(u.email || 'Signed in') : 'Cloud account'}</div><div class="faint">${u ? 'Your backup and ideas are tied to this account.' : 'Sign in to back up (encrypted) and vote on ideas.'}</div></div>${u ? `<button class="gbtn sm" data-a="sb" data-k="out">Sign out</button>` : `<button class="gbtn pro sm" data-a="sb" data-k="in">Sign in</button>`}</div>
     ${u ? `<div class="lrow">${ms('cloud', 20)}<div class="grow"><div class="t">Encrypted cloud backup</div><div class="faint">${bk ? 'Last backup ' + sbEsc(new Date(bk).toLocaleString()) : 'Locked with your account key before it leaves this device.'}</div></div><button class="gbtn sm" data-a="sb" data-k="push">Back up</button><button class="gbtn sm ghost" data-a="sb" data-k="pull">Restore</button></div>` : ''}
+    ${u ? sbSecRows() : ''}
     <div class="lrow tap" data-a="sb" data-k="ideas" tabindex="0" role="button">${ms('bolt', 20)}<div class="grow"><div class="t">Ideas and bugs</div><div class="faint">Tell us what to build next. Vote on what others want.</div></div>${ms('chevron_right', 18)}</div>
     <div class="lrow">${ms('info', 20)}<div class="grow"><div class="t">Send error reports</div><div class="faint">Helps us fix crashes. No amounts, names or messages. Off by default.</div></div><label class="switch"><input type="checkbox" data-a="sb" data-k="rep" ${rep ? 'checked' : ''} aria-label="Send error reports"></label></div>
   </div>`;
 }
+function sbSecRows() {
+  if (SB.mfaOn === undefined) { SB.mfaOn = null; SB.factors().then(f => { SB.mfaOn = f.length ? f[0].id : ''; render(); }).catch(() => { SB.mfaOn = ''; }); }
+  return `<div class="lrow">${ms('shield_lock', 20)}<div class="grow"><div class="t">Two-step sign-in</div><div class="faint">${SB.mfaOn ? 'On. A code from your authenticator app is needed to sign in.' : 'Add an authenticator app so email alone can’t open your account.'}</div></div>${SB.mfaOn ? `<button class="gbtn sm" data-a="sb" data-k="mfaoff">Turn off</button>` : `<button class="gbtn sm pro" data-a="sb" data-k="mfaon">Set up</button>`}</div>
+    <div class="lrow">${ms('logout', 20)}<div class="grow"><div class="t">Sign out everywhere</div><div class="faint">Ends every Owestar Cloud session, on every device.</div></div><button class="gbtn sm" data-a="sb" data-k="outall">Sign out</button></div>`;
+}
 function sbModalSignIn() {
-  const e1 = SB.step === 'email';
+  const e1 = SB.step === 'email', m2 = SB.step === 'mfa';
   return `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Sign in" style="max-width:420px">
     <div class="mhd">${ms('cloud', 20)}<b class="grow">Sign in</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div>
     <div class="mbd">
       ${e1 ? `<div class="muted" style="margin:0 0 10px">We’ll email you a 6-digit code. No password to remember.</div>
         <input class="field" id="sb-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Email" value="${sbEsc(SB.email)}">`
-        : `<div class="muted" style="margin:0 0 10px">We sent a code to <b>${sbEsc(SB.email)}</b>. It can take a minute.</div>
+        : `<div class="muted" style="margin:0 0 10px">${m2 ? 'One more step. Enter the 6-digit code from your authenticator app.' : `We sent a code to <b>${sbEsc(SB.email)}</b>. It can take a minute.`}</div>
         <input class="field" id="sb-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Code" style="letter-spacing:.2em;text-align:center;font-size:22px">`}
       ${SB.err ? `<div class="err">${ms('info', 16)} ${sbEsc(SB.err)}</div>` : ''}
       ${e1 ? `<div class="row" style="gap:8px;margin-top:12px"><button class="gbtn" data-a="sb" data-k="google">Google</button><button class="gbtn" data-a="sb" data-k="apple">Apple</button></div>` : ''}
     </div>
-    <div class="mft">${e1 ? '' : `<button class="gbtn ghost" data-a="sb" data-k="back">Use another email</button>`}<span class="grow"></span><button class="gbtn pro" data-a="sb" data-k="${e1 ? 'send' : 'verify'}" ${SB.busy ? 'disabled' : ''}>${e1 ? 'Email me a code' : 'Sign in'}</button></div></div></div>`;
+    <div class="mft">${e1 ? '' : `<button class="gbtn ghost" data-a="sb" data-k="${m2 ? 'cancel2' : 'back'}">${m2 ? 'Cancel' : 'Use another email'}</button>`}<span class="grow"></span><button class="gbtn pro" data-a="sb" data-k="${e1 ? 'send' : m2 ? 'mfaverify' : 'verify'}" ${SB.busy ? 'disabled' : ''}>${e1 ? 'Email me a code' : 'Sign in'}</button></div></div></div>`;
+}
+function sbModalMfa() {
+  const e = SB.enroll || {};
+  return `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Two-step sign-in" style="max-width:420px">
+    <div class="mhd">${ms('shield_lock', 20)}<b class="grow">Two-step sign-in</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close')}</button></div>
+    <div class="mbd"><div class="muted" style="margin:0 0 10px">Scan this with an authenticator app (1Password, Google Authenticator, Authy). Then type the 6-digit code it shows.</div>
+      ${e.qr ? `<div style="display:flex;justify-content:center;margin:6px 0 10px"><img src="${sbEsc(e.qr)}" alt="QR code for your authenticator app" width="180" height="180" style="background:#fff;border-radius:12px;padding:8px"></div>` : ''}
+      ${e.secret ? `<div class="faint" style="text-align:center;margin-bottom:10px">Or enter this key: <b style="user-select:all;letter-spacing:.06em">${sbEsc(e.secret)}</b></div>` : ''}
+      <input class="field" id="sb-mcode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Code from your authenticator" style="letter-spacing:.2em;text-align:center;font-size:22px">
+      ${SB.err ? `<div class="err">${ms('info', 16)} ${sbEsc(SB.err)}</div>` : ''}</div>
+    <div class="mft"><span class="grow"></span><button class="gbtn pro" data-a="sb" data-k="mfaconfirm" ${SB.busy ? 'disabled' : ''}>Turn on</button></div></div></div>`;
 }
 const SB_ST = { new: 'New', planned: 'Planned', building: 'Building', shipped: 'Shipped', declined: 'Not now' };
 function sbModalIdeas() {
@@ -12050,7 +12102,13 @@ function sbClick(t) {
   if (k === 'in') { SB.step = 'email'; SB.err = ''; modal = { kind: 'sbin', html: sbModalSignIn }; render(); setTimeout(() => document.getElementById('sb-email')?.focus(), 60); }
   else if (k === 'send') { const em = (document.getElementById('sb-email') || {}).value || SB.email; SB.email = String(em).trim(); if (!/^\S+@\S+\.\S+$/.test(SB.email)) { SB.err = 'Enter a valid email.'; return render(); } sbDo(() => SB.sendCode(SB.email), () => { if (!SB.err) { SB.step = 'code'; setTimeout(() => document.getElementById('sb-code')?.focus(), 60); } }); }
   else if (k === 'back') { SB.step = 'email'; SB.err = ''; render(); }
-  else if (k === 'verify') { const c = ((document.getElementById('sb-code') || {}).value || '').trim(); sbDo(() => SB.verify(SB.email, c), () => { if (!SB.err) { modal = null; say('Signed in', null, { icon: 'check' }); } }); }
+  else if (k === 'mfaverify') { const c = ((document.getElementById('sb-code') || {}).value || '').trim(); sbDo(() => SB.mfaCode(SB.pending, c), () => { if (!SB.err) { modal = null; say('Signed in', null, { icon: 'check' }); } }); }
+  else if (k === 'cancel2') { SB.signOut().then(() => { SB.pending = ''; SB.step = 'email'; modal = null; render(); }); }
+  else if (k === 'mfaon') { SB.err = ''; sbDo(() => SB.mfaEnroll(), () => { if (!SB.err) modal = { kind: 'sbmfa', html: sbModalMfa }; }); }
+  else if (k === 'mfaconfirm') { const c = ((document.getElementById('sb-mcode') || {}).value || '').trim(); sbDo(() => SB.mfaCode(SB.enroll.id, c), () => { if (!SB.err) { modal = null; SB.enroll = null; say('Two-step sign-in is on', null, { icon: 'shield_lock' }); } }); }
+  else if (k === 'mfaoff') { sheet = { title: 'Turn off two-step sign-in? Anyone with your email could then sign in.', opts: [{ icon: 'shield_lock', label: 'Turn off', fn: () => SB.mfaRemove().then(() => { say('Two-step sign-in is off'); render(); }).catch(e => say(e.message)) }] }; render(); }
+  else if (k === 'outall') { sheet = { title: 'Sign out of Owestar Cloud on every device?', opts: [{ icon: 'logout', label: 'Sign out everywhere', fn: () => SB.signOutAll().then(() => { say('Signed out everywhere'); render(); }) }] }; render(); }
+  else if (k === 'verify') { const c = ((document.getElementById('sb-code') || {}).value || '').trim(); sbDo(() => SB.verify(SB.email, c), () => { if (!SB.err) { if (SB.pending) { SB.step = 'mfa'; setTimeout(() => document.getElementById('sb-code')?.focus(), 60); } else { modal = null; say('Signed in', null, { icon: 'check' }); } } }); }
   else if (k === 'google' || k === 'apple') SB.oauth(k);
   else if (k === 'out') SB.signOut().then(() => { say('Signed out'); render(); });
   else if (k === 'push') { SB.backupPush().then(() => { say('Backed up (encrypted)'); render(); }).catch(e => say(e.message)); }
@@ -12068,7 +12126,7 @@ function sbClick(t) {
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a=sb]'); if (!t) return; if (t.dataset.k === 'rep') return; e.stopPropagation(); sbClick(t); }, true);
 document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.a === 'sb' && t.dataset.k === 'rep') sbClick(t); }, true);
 document.addEventListener('input', e => { const id = e.target && e.target.id; if (id === 'sb-title') (SB.draft = SB.draft || {}).t = e.target.value; else if (id === 'sb-body') (SB.draft = SB.draft || {}).b = e.target.value; else if (id === 'sb-email') SB.email = e.target.value; }, true);
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !modal) return; if (modal.kind === 'sbin') { e.preventDefault(); sbClick({ dataset: { k: SB.step === 'email' ? 'send' : 'verify' } }); } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !modal) return; if (modal.kind === 'sbin') { e.preventDefault(); sbClick({ dataset: { k: SB.step === 'email' ? 'send' : SB.step === 'mfa' ? 'mfaverify' : 'verify' } }); } else if (modal.kind === 'sbmfa') { e.preventDefault(); sbClick({ dataset: { k: 'mfaconfirm' } }); } }, true);
 { const _st = settingsScreen; settingsScreen = function () { const h = _st.apply(this, arguments); if (typeof h !== 'string' || !SB.on() || h.includes('Cloud and feedback')) return h; const i = h.indexOf('Delete my account and data'); const at = i > 0 ? h.lastIndexOf('<div class="sec"', i) : -1; return at > 0 ? h.slice(0, at) + sbCard() + h.slice(at) : h + sbCard(); }; }
 
 </script><script>
@@ -13195,6 +13253,360 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'wow-
 document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#wow-drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
 document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('#wow-drop'); if (d) d.classList.remove('over'); });
 document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('#wow-drop'); if (d && e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); wowImportRun(e.dataTransfer.files); } });
+
+</script>
+<script>
+/* wow2.js — v1.6.5: the Owestar leaderboard (animated podium with three happy Pips), after-the-win moments
+   (what's new, "tell a friend" after your first square), and passkey unlock for app lock.
+   Buttons use data-w like wow.js. Loaded after wow.js. */
+
+Object.assign(ICONS, {
+  emoji_events: ['0 -960 960 960', '<path d="M320-120v-80h120v-124q-69-12-120-60t-64-116H160q-33 0-56.5-23.5T80-600v-120h160v-120h480v120h160v120q0 33-23.5 56.5T800-520H764q-13 68-64 116t-120 60v124h120v80H320ZM240-640v-120h-80v80q0 20 80 40Zm480 0q80-20 80-40v-80h-80v120Z"/>'],
+});
+
+// ---------------------------------------------------------------- Pip with feelings (all happy, each different)
+// feel: 'joy' (crown, big grin), 'glee' (eyes squeezed shut in a happy arc, hearts), 'proud' (starry eyes, open smile)
+function pipFeel(size, feel) {
+  const html = pip(size, feel === 'joy' ? 'cheer' : '');
+  const u = 'pp' + PIPN;   // pip() just made gradients with this prefix
+  const blush = '<ellipse cx="108" cy="214" rx="17" ry="10" fill="#FF7AA8" opacity=".5"/><ellipse cx="292" cy="214" rx="17" ry="10" fill="#FF7AA8" opacity=".5"/>';
+  const star = (x, y, r, f) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="${f}"/>`; };
+  let extra = '';
+  if (feel === 'joy') {
+    extra = `<defs><linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#F0A81E"/></linearGradient></defs>
+      <g class="pip-crown"><path d="M146 76 L156 16 L182 50 L200 8 L218 50 L244 16 L254 76Z" fill="url(#${u}g)" stroke="#B9770E" stroke-width="5" stroke-linejoin="round"/><rect x="146" y="70" width="108" height="14" rx="6" fill="#F0A81E" stroke="#B9770E" stroke-width="4"/><circle cx="200" cy="42" r="7" fill="#9A6BFF"/><circle cx="168" cy="52" r="5" fill="#4DA8FE"/><circle cx="232" cy="52" r="5" fill="#FF7AA8"/></g>
+      ${blush}<path d="M164 236 Q200 272 236 236Z" fill="#7A2E2E" stroke="#4A3328" stroke-width="4" stroke-linejoin="round"/><path d="M180 252 Q200 266 220 252 Q200 246 180 252Z" fill="#FF8FA3"/>
+      <g class="pip-spark">${star(112, 120, 13, '#FFF6C9')}${star(290, 132, 10, '#FFF6C9')}${star(60, 200, 9, '#FFE27A')}</g>`;
+  } else if (feel === 'glee') {
+    extra = `<ellipse cx="150" cy="174" rx="34" ry="34" fill="url(#${u}d)"/><ellipse cx="250" cy="174" rx="34" ry="34" fill="url(#${u}d)"/>
+      <path d="M122 184 Q150 146 178 184" fill="none" stroke="#3A2A22" stroke-width="10" stroke-linecap="round"/><path d="M222 184 Q250 146 278 184" fill="none" stroke="#3A2A22" stroke-width="10" stroke-linecap="round"/>
+      ${blush}<path d="M170 238 Q200 262 230 238" fill="none" stroke="#4A3328" stroke-width="6" stroke-linecap="round"/>
+      <g class="pip-heart"><path d="M318 96 q-14 -18 -26 -4 q-10 14 26 36 q36 -22 26 -36 q-12 -14 -26 4Z" fill="#FF5C8A" transform="scale(.8) translate(80 30)"/></g>`;
+  } else {
+    extra = `<circle cx="150" cy="172" r="30" fill="url(#${u}e)"/><circle cx="250" cy="172" r="30" fill="url(#${u}e)"/>
+      <g class="pip-star">${star(150, 174, 24, '#3A2A22')}${star(250, 174, 24, '#3A2A22')}${star(144, 166, 6, '#fff')}${star(244, 166, 6, '#fff')}</g>
+      ${blush}<path d="M170 232 Q200 270 230 232Z" fill="#7A2E2E" stroke="#4A3328" stroke-width="4" stroke-linejoin="round"/><path d="M186 250 Q200 262 214 250 Q200 244 186 250Z" fill="#FF8FA3"/>
+      <path d="M112 128 Q132 112 158 124" fill="none" stroke="#3A2A22" stroke-width="7" stroke-linecap="round"/><path d="M288 128 Q268 112 242 124" fill="none" stroke="#3A2A22" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  return html.replace(/<\/g><\/svg><\/span>$/, `<g class="pip-feel pip-feel-${feel}">${extra}</g></g></svg></span>`);
+}
+
+// ---------------------------------------------------------------- leaderboard
+const LB = [
+  { n: 'User1', pts: 2480, feel: 'joy', rank: 1 },
+  { n: 'User2', pts: 1960, feel: 'glee', rank: 2 },
+  { n: 'User3', pts: 1520, feel: 'proud', rank: 3 },
+];
+function wowBoardBody() {
+  const col = u => `<div class="lb-col r${u.rank}"><div class="lb-who"><div class="lb-pip">${pipFeel(u.rank === 1 ? 128 : 104, u.feel)}</div><b class="lb-name">${esc(u.n)}</b><span class="lb-pts" data-to="${u.pts}">0</span></div>
+    <div class="lb-blk"><i class="lb-shine"></i><span class="lb-num">${u.rank}</span></div></div>`;
+  const order = [LB[1], LB[0], LB[2]];
+  return `${wowHead('emoji_events', 'Leaderboard')}<div class="mbd lb-wrap">
+    <div class="lb-sub">Owestar’s best users this month</div>
+    <div class="lb" id="lb"><div class="lb-rays" aria-hidden="true"></div>
+      <span class="lb-tw t1"></span><span class="lb-tw t2"></span><span class="lb-tw t3"></span><span class="lb-tw t4"></span><span class="lb-tw t5"></span>
+      <div class="lb-row">${order.map(col).join('')}</div><div class="lb-floor"></div></div>
+    <div class="lb-note">${ms('bolt', 16)} Points come from settling up on time, logging expenses and keeping groups square. Preview board.</div></div>`;
+}
+function wowBoard() {
+  wowOpen(() => wowModal('Leaderboard', wowBoardBody(), 520));
+  setTimeout(() => {
+    const lb = document.getElementById('lb'); if (!lb) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || S.settings.calm;
+    lb.classList.add('on');
+    lb.querySelectorAll('.lb-pts').forEach(el => { const to = +el.dataset.to, t0 = performance.now(), d = calm ? 1 : 1500, delay = calm ? 0 : 900;
+      const tick = t => { const k = Math.min(1, Math.max(0, (t - t0 - delay) / d)), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString() + ' pts'; if (k < 1 && document.body.contains(el)) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick); });
+    if (!calm && typeof burst === 'function') setTimeout(() => { const r = lb.getBoundingClientRect(); burst('settle', r.left + r.width / 2, r.top + r.height * .3); try { haptic('success'); } catch (e) { } }, 1500);
+  }, 60);
+}
+
+(function () {
+  const s = document.createElement('style'); s.id = 'wow2-css'; s.textContent = `
+.lb-wrap{padding-top:4px}
+.lb-sub{text-align:center;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;color:var(--ink2,inherit)}
+.lb{position:relative;height:400px;margin:0 -6px;overflow:hidden;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--p,#5E43C8) 22%,transparent),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--p,#5E43C8) 8%,transparent),transparent)}
+.lb-rays{position:absolute;left:50%;top:6%;width:520px;height:520px;margin-left:-260px;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,#FFE27A 28%,transparent) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 66%);mask:radial-gradient(circle,#000 0,transparent 66%);opacity:0;transform:scale(.6)}
+.lb.on .lb-rays{animation:lbrays 1s .9s var(--spring,ease) forwards,lbspin 26s 1.9s linear infinite}
+.lb-row{position:absolute;left:0;right:0;bottom:22px;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:0 10px}
+.lb-col{flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center}
+.lb-who{display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:6px;position:relative;z-index:2;opacity:0;transform:translateY(-170px)}
+.lb-pip{filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+.lb-pip .pip{display:block}
+.lb-name{font-size:15px;letter-spacing:-.01em}
+.lb-pts{font-size:12px;font-weight:700;color:var(--p,#5E43C8);font-variant-numeric:tabular-nums}
+.lb-blk{position:relative;width:100%;border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;transform:scaleY(0);transform-origin:bottom;overflow:hidden;box-shadow:0 18px 30px -14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.lb-col.r1 .lb-blk{height:150px;background:linear-gradient(180deg,#FFE27A,#F0A81E 60%,#C98310)}
+.lb-col.r2 .lb-blk{height:112px;background:linear-gradient(180deg,#F1F2F7,#BFC3D4 60%,#9096AE)}
+.lb-col.r3 .lb-blk{height:84px;background:linear-gradient(180deg,#F2C39A,#CB8650 60%,#A0602F)}
+.lb-num{font-size:44px;font-weight:900;letter-spacing:-.05em;color:rgba(40,24,6,.55);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.lb-shine{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-14deg)}
+.lb-floor{position:absolute;left:8px;right:8px;bottom:12px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),transparent);filter:blur(2px)}
+.lb-tw{position:absolute;width:10px;height:10px;opacity:0;background:#FFE27A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.lb-tw.t1{left:14%;top:18%}.lb-tw.t2{left:82%;top:24%}.lb-tw.t3{left:30%;top:46%}.lb-tw.t4{left:70%;top:52%}.lb-tw.t5{left:50%;top:10%}
+.lb.on .lb-tw{animation:lbtw 2.4s 1.4s ease-in-out infinite}.lb.on .lb-tw.t2{animation-delay:1.9s}.lb.on .lb-tw.t3{animation-delay:2.3s}.lb.on .lb-tw.t4{animation-delay:1.6s}.lb.on .lb-tw.t5{animation-delay:2.1s}
+.lb.on .lb-blk{animation:lbrise .7s var(--spring,cubic-bezier(.22,1.28,.36,1)) forwards}
+.lb.on .r3 .lb-blk{animation-delay:.05s}.lb.on .r2 .lb-blk{animation-delay:.3s}.lb.on .r1 .lb-blk{animation-delay:.55s}
+.lb.on .lb-shine{animation:lbshine 1.1s 1.3s ease-out 1 forwards}
+.lb.on .lb-who{animation:lbdrop .9s var(--spring,cubic-bezier(.22,1.28,.36,1)) forwards}
+.lb.on .r3 .lb-who{animation-delay:.55s}.lb.on .r2 .lb-who{animation-delay:.8s}.lb.on .r1 .lb-who{animation-delay:1.05s}
+.lb.on .lb-pip{animation:lbbob 2.8s 2s ease-in-out infinite}.lb.on .r2 .lb-pip{animation-delay:2.4s}.lb.on .r3 .lb-pip{animation-delay:2.8s}
+.lb .pip-crown{transform-box:fill-box;transform-origin:50% 100%}
+.lb.on .pip-crown{animation:lbcrown .7s 1.5s var(--spring,ease) backwards}
+.lb .pip-spark path,.lb .pip-heart,.lb .pip-star path:nth-child(n+3){transform-box:fill-box;transform-origin:center}
+.lb.on .pip-spark path{animation:lbtw 1.6s ease-in-out infinite}.lb.on .pip-spark path:nth-child(2){animation-delay:.5s}.lb.on .pip-spark path:nth-child(3){animation-delay:1s}
+.lb.on .pip-heart{animation:lbheart 1.4s ease-in-out infinite}
+.lb.on .pip-star path:nth-child(n+3){animation:lbtw 1.2s ease-in-out infinite}
+.lb-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:12px;line-height:1.4;color:var(--ink3,#777)}
+.lb-note .ms{flex:none;color:var(--p)}
+@keyframes lbrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes lbdrop{0%{opacity:0;transform:translateY(-170px) scale(.9)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes lbbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(-1.5deg)}}
+@keyframes lbcrown{from{opacity:0;transform:translateY(-40px) rotate(-24deg) scale(.4)}}
+@keyframes lbrays{to{opacity:1;transform:scale(1)}}
+@keyframes lbspin{to{transform:rotate(360deg) scale(1)}}
+@keyframes lbshine{from{left:-60%}to{left:140%}}
+@keyframes lbtw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(40deg)}}
+@keyframes lbheart{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (max-width:420px){.lb{height:380px}.lb-num{font-size:38px}.lb-name{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.lb *{animation:none!important}.lb .lb-blk{transform:none}.lb .lb-who{opacity:1;transform:none}.lb .lb-rays,.lb-tw{opacity:.5;transform:none}}
+.quiet .qacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quiet .qacts .qa:last-child:nth-child(3n+1){grid-column:1/-1}
+@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px}.quiet .qacts .qa:last-child:nth-child(3n+1){grid-column:auto}}
+
+/* lock screen: it lives on <body>, outside the app, so it carries its own colours (it used to be see-through) */
+#lockscr{--p:#6B4FE0;--bgx:light-dark(#FAFAF8,#0E0E10);--inkx:light-dark(#17151f,#f5f4fa);--mutex:light-dark(#6b6878,#a7a3b6);--keyx:light-dark(rgba(20,16,40,.06),rgba(255,255,255,.09));color-scheme:light dark;color:var(--inkx);font-family:'DM Sans',system-ui,sans-serif;
+  background:radial-gradient(110% 70% at 50% 0%,color-mix(in srgb,var(--p) 30%,var(--bgx)),var(--bgx) 72%)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#lockscr .muted{color:var(--mutex);min-height:20px;font-size:14px}#lockscr .neg{color:#E0553A;font-weight:600}
+#lockscr .lockin{gap:14px}
+#lockscr .dots{display:flex;gap:16px;margin:10px 0 6px}#lockscr .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--p);background:transparent;animation:none}
+#lockscr .dots i.on{background:var(--p);transform:scale(1.15)}#lockscr .dots.shake{animation:shk .4s}
+#lockscr .keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin:8px 0}
+#lockscr .keys button{width:76px;height:76px;border-radius:50%;border:0;background:var(--keyx);color:var(--inkx);font:600 28px/1 'DM Sans',system-ui,sans-serif;cursor:pointer;transition:transform .15s var(--spring,ease),background .15s;-webkit-tap-highlight-color:transparent}
+#lockscr .keys button:active{transform:scale(.9);background:color-mix(in srgb,var(--p) 28%,transparent)}
+#lockscr .keys button:disabled{opacity:.3;cursor:not-allowed}
+#lockscr .lnk{background:none;border:0;color:var(--mutex);font:500 14px 'DM Sans',system-ui,sans-serif;cursor:pointer;padding:8px}
+#lockscr .gbtn{font:600 15px/1 'DM Sans',system-ui,sans-serif;padding:12px 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--p) 40%,transparent);background:color-mix(in srgb,var(--p) 14%,transparent);color:var(--inkx);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+`;
+  document.head.appendChild(s);
+})();
+
+// Home: a Leaderboard tile after Badges
+{ const _h = home; home = function () { const h = _h.apply(this, arguments); if (typeof h !== 'string' || h.includes('data-w="board"')) return h;
+    return h.replace(/(<button class="qa" data-w="badges">[^]*?<\/button>)/, c => c + `<button class="qa" data-w="board">${ms('emoji_events', 18)} Leaderboard</button>`); }; }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-w=board]'); if (!t) return; e.preventDefault(); e.stopPropagation(); wowBoard(); }, true);
+
+// ---------------------------------------------------------------- passkey unlock (Face ID, Touch ID, Windows Hello, security keys)
+// The passkey's public key is kept in the lock settings. Unlocking asks the device to prove it's you, then we CHECK the
+// signature ourselves (challenge, type, origin and an ES256 signature), so a stray "yes" from the browser isn't enough.
+const wowB64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const wowUnB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const wowDer2Raw = d => { d = new Uint8Array(d); let i = 2; if (d[1] & 0x80) i += d[1] & 0x7f; const rd = () => { i++; let n = d[i++]; let v = d.slice(i, i + n); i += n; while (v.length > 32 && v[0] === 0) v = v.slice(1); const o = new Uint8Array(32); o.set(v, 32 - v.length); return o; }; const r = rd(), s = rd(); const out = new Uint8Array(64); out.set(r); out.set(s, 32); return out; };
+async function wowPasskeyAdd() {
+  if (!window.PublicKeyCredential || !navigator.credentials) { say('This browser can’t make passkeys.'); return false; }
+  try {
+    const cred = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'Owestar' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'owestar-device', displayName: 'Owestar on this device' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { userVerification: 'required', residentKey: 'preferred' }, timeout: 60000, attestation: 'none' } });
+    const spki = cred.response.getPublicKey && cred.response.getPublicKey(); if (!spki) throw new Error('no key');
+    S.settings.lock.pk = { id: wowB64(cred.rawId), key: wowB64(spki) }; save(); render(); say('Passkey added', null, { icon: 'fingerprint' }); return true;
+  } catch (e) { say('Passkey wasn’t added'); return false; }
+}
+async function wowPasskeyGet(pk) {
+  try {
+    if (!pk || !pk.id || !pk.key) return false;
+    const chal = crypto.getRandomValues(new Uint8Array(32));
+    const a = await navigator.credentials.get({ publicKey: { challenge: chal, allowCredentials: [{ type: 'public-key', id: wowUnB64(pk.id) }], userVerification: 'required', timeout: 60000 } });
+    if (!a) return false;
+    const cd = new Uint8Array(a.response.clientDataJSON), info = JSON.parse(new TextDecoder().decode(cd));
+    if (info.type !== 'webauthn.get' || info.challenge !== wowB64(chal) || info.origin !== location.origin) return false;
+    const ad = new Uint8Array(a.response.authenticatorData); if (!(ad[32] & 0x04)) return false;   // user-verified flag
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', cd)), data = new Uint8Array(ad.length + 32); data.set(ad); data.set(hash, ad.length);
+    const key = await crypto.subtle.importKey('spki', wowUnB64(pk.key), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, wowDer2Raw(a.response.signature), data);
+  } catch (e) { return false; }
+}
+{ const _l = lockSettings; lockSettings = function () { const h = _l.apply(this, arguments); const L = S.settings.lock; if (!L || h.includes('Erase this device')) return h;
+    const rows = `<div class="setrow"><div class="si" style="--c:#2F7BFF">${ms('fingerprint')}</div><div class="grow"><div class="st">Passkey</div><div class="sd">${L.pk ? 'On. Open Owestar with Face ID, Touch ID or Windows Hello. Your PIN still works.' : 'Open Owestar with Face ID, Touch ID or Windows Hello instead of typing your PIN.'}</div></div>${L.pk ? `<button class="gbtn sm danger" data-w="pkoff">Remove</button>` : `<button class="gbtn sm pro" data-w="pkadd">Add passkey</button>`}</div>
+      <div class="setrow"><div class="si" style="--c:#B4471B">${ms('shield_lock')}</div><div class="grow"><div class="st">Erase this device after 10 wrong PINs</div><div class="sd">After 5 wrong tries Owestar makes you wait (30 seconds, then longer). This also wipes the data on this device at 10. Your backup and sync stay safe.</div></div><button class="toggle" data-w="pkwipe" aria-pressed="${!!L.wipe}" aria-label="Erase after 10 wrong PINs"><i></i></button></div>`;
+    const i = h.lastIndexOf('</div>'); return h.slice(0, i) + rows + h.slice(i); }; }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-w=pkadd],[data-w=pkoff],[data-w=pkwipe]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const w = t.dataset.w, L = S.settings.lock; if (!L) return;
+  if (w === 'pkadd') wowPasskeyAdd(); else if (w === 'pkoff') { delete L.pk; save(); render(); say('Passkey removed'); } else { L.wipe = !L.wipe; save(); render(); say(L.wipe ? 'This device will erase after 10 wrong PINs' : 'Erase after wrong PINs is off'); } }, true);
+
+// ---------------------------------------------------------------- email a reminder (Brevo, through the Owestar server)
+{ const _rm = requestModal; requestModal = function () { const h = _rm.apply(this, arguments); if (typeof h !== 'string' || !modal || !sbcOn() || h.includes('rq-email')) return h;
+    const last = (S.mailTo || {})[String(modal.name).toLowerCase()] || '';
+    const box = `<div class="rq-mail" style="margin:12px 0 0"><label class="flabel" for="rq-email">Email a reminder</label><div class="row" style="gap:8px"><input class="field" id="rq-email" type="email" inputmode="email" autocomplete="off" placeholder="${esc(modal.name)}’s email" value="${esc(last)}"><button class="gbtn" data-w="rqmail">${ms('mail', 18)} Send</button></div><label class="faint" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="rq-later"> Remind them again in 24 hours</label></div>`;
+    const i = h.indexOf('<div class="mft">'); return i < 0 ? h : h.slice(0, i) + box + h.slice(i); }; }
+async function wowEmailRemind(m, to, later) {
+  const base = (typeof OWESTAR_SERVER !== 'undefined' && OWESTAR_SERVER) || S.settings.chatServer || ''; if (!/^https?:/.test(base)) throw new Error('Email reminders need the Owestar server.');
+  await SB.fresh();
+  const body = { to, toName: m.name, fromName: (S.me && S.me.name !== 'You' && S.me.name) || '', amount: m.amount, cur: m.cur, group: m.note };
+  const r = await fetch(base.replace(/\/+$/, '') + '/mail/remind', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + SB.ses.access }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok) throw new Error(j.error || 'The email didn’t go out.');
+  if (later) { await fetch(base.replace(/\/+$/, '') + '/mail/remind', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + SB.ses.access }, body: JSON.stringify({ ...body, sendAt: new Date(Date.now() + 24 * 36e5).toISOString() }) }).catch(() => { }); }
+  return j;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-w=rqmail]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const to = ((document.getElementById('rq-email') || {}).value || '').trim(), later = !!(document.getElementById('rq-later') || {}).checked;
+  if (!/^\S+@\S+\.\S+$/.test(to)) { say('Enter a valid email address.'); return; }
+  t.disabled = true; const m = modal;
+  wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
+
+// ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
+const WOW_VER = '1.6.5', WOW_NEW = [
+  ['emoji_events', 'The leaderboard', 'Owestar’s best users on an animated podium, with three very happy Pips.'],
+  ['forum', 'Chat that’s always there', 'Sign in to Owestar Cloud and messages arrive live, even on a bad connection.'],
+  ['shield_lock', 'Locked down properly', 'Passkey unlock, wait-after-wrong-PIN, two-step sign-in and sign out everywhere.'],
+  ['mail', 'Email a reminder', 'Ask a friend for money by email, and nudge them again 24 hours later.'],
+];
+const wowStats = () => { let ex = 0, pay = 0; S.groups.forEach(g => g.expenses.forEach(e => e.settle ? pay++ : ex++)); return { ex, pay, groups: S.groups.length, friends: (S.friends || []).length }; };
+function wowNewBody() {
+  return `${wowHead('auto_awesome', 'New in Owestar ' + WOW_VER)}<div class="mbd"><div class="wn-list">${WOW_NEW.map(([i, t, d]) => `<div class="wn-row"><span class="wn-ic">${ms(i, 20)}</span><div><b>${esc(t)}</b><div class="faint">${esc(d)}</div></div></div>`).join('')}</div>
+    <div class="mft"><span class="grow"></span><button class="gbtn pro" data-w="newok">Nice</button></div></div>`;
+}
+function wowAskBody(why) {
+  const s = wowStats(), line = s.ex ? `You’ve logged <b>${s.ex}</b> expense${s.ex === 1 ? '' : 's'} across <b>${s.groups}</b> group${s.groups === 1 ? '' : 's'} on Owestar.` : 'Thanks for trying Owestar.';
+  const g = S.groups.find(x => x.expenses.length) || null;
+  return `${wowHead('favorite', why === 'square' ? 'You’re square!' : 'Enjoying Owestar?')}<div class="mbd" style="text-align:center"><div class="wn-pip">${pipFeel(96, 'glee')}</div>
+    <div style="margin:6px 0 4px;font-size:15px">${line}</div><div class="faint" style="margin-bottom:12px">Owestar is built by a very small team. The best thing you can do is tell one friend who splits bills with you.</div>
+    <div class="col" style="gap:8px"><button class="gbtn pro" data-w="askshare">${ms('ios_share', 18)} Tell a friend</button>${g ? `<button class="gbtn" data-w="askrecap" data-id="${g.id}">${ms('image', 18)} Share ${esc(g.name)} recap</button>` : ''}<button class="gbtn" data-w="askidea">${ms('bolt', 18)} Send an idea or bug</button><button class="lnk faint" data-w="askno">Not now</button></div></div>`;
+}
+function wowAsk(why) { S.asked = Date.now(); save(); wowOpen(() => wowModal('Tell a friend', wowAskBody(why), 420)); }
+function wowMaybeNew() {
+  if (!S.welcomed || !wowLive() || (navigator.webdriver && !window.__WHATSNEW) || modal || S.settings.lock && typeof LOCKED !== 'undefined' && LOCKED) return;
+  if (S.seenVer !== WOW_VER) { const first = !S.seenVer; S.seenVer = WOW_VER; save(); if (!first) { wowOpen(() => wowModal("What's new", wowNewBody(), 440)); S.askAfterNew = true; } }
+}
+setTimeout(wowMaybeNew, 2600);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-w=newok],[data-w=askshare],[data-w=askrecap],[data-w=askidea],[data-w=askno]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const w = t.dataset.w;
+  if (w === 'newok') { modal = null; render(); const s = wowStats(); if (S.askAfterNew && s.ex >= 3 && Date.now() - (S.asked || 0) > 45 * 864e5) setTimeout(() => wowAsk('new'), 500); S.askAfterNew = false; }
+  else if (w === 'askshare') { modal = null; render(); const url = (typeof OWESTAR_SITE !== 'undefined' ? OWESTAR_SITE : OWESTAR_HOME) + '/', text = 'Split bills, rent and trips with me on Owestar. Everyone square, every time.'; if (navigator.share) navigator.share({ title: 'Owestar', text, url }).catch(() => { }); else { try { navigator.clipboard.writeText(text + ' ' + url); say('Link copied'); } catch (x) { say(url); } } }
+  else if (w === 'askrecap') { modal = null; render(); wowRecap(t.dataset.id); }
+  else if (w === 'askidea') { modal = null; SB.on() ? sbClick({ dataset: { k: 'ideas' } }) : (location.href = 'mailto:' + ((typeof OWESTAR_EMAIL !== 'undefined' && OWESTAR_EMAIL) || 'hello@owestar.app') + '?subject=Owestar%20idea'); }
+  else { modal = null; render(); } }, true);
+// the best moment to ask is right after you finish something: when a group lands on square (not more than every 45 days, and not in the demo)
+{ const _sq = squareMoment; squareMoment = function () { const r = _sq.apply(this, arguments); try { const s = wowStats(); if (wowLive() && !(navigator.webdriver && !window.__WHATSNEW) && s.ex >= 3 && Date.now() - (S.asked || 0) > 45 * 864e5) setTimeout(() => { if (!modal) wowAsk('square'); }, 4200); } catch (e) { } return r; }; }
+(function () { const s = document.createElement('style'); s.id = 'wow2b-css'; s.textContent = `
+.wn-list{display:grid;gap:14px;margin:4px 0 8px}.wn-row{display:flex;gap:12px;align-items:flex-start}.wn-row b{display:block;margin-bottom:2px}
+.wn-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--p,#5E43C8) 14%,transparent);color:var(--p,#5E43C8)}
+.wn-pip{display:flex;justify-content:center;animation:lbbob 2.8s ease-in-out infinite}.col{display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){.wn-pip{animation:none}}`; document.head.appendChild(s); })();
+
+</script><script>
+/* sbchat.js — Owestar chat over Supabase (Realtime + REST), loaded after supabase.js and chat.js.
+   chat.js talks to its server through a WebSocket-shaped object. For a chat whose server is "sbchat://cloud" we hand it
+   SBSocket instead: same messages in, same messages out, so every chat feature (reactions, replies, reads, typing,
+   photos, voice, polls, disappearing messages) works unchanged.
+
+   - Sign-in is required (Supabase JWT). Row Level Security lets you read and write only rooms you joined.
+   - Messages are encrypted on the device by chat.js. Supabase only stores ciphertext.
+   - Live updates come from Supabase Realtime (Phoenix channel over WebSocket). If the socket can't open or drops,
+     we poll the table every 3 s, so messages keep flowing and the person never sees a difference.
+   - Typing, read receipts and who's online ride on Realtime broadcast + presence (nothing stored). */
+const SBCHAT = 'sbchat://cloud';
+const NativeWS = window.WebSocket;
+const sbcOn = () => typeof SB !== 'undefined' && SB.on() && !!SB.user();
+const sbcWsUrl = () => OWESTAR_SUPABASE.url.replace(/^http/, 'ws').replace(/\/+$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(OWESTAR_SUPABASE.anon) + '&vsn=1.0.0';
+let sbcAsked = 0;
+
+class SBSocket {
+  constructor(url) {
+    this.url = url; this.readyState = 0; this.room = ((url.match(/\/r\/([0-9a-f]{32})\//) || [])[1]) || '';
+    this.onopen = this.onmessage = this.onclose = this.onerror = null;
+    this.last = 0; this.seen = new Set(); this.online = {}; this.rt = null; this.rtOK = false; this.retry = 0; this.ref = 0; this.dead = false; this.tokenSent = '';
+    setTimeout(() => this._start(), 0);
+  }
+  _emit(m) { if (this.dead || !this.onmessage) return; try { this.onmessage({ data: JSON.stringify(m) }); } catch (e) { } }
+  _close(code) { if (this.dead) return; this.dead = true; this.readyState = 3; clearInterval(this.beat); clearInterval(this.poll); clearTimeout(this.rtTimer); try { this.rt && this.rt.close(); } catch (e) { } if (this.onclose) this.onclose({ code }); }
+  close() { this._close(1000); }
+  async _start() {
+    if (!sbcOn()) { if (Date.now() - sbcAsked > 60000) { sbcAsked = Date.now(); try { say('Sign in to use Owestar Cloud chat', null, { icon: 'cloud' }); } catch (e) { } } return this._close(4401); }
+    try {
+      await SB.req('/rest/v1/rpc/join_room', { method: 'POST', body: { p_room: this.room, p_dev: S.devId } });
+    } catch (e) { return this._close(e.status === 401 || e.status === 403 ? 4401 : 1011); }
+    if (this.dead) return;
+    this.readyState = 1; if (this.onopen) this.onopen({});
+    this._realtime(); this.poll = setInterval(() => { if (!this.rtOK && this.readyState === 1) this._hist(this.last, true); }, 3000);
+  }
+  send(data) {
+    let m; try { m = JSON.parse(data); } catch (e) { return; }
+    if (this.readyState !== 1) throw new Error('not open');
+    if (m.t === 'hello') { this.last = Math.max(0, m.since || 0); this._hist(this.last); }
+    else if (m.t === 'more') this._hist(Math.max(this.last, m.since || 0));
+    else if (m.t === 'msg') this._post(m);
+    else if (m.t === 'ping') this._emit({ t: 'pong' });
+    else if (m.t === 'typing') this._bc('typing', { dev: S.devId });
+    else if (m.t === 'read') this._bc('read', { dev: S.devId, ids: m.ids || [], ts: Date.now() });
+    else if (m.t === 'del') this._del(m.id);
+  }
+  async _hist(since, quiet) {
+    try {
+      const rows = await SB.req(`/rest/v1/chat_messages?room=eq.${this.room}&ts=gt.${since}&order=ts.asc&limit=200&select=id,ts,dev,iv,c,exp`);
+      const fresh = (rows || []).filter(r => !this.seen.has(r.id) || !quiet);
+      (rows || []).forEach(r => { this.seen.add(r.id); this.last = Math.max(this.last, r.ts); });
+      if (quiet) fresh.forEach(r => this._emit({ t: 'msg', ...r }));
+      else this._emit({ t: 'hist', msgs: rows || [], reads: [], online: Object.keys(this.online), more: (rows || []).length >= 200 });
+    } catch (e) { if (e.status === 401) this._close(4401); }
+  }
+  async _post(m) {
+    const row = { id: m.id, room: this.room, dev: S.devId, iv: m.iv, c: m.c, exp: m.ttl ? Date.now() + Math.min(+m.ttl, 30 * 864e5) : null };
+    try {
+      const r = await SB.req('/rest/v1/chat_messages', { method: 'POST', body: row, prefer: 'return=representation' });
+      const x = Array.isArray(r) ? r[0] : r; if (x) { this.seen.add(x.id); this.last = Math.max(this.last, x.ts); this._emit({ t: 'msg', id: x.id, ts: x.ts, dev: x.dev, iv: x.iv, c: x.c, exp: x.exp }); }
+    } catch (e) {
+      if (e.status === 409) { this._hist(Math.max(0, this.last - 5000), true); return; }                         // it already went through; fetch it back
+      if (/slow/i.test(e.message || '') || e.status === 429) { this._emit({ t: 'err', e: 'slow', id: m.id }); return; }
+      if (e.status === 401) this._close(4401);
+    }
+  }
+  async _del(id) { try { await SB.req(`/rest/v1/chat_messages?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); this._emit({ t: 'del', id, dev: S.devId }); } catch (e) { } }
+  // ---- realtime ----
+  _realtime() {
+    if (this.dead) return;
+    let ws; try { ws = new NativeWS(sbcWsUrl()); } catch (e) { return this._rtFail(); }
+    this.rt = ws; clearTimeout(this.rtTimer); this.rtTimer = setTimeout(() => { if (!this.rtOK) { try { ws.close(); } catch (e) { } } }, 8000);   // never joined: use polling
+    ws.onopen = () => this._join();
+    ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } this._rtMsg(m); };
+    ws.onclose = () => { if (this.rt === ws) this._rtFail(); };
+    ws.onerror = () => { };
+  }
+  _rtSend(topic, event, payload) { try { if (this.rt && this.rt.readyState === 1) this.rt.send(JSON.stringify({ topic, event, payload, ref: String(++this.ref) })); } catch (e) { } }
+  _join() {
+    this.topic = 'realtime:owestar-' + this.room; this.tokenSent = (SB.ses && SB.ses.access) || '';
+    this._rtSend(this.topic, 'phx_join', { config: { broadcast: { self: false, ack: false }, presence: { key: S.devId }, postgres_changes: [{ event: '*', schema: 'public', table: 'chat_messages', filter: 'room=eq.' + this.room }], private: false }, access_token: this.tokenSent });
+    clearInterval(this.beat);
+    this.beat = setInterval(async () => {
+      this._rtSend('phoenix', 'heartbeat', {});
+      try { await SB.fresh(); const t = SB.ses && SB.ses.access; if (t && t !== this.tokenSent) { this.tokenSent = t; this._rtSend(this.topic, 'access_token', { access_token: t }); } } catch (e) { }
+    }, 25000);
+  }
+  _rtMsg(m) {
+    if (m.event === 'phx_reply' && m.topic === this.topic) {
+      if (m.payload && m.payload.status === 'ok' && !this.rtOK) { this.rtOK = true; this.retry = 0; clearTimeout(this.rtTimer); this._rtSend(this.topic, 'presence', { type: 'presence', event: 'track', payload: { dev: S.devId } }); this._hist(Math.max(0, this.last - 2000), true); }
+      else if (m.payload && m.payload.status === 'error') { try { this.rt.close(); } catch (e) { } }
+    } else if (m.event === 'postgres_changes') {
+      const d = (m.payload && m.payload.data) || {};
+      if (d.type === 'INSERT' && d.record) { const r = d.record; if (this.seen.has(r.id)) return; this.seen.add(r.id); this.last = Math.max(this.last, r.ts); this._emit({ t: 'msg', id: r.id, ts: r.ts, dev: r.dev, iv: r.iv, c: r.c, exp: r.exp }); }
+      else if (d.type === 'DELETE' && d.old_record) this._emit({ t: 'del', id: d.old_record.id, dev: d.old_record.dev });
+    } else if (m.event === 'broadcast') {
+      const b = m.payload || {}, p = b.payload || {};
+      if (b.event === 'typing' && p.dev !== S.devId) this._emit({ t: 'typing', dev: p.dev });
+      else if (b.event === 'read' && p.dev !== S.devId) this._emit({ t: 'read', dev: p.dev, ids: p.ids || [], ts: p.ts || Date.now() });
+    } else if (m.event === 'presence_state') { this.online = {}; Object.keys(m.payload || {}).forEach(k => { this.online[k] = 1; }); this._emit({ t: 'online', online: Object.keys(this.online) }); }
+    else if (m.event === 'presence_diff') { const p = m.payload || {}; Object.keys(p.joins || {}).forEach(k => { this.online[k] = 1; }); Object.keys(p.leaves || {}).forEach(k => { delete this.online[k]; }); this._emit({ t: 'online', online: Object.keys(this.online) }); }
+  }
+  _bc(event, payload) { if (this.rtOK) this._rtSend(this.topic, 'broadcast', { type: 'broadcast', event, payload }); }
+  _rtFail() {
+    this.rtOK = false; clearInterval(this.beat); if (this.dead) return;
+    const wait = Math.min(30000, 1500 * 2 ** this.retry++) * (0.6 + Math.random() * 0.8);
+    clearTimeout(this.rtRetry); this.rtRetry = setTimeout(() => this._realtime(), wait);
+  }
+}
+window.WebSocket = new Proxy(NativeWS, { construct(T, args) { return /^sbchat:/.test(String(args[0])) ? new SBSocket(String(args[0])) : new T(...args); } });
+
+// New chats use Owestar Cloud when it is set up and you are signed in (people can still choose the classic server in Settings).
+{ const _n = newChat; newChat = function (o) { o = o || {}; if (!o.server && sbcOn() && S.settings.chatBackend !== 'classic') o.server = SBCHAT; return _n.call(this, o); }; }
+// Signing in later wakes any cloud chats that were waiting for a session.
+{ const _t = SB.take.bind(SB); SB.take = function (j) { const r = _t(j); if (r) setTimeout(() => { try { S.chats.filter(c => c.server === SBCHAT).forEach(c => { const cur = CONN[c.id]; if (cur) { cur.retry = 0; } connect(c); }); } catch (e) { } }, 300); return r; }; }
 
 </script><script>
 /* Start-up: connect chats, draw the app, then offer notifications. */

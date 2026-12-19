@@ -67,29 +67,46 @@ async function pinHash(pin, salt) {
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations: 150000 }, k, 256);
   return b64(new Uint8Array(bits));
 }
+let waitFlag = false;
 let LOCKED = false, lastActive = Date.now(), lockTries = 0;
+// wrong PINs are counted on the device (survives reloads): 5 free tries, then 30 s, 1 min, 5 min, 15 min, 1 hour
+const LF = 'owestar.lockfail';
+const lfGet = () => { try { return JSON.parse(localStorage.getItem(LF) || '{}'); } catch (e) { return {}; } };
+const lfSet = o => { try { localStorage.setItem(LF, JSON.stringify(o)); } catch (e) { } };
+const lfDelay = n => n < 5 ? 0 : [30, 60, 300, 900, 3600][Math.min(n - 5, 4)] * 1000;
+const lfLeft = () => Math.max(0, (lfGet().until || 0) - Date.now());
+const lfFmt = ms => { const s = Math.ceil(ms / 1000); return s >= 60 ? Math.ceil(s / 60) + ' min' : s + ' s'; };
+function lockWipe() { try { Object.keys(localStorage).filter(k => k.startsWith('owestar')).forEach(k => localStorage.removeItem(k)); } catch (e) { } try { indexedDB.databases && indexedDB.databases().then(d => d.forEach(x => indexedDB.deleteDatabase(x.name))); } catch (e) { } setTimeout(() => location.reload(), 150); }
 function lockNow() {
   const L = S.settings.lock; if (!L || LOCKED) return;
   LOCKED = true; let pin = '';
   const el = document.createElement('div'); el.id = 'lockscr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Owestar is locked');
-  const draw = (err) => { el.innerHTML = `<div class="lockin">${LOGO(64)}<div class="lockt">${wordmark(30)}</div><div class="muted">${err ? '<span class="neg">Wrong PIN. Try again.</span>' : 'Enter your PIN to open'}</div>
+  const draw = (err) => { waitFlag = !!lfLeft(); el.innerHTML = `<div class="lockin">${LOGO(64)}<div class="lockt">${wordmark(30)}</div><div class="muted">${lfLeft() ? `<span class="neg">Too many wrong tries. Try again in ${lfFmt(lfLeft())}.</span>` : err ? `<span class="neg">Wrong PIN.${L.wipe ? ' ' + Math.max(0, 10 - (lfGet().n || 0)) + ' tries left before this device is erased.' : ''}</span>` : 'Enter your PIN to open'}</div>
     <div class="dots ${err ? 'shake' : ''}">${[0, 1, 2, 3, 4, 5].slice(0, Math.max(4, L.len || 4)).map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" ${lfLeft() ? 'disabled' : ''}>${k}</button>`).join('')}</div>
+    ${L.pk ? `<button class="gbtn" data-k="passkey" style="margin-top:10px">${ms('fingerprint', 18)} Use passkey</button>` : ''}
     <button class="lnk faint" data-k="forgot">Forgot your PIN?</button></div>`; };
   const tryIt = async () => {
+    if (lfLeft()) { pin = ''; draw(); return; }
     const h = await pinHash(pin, L.salt);
-    if (h === L.hash) { LOCKED = false; lockTries = 0; el.classList.add('out'); setTimeout(() => el.remove(), 260); lastActive = Date.now(); document.removeEventListener('keydown', key, true); return; }
+    if (h === L.hash) { try { localStorage.removeItem(LF); } catch (x) { } unlockOK(); return; }
+    const lf = lfGet(); lf.n = (lf.n || 0) + 1; lf.until = Date.now() + lfDelay(lf.n); lfSet(lf);
+    if (L.wipe && lf.n >= 10) { lockWipe(); return; }
     lockTries++; pin = ''; draw(true); if (typeof haptic === 'function') haptic('error');
   };
+  const unlockOK = () => { LOCKED = false; lockTries = 0; clearInterval(tick); el.classList.add('out'); setTimeout(() => el.remove(), 260); lastActive = Date.now(); document.removeEventListener('keydown', key, true); };
+  const tick = setInterval(() => { if (!LOCKED) return clearInterval(tick); if (lfLeft() || waitFlag) { pin = ''; draw(); } }, 1000);
   const press = k => {
     if (k === 'forgot') { draw(); el.querySelector('.muted').innerHTML = 'Your PIN only lives on this device. If you’ve forgotten it, sign in again with an account key from another device (Settings › Account there), or erase this device’s data from the sign-in screen.'; return; }
+    if (k === 'passkey') { if (typeof wowPasskeyGet === 'function') wowPasskeyGet(L.pk).then(ok => { if (ok) { try { localStorage.removeItem(LF); } catch (x) { } unlockOK(); } else { el.querySelector('.muted').innerHTML = '<span class="neg">Passkey didn’t match. Use your PIN.</span>'; } }); return; }
+    if (lfLeft()) return;
     if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 6) pin += k;
     draw(); if (pin.length === (L.len || 4)) setTimeout(tryIt, 60);
   };
-  const key = ev => { if (!LOCKED) return; ev.stopPropagation(); ev.preventDefault(); if (/^\d$/.test(ev.key)) press(ev.key); else if (ev.key === 'Backspace') press('⌫'); };
+  const key = ev => { if (!LOCKED) return; ev.stopPropagation(); ev.preventDefault(); if (lfLeft()) return; if (/^\d$/.test(ev.key)) press(ev.key); else if (ev.key === 'Backspace') press('⌫'); };
   el.addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (b) press(b.dataset.k); });
   document.addEventListener('keydown', key, true);
-  draw(); document.body.appendChild(el);
+  draw(); document.body.appendChild(el); if (L.pk && typeof wowPasskeyGet === 'function') setTimeout(() => { if (LOCKED) press('passkey'); }, 350);
   // Macs with Touch ID: unlock with a fingerprint, the PIN still works.
   if (DESK && DESK.touchIdCan) DESK.touchIdCan().then(can => { if (!can || !LOCKED) return;
     const tid = async () => { if (await DESK.touchId()) { LOCKED = false; lockTries = 0; el.classList.add('out'); setTimeout(() => el.remove(), 260); lastActive = Date.now(); document.removeEventListener('keydown', key, true); } };

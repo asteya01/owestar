@@ -44,3 +44,10 @@ be deleted, `app_secrets` is unreadable). To run it on any Postgres 15+: load `t
 
 Add a short section to `privacy.html` saying: if you sign in to the cloud account, your email and an encrypted backup are stored with
 Supabase; if you switch on error reports, anonymous crash details are stored for 90 days. Have a lawyer read it.
+
+## Cloud chat (v1.6.5)
+1. `bash supabase/setup.sh` applies `migrations/0002_chat.sql` too (or paste it in the SQL editor).
+2. Dashboard > Database > Replication: make sure `chat_messages` is in the `supabase_realtime` publication (the migration adds it).
+3. Dashboard > Authentication > Multi-factor: turn on TOTP.
+4. Put the PUBLIC URL and anon key in the app with `python3 desk/tools/set_supabase.py`.
+Messages are stored as ciphertext only; only room members can read them.

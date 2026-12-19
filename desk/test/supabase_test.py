@@ -40,7 +40,7 @@ with sync_playwright() as p:
     try: pg.click('[data-a=startempty]', timeout=2000)
     except Exception: pass
     pg.evaluate("S.settings.notify=S.settings.notify||{};S.settings.notify.asked=true;modal=null;go({v:'settings'})"); pg.wait_for_timeout(500)
-    check('settings shows Cloud and feedback', 'Cloud and feedback' in pg.inner_text('body'))
+    check('settings shows Cloud and feedback', 'Cloud and feedback' in pg.evaluate('document.body.textContent'))
     pg.screenshot(path='/tmp/t/sb_settings.png', full_page=True)
     # sign in
     pg.click('[data-a=sb][data-k=in]'); pg.fill('#sb-email', 'me@example.com'); pg.click('[data-k=send]'); pg.wait_for_selector('#sb-code', timeout=3000)
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     check('signed in (session stored)', pg.evaluate("SB.user() && SB.user().email") == 'me@example.com')
     check('session is NOT in the synced app data', 'access' not in pg.evaluate("localStorage.getItem('owestar.app.v1')||''"))
     pg.evaluate("go({v:'settings'})"); pg.wait_for_timeout(300)
-    check('settings shows the email', 'me@example.com' in pg.inner_text('body'))
+    check('settings shows the email', 'me@example.com' in pg.evaluate('document.body.textContent'))
     # ideas
     pg.click('[data-k=ideas]'); pg.wait_for_selector('text=Widget', timeout=3000)
     pg.fill('#sb-title', 'Dark chart colours'); pg.fill('#sb-body', 'please'); pg.click('[data-k=post]'); pg.wait_for_timeout(800)

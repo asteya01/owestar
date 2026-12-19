@@ -1,5 +1,6 @@
 import { handlePro, Ledger } from './pro.js';
 import { handleAuth, Ids, providers } from './auth.js';
+import { handleMail } from './mail.js';
 export { Ledger, Ids };
 // Owestar chat relay. Each chat is one Durable Object ("room"). Messages arrive already encrypted by
 // the apps (AES-GCM, key never leaves the devices), so this server only stores and forwards ciphertext.
@@ -23,6 +24,7 @@ export default {
     // Owestar Pro: checkout, Stripe webhooks, entitlement status, license keys.
     if (url.pathname.startsWith('/pro/')) return handlePro(req, env, url);
     if (url.pathname.startsWith('/auth/')) return handleAuth(req, env, url);
+    if (url.pathname.startsWith('/mail/')) return handleMail(req, env, url);
     let m = url.pathname.match(/^\/r\/([a-f0-9]{32})\/ws$/);
     if (m) {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });

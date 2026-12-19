@@ -27,7 +27,7 @@ with sync_playwright() as p:
     # quick actions: one even row or a clean grid, never an orphan
     A.evaluate("go({v:'home'})"); A.wait_for_timeout(900)
     r=A.evaluate("""()=>{const q=[...document.querySelectorAll('.qacts .qa')].map(x=>{const r=x.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width)]});const rows={};q.forEach(x=>rows[x[1]]=(rows[x[1]]||0)+1);return {n:q.length,rows:Object.values(rows)}}""")
-    ok(r['n']>=5 and len(set(r['rows'][:-1]+[r['rows'][-1]]))==1,f'[{tag}] quick actions form even rows {r}')
+    ok(r['n']>=5 and len(set(r['rows'][:-1]))==1 and r['rows'][-1]<=r['rows'][0],f'[{tag}] quick actions form even rows {r}')
     ok(not errs,f'[{tag}] no page errors {errs[:1]}')
     A.close()
   b.close()

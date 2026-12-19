@@ -10,8 +10,8 @@ async def main():
     A=await b.new_page(viewport={'width':1280,'height':860}); errs=[]; A.on('pageerror',lambda e:errs.append(str(e)))
     await A.goto('http://localhost:8765/index.html'); await A.evaluate("localStorage.clear()"); await A.reload()
     await A.click('[data-a=startempty]'); await A.evaluate("S.settings.notify.asked=true;save();modal=null;render()")
-    ok(await A.evaluate("APP_VERSION")=='1.6.4','the web app reports the current version, 1.6.2')
-    await A.evaluate("NET.meta={latest:'1.6.4',min:'1.0.0',status:'ok'};NET.dismissed={};render()")
+    ok(await A.evaluate("APP_VERSION")=='1.6.5','the web app reports the current version, 1.6.2')
+    await A.evaluate("NET.meta={latest:'1.6.5',min:'1.0.0',status:'ok'};NET.dismissed={};render()")
     ok(await A.evaluate("updateState()")is None and await A.locator('.hbanner').count()==0,'no "update available" banner on the web app when it is current')
     # one-tap install with a browser prompt available
     await A.evaluate("""window.__prompted=0;const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__prompted++;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e)""")

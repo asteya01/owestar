@@ -78,3 +78,21 @@ users can request deletion (Settings > Delete my account and data), and the priv
 
 **Already in the app and required by the stores:** delete my account and data, Sign in with Apple next to Google, restore purchases, privacy cover, Pin/Face ID app lock, offline use, and
 share/help links.
+
+
+## App Store search (ASO) — the keyword-first method
+From the "build and ship fast" interviews: people search for the *problem*, so start from keywords, not the name. 75% of downloads begin with a search.
+Re-check these with an ASO tool (Astro, AppFigures, Apple Search Ads) before every release: you want keywords with real popularity and low difficulty,
+where the top apps have few ratings or an old release date. Never put another company's trademark in your keywords (Apple rejects it).
+
+| Field | Limit | Text | Length |
+|---|---|---|---|
+| Name | 30 | Owestar: Split Bills & Trips | 28 |
+| Subtitle | 30 | Group expenses, settle up fast | 30 |
+| Keywords | 100 | roommates,rent,iou,shared,receipt,scanner,splitter,calculator,vacation,debt,tracker,dinner,owe,money | 100 |
+
+Rules: don't repeat a word that is already in the name or subtitle; commas only, no spaces; singular words cover plurals.
+Description: write it naturally and readable, with the keywords in it (Apple weighs it lightly; people read it).
+Screenshots: first three carry the whole pitch. Show (1) one tap settle-up, (2) the Leaderboard and Pip, (3) scan a bill. Look at the top three competitors' screenshots only to see which *values* they lead with, then use Owestar's own look.
+Review prompt: only after a success (the "Tell a friend" card appears after a group lands on square, at most every 45 days). Never when something just failed.
+Update often: a listing whose last update was 30 days ago looks dead. Ship small updates and keep "What's new" honest.
