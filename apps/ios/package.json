@@ -9,7 +9,7 @@
     "build": "eas build --platform ios --profile production",
     "submit": "eas submit --platform ios",
     "export": "expo export --platform ios",
-    "web": "expo start --web"
+    "web": "expo start --web --clear"
   },
   "dependencies": {
     "@expo/metro-runtime": "^58.0.19",
