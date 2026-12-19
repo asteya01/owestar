@@ -1,7 +1,7 @@
 {
   "name": "owestar-workspace",
   "private": true,
-  "version": "1.6.7",
+  "version": "1.6.8",
   "description": "Owestar: desktop (desk/), iPhone (apps/ios) and Android (apps/android), sharing packages/core and packages/mobile.",
   "workspaces": [
     "packages/*",

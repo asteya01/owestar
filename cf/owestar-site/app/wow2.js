@@ -195,7 +195,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
 
 // ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
-const WOW_VER = '1.6.7', WOW_NEW = [
+const WOW_VER = '1.6.8', WOW_NEW = [
   ['palette', 'Colours that change everything', 'Pick an accent and the whole app takes on its colour, not just the buttons.'],
   ['auto_awesome', 'Liquid glass, redone', 'Clear, neutral glass on the tab bar and toasts, with a light that follows your finger.'],
   ['workspace_premium', 'Perks for Pro and Max', 'Any colour, spending forecast, private mode, Pip’s wardrobe and smart rules.'],
@@ -240,21 +240,36 @@ function wowDockSteps() {
   const ua = navigator.userAgent, lin = /linux/i.test(ua) && !/android/i.test(ua), mac = /mac/i.test(ua) && !/iphone|ipad/i.test(ua), win = /windows/i.test(ua);
   const ins = (typeof standalone !== 'undefined' && standalone);
   const first = ins ? [] : [typeof INSTALL !== 'undefined' && INSTALL ? 'Tap <b>Install Owestar</b> below. It opens in its own window.' : 'Install Owestar first: use the <b>install icon</b> in the address bar (Chrome or Edge), then open the app window.'];
-  if (lin) return first.concat(['With Owestar open in its own window, <b>right-click its icon in the dock</b>.', 'Choose <b>Add to Favorites</b> (GNOME) or <b>Pin to Dock</b>. It now opens in one click.', 'Prefer a launcher file? Download it below, open it once, then pin it the same way.']);
+  if (lin) return first.concat(['Tap <b>Pin it for me</b> below. It saves a small file called <b>owestar-pin.sh</b>.', 'Open a terminal and run <code>sh ~/Downloads/owestar-pin.sh</code>. It adds Owestar to your apps and pins it to the dock. Nothing is installed except a launcher and an icon.', 'Prefer to do it by hand? Open Owestar in its own window, right-click its icon, and choose <b>Add to Favorites</b> or <b>Pin to Dock</b>.']);
   if (mac) return first.concat(['Right-click the Owestar icon in the Dock.', 'Choose <b>Options</b>, then <b>Keep in Dock</b>.', 'Safari: <b>File, Add to Dock</b> does both steps at once.']);
   if (win) return first.concat(['Right-click the Owestar icon in the taskbar.', 'Choose <b>Pin to taskbar</b>.']);
   return first.concat(['Open Owestar in its own window, then pin its icon from your dock or taskbar.']);
 }
 function wowDockOpen() {
   const lin = /linux/i.test(navigator.userAgent) && !/android/i.test(navigator.userAgent);
-  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Pin to dock" style="max-width:440px"><div class="mhd">${ms('push_pin', 20)}<b class="grow">Pin Owestar to your dock</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><ol style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px;line-height:1.45">${wowDockSteps().map(x => `<li>${x}</li>`).join('')}</ol>${typeof INSTALL !== 'undefined' && INSTALL ? `<button class="gbtn pro" data-a="hinstall" style="width:100%;justify-content:center;margin-bottom:8px">Install Owestar</button>` : ''}${lin ? `<button class="gbtn" data-w="dockfile" style="width:100%;justify-content:center">Download launcher file</button>` : ''}</div></div></div>` };
+  modal = { kind: 'html', html: () => `<div class="modal" data-a="closemodal"><div class="mpanel" role="dialog" aria-label="Pin to dock" style="max-width:440px"><div class="mhd">${ms('push_pin', 20)}<b class="grow">Pin Owestar to your dock</b><button class="icon" data-a="closemodal" aria-label="Close">${ms('close', 18)}</button></div><div class="mbd"><ol style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px;line-height:1.45">${wowDockSteps().map(x => `<li>${x}</li>`).join('')}</ol>${typeof INSTALL !== 'undefined' && INSTALL ? `<button class="gbtn pro" data-a="hinstall" style="width:100%;justify-content:center;margin-bottom:8px">Install Owestar</button>` : ''}${lin ? `<button class="gbtn" data-w="dockfile" style="width:100%;justify-content:center">Pin it for me (download script)</button>` : ''}</div></div></div>` };
   render();
 }
+function wowDockScript() {
+  const o = location.origin, u = o + '/app/', L = [
+    '#!/bin/sh', '# Owestar: puts the app in your applications list and pins it to the GNOME dock.', 'U="' + u + '"', 'A="$HOME/.local/share/applications"', 'I="$HOME/.local/share/icons"',
+    'mkdir -p "$A" "$I"', 'curl -fsSL "' + o + '/app/icon-512.png" -o "$I/owestar-web.png" || true',
+    'B=""; for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge brave-browser; do if command -v $b >/dev/null 2>&1; then B=$b; break; fi; done',
+    'if [ -z "$B" ]; then echo "Please install Google Chrome or Chromium first."; exit 1; fi',
+    'cat > "$A/owestar-web.desktop" <<EOF', '[Desktop Entry]', 'Type=Application', 'Name=Owestar', 'Comment=Everyone square, every time.', 'Exec=$B --class=owestar-web --app=$U', 'Icon=$I/owestar-web.png',
+    'Terminal=false', 'Categories=Office;Finance;', 'StartupWMClass=owestar-web', 'Actions=quick;scan;settle;', '',
+    '[Desktop Action quick]', 'Name=Quick add', 'Exec=$B --class=owestar-web --app=$U#quickadd', '',
+    '[Desktop Action scan]', 'Name=Scan a receipt', 'Exec=$B --class=owestar-web --app=$U#scan', '',
+    '[Desktop Action settle]', 'Name=Settle up', 'Exec=$B --class=owestar-web --app=$U#settle', 'EOF',
+    'update-desktop-database "$A" 2>/dev/null || true',
+    'if command -v gsettings >/dev/null 2>&1; then',
+    '  python3 -c "import subprocess,ast;g=subprocess.check_output([\'gsettings\',\'get\',\'org.gnome.shell\',\'favorite-apps\'],text=True).strip();l=ast.literal_eval(g[g.index(\'[\'):]);x=\'owestar-web.desktop\';l+=[x] if x not in l else [];subprocess.call([\'gsettings\',\'set\',\'org.gnome.shell\',\'favorite-apps\',str(l)])" && echo "Owestar is pinned to your dock."',
+    'fi', 'echo "Done. Open Owestar from your dock or the Activities search."', ''];
+  return L.join('\n');
+}
 function wowDockFile() {
-  const url = location.origin + '/app/';
-  const txt = '[Desktop Entry]\nType=Application\nName=Owestar\nComment=Everyone square, every time.\nExec=sh -c \'for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge brave-browser; do command -v $b >/dev/null && exec $b --app=' + url + '; done; xdg-open ' + url + '\'\nIcon=' + location.origin + '/app/icon-192.png\nTerminal=false\nCategories=Office;Finance;\nStartupWMClass=' + location.host + '\n';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/x-desktop' })); a.download = 'owestar.desktop'; document.body.appendChild(a); a.click(); a.remove();
-  say('Saved owestar.desktop. Move it to ~/.local/share/applications, then pin it.', undefined, { icon: 'push_pin', noUndo: true });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([wowDockScript()], { type: 'text/x-shellscript' })); a.download = 'owestar-pin.sh'; document.body.appendChild(a); a.click(); a.remove();
+  say('Saved owestar-pin.sh. Run it once with: sh ~/Downloads/owestar-pin.sh', undefined, { icon: 'push_pin', noUndo: true });
 }
 { const _i = typeof installSettings === 'function' ? installSettings : null;
   if (_i) installSettings = function () { const h = _i.apply(this, arguments) || ''; if (typeof DESK !== 'undefined' && DESK) return h; if (/iphone|ipad/i.test(navigator.userAgent) || /android/i.test(navigator.userAgent)) return h;

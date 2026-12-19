@@ -3,7 +3,7 @@
   "short_name": "Owestar",
   "description": "Split trips, rent and dinners with friends. Everyone square, every time.",
   "start_url": "/app/",
-  "scope": "/",
+  "scope": "/app/",
   "display": "standalone",
   "background_color": "#050611",
   "theme_color": "#050611",

@@ -1,7 +1,7 @@
-/* Owestar website: "Open Owestar" and "Install" install the real app (its own window, its own icon) instead of opening a browser tab.
-   - Browser can install it: the button asks right here, no new tab. Chrome opens the app window when it's done.
-   - Already installed: the button launches the installed app through the web+owestar link.
-   - Anything else (Safari, Firefox, iPhone): falls back to the normal link, which shows the install steps. */
+/* Owestar website: it stays a normal browser tab. Only the Open Owestar / Install buttons talk to the app.
+   - App installed: the button launches the installed app window through the web+owestar link.
+   - Not installed yet: the button opens /app/ in a tab, where the app offers to install itself.
+   (The manifest scope is /app/, so the website is never captured into the app window.) */
 (function () {
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var deferred = null, installed = false;

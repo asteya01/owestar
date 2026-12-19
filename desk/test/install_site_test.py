@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.goto(SITE); pg.wait_for_timeout(800)
     m = json.loads(pg.evaluate("fetch('/site.webmanifest').then(r=>r.text())")); a = json.loads(pg.evaluate("fetch('/app/app.webmanifest').then(r=>r.text())"))
     chk('site and app manifests are one app (same id)', m['id'] == '/app/' and a['id'] == './' and m['start_url'] == '/app/')
-    chk('manifest scope covers the app + protocol handler', m['scope'] == '/' and m['protocol_handlers'][0]['protocol'] == 'web+owestar')
+    chk('manifest scope covers the app + protocol handler', m['scope'] == '/app/' and m['protocol_handlers'][0]['protocol'] == 'web+owestar')
     chk('icons are listed and load', all(pg.evaluate("u=>fetch(u).then(r=>r.ok)", i['src']) for i in m['icons']))
     chk('site worker registers', pg.evaluate("navigator.serviceWorker.getRegistration('/').then(r=>!!r)") or pg.wait_for_timeout(1200) or pg.evaluate("navigator.serviceWorker.getRegistration('/').then(r=>!!r)"))
     # 1. install prompt available: the CTA asks to install, no navigation, no new tab
