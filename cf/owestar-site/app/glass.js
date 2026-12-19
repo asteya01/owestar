@@ -96,3 +96,35 @@ html.plat-android #app.screen.quiet.lg:not(.wide) .tabs button,html.plat-android
   document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('.tabs'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--lx', (e.clientX - r.left) + 'px'); t.style.setProperty('--ly', (e.clientY - r.top) + 'px'); t.style.setProperty('--lo', '1'); }, { passive: true });
   document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('.tabs'); if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--lo'); t.style.setProperty('--lx', '50%'); t.style.setProperty('--ly', '-30%'); } }, { passive: true });
 })();
+
+// ---------- Liquid Glass look (Settings > Look > Liquid Glass): real translucent glass, no blue wash ----------
+document.head.insertAdjacentHTML('beforeend', `<style id="glass2-css">
+/* wallpaper behind the glass: soft, multi-hue, tinted a little by the accent. Glass only looks like glass when there is something colourful behind it. */
+#app.screen.glass{--t1:light-dark(#0c0c10,#ffffff);--t2:light-dark(#35353f,#dcdce3);--t3:light-dark(#585864,#aeaeba);
+ --gl-fill:light-dark(#ffffff6b,#26262c73);--gl-fill2:light-dark(#ffffff3d,#1c1c2147);--gl-rim:light-dark(#ffffffe6,#ffffff40);
+ --gl-ink:light-dark(color-mix(in srgb,var(--p) 82%,#000),color-mix(in srgb,var(--p) 50%,#fff));
+ --gl-acc:linear-gradient(160deg,color-mix(in srgb,var(--p) 90%,#000),color-mix(in srgb,var(--p) 66%,#000));
+ background:radial-gradient(62% 52% at 8% 4%,light-dark(color-mix(in srgb,var(--p) 34%,#fff),color-mix(in srgb,var(--p) 42%,#000)),transparent 68%),
+  radial-gradient(52% 46% at 96% 14%,light-dark(#ffd2b8,#5b2a52),transparent 66%),
+  radial-gradient(60% 50% at 66% 100%,light-dark(#bdeedd,#12493f),transparent 66%),
+  radial-gradient(40% 40% at 30% 70%,light-dark(#e1d3ff,#2d2766),transparent 70%),light-dark(#eceef4,#0b0b10)}
+#app.screen.glass .card,#app.screen.glass .stats,#app.screen.glass .panel,#app.screen.glass .mpanel,#app.screen.glass .side,#app.screen.glass .tabs,#app.screen.glass .hnext,#app.screen.glass .htip,#app.screen.glass .hstrip,#app.screen.glass .mstrip,#app.screen.glass .toast{
+ background:linear-gradient(165deg,var(--gl-fill),var(--gl-fill2));backdrop-filter:blur(28px) saturate(1.9) brightness(1.04);-webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.04);
+ border:0;box-shadow:inset 0 1px 0 var(--gl-rim),inset 1px 0 0 light-dark(#ffffffa0,#ffffff1f),inset 0 -1px 0 light-dark(#ffffff55,#0000004d),inset 0 0 0 .5px light-dark(#0000001a,#ffffff1c),0 14px 34px -14px light-dark(#1b1b3a38,#000000b0)}
+#app.screen.glass .card:hover{transform:none}
+#app.screen.glass .sitem{color:var(--t2);font-weight:600}
+#app.screen.glass .sitem[aria-current=page]{color:var(--t1);font-weight:700;background:light-dark(#ffffffe0,#ffffff30);box-shadow:inset 0 1px 0 #ffffffcc,inset 0 0 0 .5px light-dark(#0000001a,#ffffff30),0 6px 14px -6px #0004}
+#app.screen.glass .sitem[aria-current=page] :is(svg,.ms,i){color:var(--gl-ink)}
+#app.screen.glass .tabs button[aria-pressed=true]{background:light-dark(#ffffffe0,#ffffff30);color:var(--t1)}
+#app.screen.glass .gbtn:not(.pro),#app.screen.glass .chip:not([aria-pressed=true]){background:linear-gradient(180deg,light-dark(#ffffffcc,#ffffff2b),light-dark(#ffffff80,#ffffff14));color:var(--t1);border:0;box-shadow:inset 0 1px 0 var(--gl-rim),inset 0 0 0 .5px light-dark(#00000022,#ffffff26),0 4px 12px -6px #0003}
+#app.screen.glass .gbtn.pro,#app.screen.glass .fab,#app.screen.glass .sadd{background:var(--gl-acc);color:#fff;border:0;box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -2px 6px #0003,0 12px 26px -10px color-mix(in srgb,var(--p) 80%,#000)}
+#app.screen.glass .hero,#app.screen.glass .demohero,#app.screen.glass .demobtn{background:var(--gl-acc);color:#fff;border:0;box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -30px 60px #ffffff10,0 24px 48px -20px color-mix(in srgb,var(--p) 85%,#000)}
+#app.screen.glass .hero *,#app.screen.glass .demohero *{--t1:#fff;--t2:#ffffffe6;--t3:#ffffffc7}
+#app.screen.glass .field{background:light-dark(#ffffffa6,#ffffff17);border:0;box-shadow:inset 0 0 0 .5px light-dark(#00000026,#ffffff2e),inset 0 1px 2px #0000000f;color:var(--t1)}
+#app.screen.glass .seg{background:light-dark(#76768029,#ffffff17)}#app.screen.glass .seg button[aria-pressed=true]{background:light-dark(#fff,#6a6a72);color:var(--t1)}
+#app.screen.glass :is(.link,a.lnk,.see){color:var(--gl-ink);font-weight:700}
+#app.screen.glass .muted,#app.screen.glass .faint{color:var(--t3)}
+@media (prefers-reduced-transparency:reduce){#app.screen.glass{--gl-fill:light-dark(#fffffff2,#1d1d22f2);--gl-fill2:light-dark(#fffffff2,#1d1d22f2)}}
+/* every look: a little more contrast between text, lines and the accent-tinted surfaces */
+#app.screen.quiet:not([class*="vibe-"]){--t3:light-dark(#66636f,#a3a0aa);--line:light-dark(color-mix(in srgb,var(--p) 14%,#d6d4de),color-mix(in srgb,var(--p) 18%,#34343e));--p-ink:light-dark(color-mix(in srgb,var(--p) 78%,#000),color-mix(in srgb,var(--p) 55%,#fff))}
+</style>`);
