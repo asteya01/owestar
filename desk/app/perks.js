@@ -87,7 +87,7 @@ function pkRules() { if (!needPro('rules')) return; S.rules = S.rules || [];
     + qolRow('workspace_premium', '#A87A12', 'All perks', 'See everything Pro and Max add.', '<button class="gbtn sm" data-w="perks">See perks</button>');
   const mark = '<div class="setrow"><div class="si" style="--c:#6B6A74">', at = h.lastIndexOf(mark); return at > -1 ? h.slice(0, at) + rows + h.slice(at) : h; }; }
 { const _h = home; home = function () { const h = _h.apply(this, arguments); if (typeof h !== 'string' || h.includes('data-w="perks"')) return h;
-  return h.replace(/(<button class="qa" data-w="board">[^]*?<\/button>)/, c => c + `<button class="qa" data-w="perks" style="grid-column:1/-1;justify-content:center">${ms('workspace_premium', 18)} Perks</button>`); }; }
+  return h.replace(/(<button class="qa" data-w="board">[^]*?<\/button>)/, c => c + `<button class="qa" data-w="perks">${ms('workspace_premium', 18)} Perks</button><button class="qa" data-b="roulette">${ms('shuffle', 18)} Who pays?</button>`); }; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-w=pk],[data-w=perks],[data-w=scarf],[data-w=ruleadd],[data-w=ruledel],[data-w=hexoff]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   const w = b.dataset.w, k = b.dataset.k;
   if (w === 'perks') return pkPerksOpen();

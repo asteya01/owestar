@@ -802,11 +802,11 @@ function applyTheme() {
 // The soft look on wide windows: a calm header with the Owestar mark, search and your account, and tabs underneath.
 function topbar() {
   const v = route.v, g = route.g && S.groups.find(x => x.id === route.g);
-  const sec = { home: 'Overview', groups: 'My groups', group: g ? g.name : 'Group', add: 'Add expense', settle: 'Settle up', newgroup: 'New group', friends: 'Friends', friend: 'Friend', friendedit: 'Friend', chat: 'Messages', rent: 'Rent & subs', bill: 'Bill', owe: 'Owe & pay', total: 'Insights', settings: 'Settings', pro: 'Owestar Premium', scan: 'Scan a bill' }[v] || 'Overview';
+  const sec = { home: 'Overview', groups: 'My groups', group: g ? g.name : 'Group', add: 'Add expense', settle: 'Settle up', newgroup: 'New group', friends: 'Friends', friend: 'Friend', friendedit: 'Friend', chat: 'Messages', rent: 'Rent & subs', bill: 'Bill', owe: 'Owe & pay', total: 'Insights', board: 'Leaderboard', settings: 'Settings', pro: 'Owestar Premium', scan: 'Scan a bill' }[v] || 'Overview';
   const active = k => v === k || (k === 'groups' && ['group', 'add', 'settle', 'newgroup'].includes(v)) || (k === 'friends' && ['friend', 'friendedit'].includes(v)) || (k === 'rent' && v === 'bill');
   const owe = S.friends.filter(f => friendBal(f).net).length, nm = (typeof myName === 'function' && myName()) || S.me.name || '';
   const ini = (nm && nm !== 'You' ? nm : 'Me').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['cal', 'Calendar', 'calendar_month'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart']];
+  const tabs = [['home', 'Overview', 'dashboard'], ['groups', 'My groups', 'group'], ['friends', 'Friends', 'person'], ['activity', 'Activity', 'history'], ['chat', 'Messages', 'chat_bubble'], ['rent', 'Rent & subs', 'apartment'], ['cal', 'Calendar', 'calendar_month'], ['owe', 'Owe & pay', 'swap_horiz'], ['total', 'Insights', 'pie_chart'], ['board', 'Leaderboard', 'emoji_events']];
   return `<header class="thead"><button class="tbrand" data-a="nav" data-v="home" aria-label="${BRAND} home">${wordmark(26)}</button><span class="tsep" aria-hidden="true">/</span><span class="tcrumb ell">${esc(sec)}</span><span class="grow"></span>
     <button class="tsearch" data-a="quick">${ms('search', 18)}<span>Search or add anything…</span><kbd>${MODK}K</kbd></button>
     <button class="ticon" data-a="saverstart" title="Night screen" aria-label="Night screen">${ms('bedtime', 20)}</button>
@@ -848,13 +848,13 @@ function render() {
   if (v === 'welcome') main = welcome();
   else if (v === 'scan') main = scanScreen();
   else if (v === 'chat') main = chatScreen();
-  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, cal: (typeof calScreen === 'function' ? calScreen : home), bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen }[v] || home)();
+  else main = ({ home, friends: friendsScreen, friend: friendScreen, friendedit: friendEdit, group, add: addScreen, settle: settleScreen, rent: rentScreen, activity: activityScreen, cal: (typeof calScreen === 'function' ? calScreen : home), bill: billForm, owe: oweScreen, total: totalScreen, settings: settingsScreen, pro: proScreen, newgroup: newGroupScreen, groups: groupsScreen, board: (typeof boardScreen === 'function' ? boardScreen : home) }[v] || home)();
   const showSide = wide() && v !== 'welcome';
   // On wide windows the main action sits in the toolbar instead of floating.
   if (showSide) { const m = main.match(/<button class="gbtn pro fab"([\s\S]*?)<\/button>$/); if (m) { main = main.slice(0, m.index); const btn = `<button class="gbtn pro tbprimary"${m[1]}</button>`; const at = main.indexOf('<div class="baracts">'); if (at >= 0) { const end = main.indexOf('</div></div>', at); main = main.slice(0, end) + btn + main.slice(end); } } }
   const top = showSide && isSoft();
   let h = '<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>' + (top ? topbar() : showSide ? sidebar() : '') + `<main class="main">${typeof healthBanner === 'function' ? healthBanner() : ''}${main}`;
-  if (!showSide && TOP.includes(v) && !(v === 'chat' && route.c)) h += `<nav class="tabs" aria-label="Main">${NAV.filter(([k]) => k !== 'rent' && k !== 'cal').map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-pressed="${v === k}">${ms(v === k ? i : i + '_o', 22)}${l.split(' ')[0]}${k === 'chat' && unreadTotal() ? `<span class="ubadge tab">${unreadTotal()}</span>` : ''}</button>`).join('')}</nav>`;
+  if (!showSide && TOP.includes(v) && !(v === 'chat' && route.c)) h += `<nav class="tabs" aria-label="Main">${NAV.filter(([k]) => k !== 'rent' && k !== 'cal' && k !== 'board').map(([k, l, i]) => `<button data-a="nav" data-v="${k}" aria-pressed="${v === k}">${ms(v === k ? i : i + '_o', 22)}${l.split(' ')[0]}${k === 'chat' && unreadTotal() ? `<span class="ubadge tab">${unreadTotal()}</span>` : ''}</button>`).join('')}</nav>`;
   h += toastHTML();
   h += '</main>';
   if (sheet) h += `<div class="sheet" data-a="close"><div class="panel" role="dialog">${sheet.title ? `<div class="ptitle">${esc(sheet.title)}</div>` : ''}${sheet.head || ''}<div class="opts">${sheet.opts.map((o, i) => `<button class="opt ${o.danger ? 'dang' : ''}" data-a="pick" data-i="${i}">${o.icon ? ms(o.icon, 19) : ''}${o.html || esc(o.label)}</button>`).join('')}</div><button class="opt cancel" data-a="close">Cancel</button></div></div>`;

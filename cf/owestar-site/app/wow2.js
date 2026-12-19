@@ -195,7 +195,10 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
 
 // ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
-const WOW_VER = '1.6.8', WOW_NEW = [
+const WOW_VER = '1.6.9', WOW_NEW = [
+  ['emoji_events', 'The Leaderboard is here', 'A real section with levels, weekly quests and a streak. Rank friends and whole groups.'],
+  ['shuffle', 'Who pays?', 'A fair spin that favours whoever has covered the least.'],
+  ['campaign', 'Nudge writer', 'The right words for asking for money back, in five tones.'],
   ['palette', 'Colours that change everything', 'Pick an accent and the whole app takes on its colour, not just the buttons.'],
   ['auto_awesome', 'Liquid glass, redone', 'Clear, neutral glass on the tab bar and toasts, with a light that follows your finger.'],
   ['workspace_premium', 'Perks for Pro and Max', 'Any colour, spending forecast, private mode, Pip’s wardrobe and smart rules.'],
