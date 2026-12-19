@@ -10,3 +10,9 @@ const OWESTAR_SITE = (() => { try { const o = location.origin; if (/^https:/.tes
    the anon key is protected by Row Level Security. Never put the service-role key here.
    Fill them in with:  python3 desk/tools/set_supabase.py https://xxxx.supabase.co <anon-key>  (empty = Supabase stays off) */
 const OWESTAR_SUPABASE = { url: '', anon: '' };
+
+/* Support address shown in the app (Report a problem, Talk to a person). Change everywhere at once with:
+   python3 desk/tools/set_email.py you@yourdomain.com */
+const OWESTAR_EMAIL = 'hello@owestar.app';
+/* Where the app lives in the stores, for the Rate Owestar row. Filled by the store listing; empty hides the row. */
+const OWESTAR_STORE_URL = '';

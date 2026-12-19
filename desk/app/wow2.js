@@ -195,11 +195,11 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
 
 // ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
-const WOW_VER = '1.6.5', WOW_NEW = [
-  ['emoji_events', 'The leaderboard', 'Owestar’s best users on an animated podium, with three very happy Pips.'],
-  ['forum', 'Chat that’s always there', 'Sign in to Owestar Cloud and messages arrive live, even on a bad connection.'],
-  ['shield_lock', 'Locked down properly', 'Passkey unlock, wait-after-wrong-PIN, two-step sign-in and sign out everywhere.'],
-  ['mail', 'Email a reminder', 'Ask a friend for money by email, and nudge them again 24 hours later.'],
+const WOW_VER = '1.6.6', WOW_NEW = [
+  ['palette', 'Vibes work everywhere', 'Pick a vibe and Owestar switches to the Quiet look so you can see it.'],
+  ['push_pin', 'Pin to your dock', 'Settings has steps and a launcher file to open Owestar in one click.'],
+  ['bug_report', 'Report and hide', 'Report a message, or hide anyone in a chat on your device.'],
+  ['emoji_events', 'The leaderboard', 'An animated podium with three very happy Pips.'],
 ];
 const wowStats = () => { let ex = 0, pay = 0; S.groups.forEach(g => g.expenses.forEach(e => e.settle ? pay++ : ex++)); return { ex, pay, groups: S.groups.length, friends: (S.friends || []).length }; };
 function wowNewBody() {

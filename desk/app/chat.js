@@ -285,7 +285,8 @@ function convPane(c) {
   const online = (cur.online || []).filter(d => d !== S.devId).map(d => c.devNames[d]).filter(Boolean);
   const q = convQuery && convQuery.c === c.id ? convQuery.q.trim().toLowerCase() : '';
   const hay = m => [m.p.text, m.p.desc, m.p.note, m.p.caption, m.p.q, ...(m.p.opts || []), senderName(c, m)].filter(Boolean).join(' ').toLowerCase();
-  const msgs = q ? c.msgs.filter(m => m.p.k !== 'system' && hay(m).includes(q)) : c.msgs;
+  const blk = S.blocked || {}, vis = Object.keys(blk).length ? c.msgs.filter(m => m.dev === S.devId || !blk[m.dev]) : c.msgs;   // people you hid on this device
+  const msgs = q ? vis.filter(m => m.p.k !== 'system' && hay(m).includes(q)) : vis;
   let html = '', lastDay = '';
   msgs.forEach((m, i) => {
     const dLabel = dayOf(m.ts); if (dLabel !== lastDay) { html += `<div class="cday"><span>${dLabel}</span></div>`; lastDay = dLabel; }
@@ -570,6 +571,9 @@ function chatClick(a, t) {
       ...(sending ? [] : [{ icon: 'push_pin', label: m.pinned ? 'Unpin' : 'Pin for everyone', fn: () => { m.pinned = m.pinned ? 0 : Date.now(); m.pinTs = Date.now(); save(); sendChat(c, { k: 'pin', to: m.id, on: !!m.pinned }); } }]),
       ...(own && m.p.k === 'text' && !sending ? [{ icon: 'edit', label: 'Edit', fn: () => { delete REPLY[c.id]; EDIT[c.id] = m.id; DRAFT[c.id] = m.p.text; setTimeout(() => { const i = document.getElementById('cm'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30); } }] : []),
       ...(own ? [{ icon: 'delete', label: sending ? 'Cancel sending' : 'Delete for everyone', danger: true, fn: () => deleteForEveryone(c, m) }] : []),
+      ...(!own && m.dev && m.p.k !== 'system' ? [
+        { icon: 'bug_report', label: 'Report this message', danger: true, fn: () => { const body = `I'm reporting a message in an Owestar chat.\n\nFrom: ${senderName(c, m)}\nChat: ${c.name}\nSent: ${dayOf(m.ts)} ${timeOf(m.ts)}\nMessage: ${txt || '(' + m.p.k + ')'}\n\nWhy I'm reporting it:\n`; location.href = 'mailto:' + (typeof OWESTAR_EMAIL !== 'undefined' ? OWESTAR_EMAIL : 'hello@owestar.app') + '?subject=' + encodeURIComponent('Owestar: report a message') + '&body=' + encodeURIComponent(body); } },
+        { icon: 'block', label: `Hide ${senderName(c, m)} on this device`, danger: true, fn: () => { S.blocked = S.blocked || {}; S.blocked[m.dev] = senderName(c, m); save(); render(); say(`${senderName(c, m)} is hidden. Undo in the chat menu.`, () => { delete S.blocked[m.dev]; save(); render(); }); } }] : []),
       ...(!own ? [{ icon: 'delete_sweep', label: 'Delete on this device', danger: true, fn: () => { const i = c.msgs.indexOf(m); if (i >= 0) dropMsg(c, i); save(); } }] : [])] };
     render(); return true;
   }
@@ -578,6 +582,7 @@ function chatClick(a, t) {
       { icon: c.muted ? 'notifications' : 'notifications_off', label: c.muted ? 'Unmute notifications' : 'Mute notifications', fn: () => { c.muted = !c.muted; save(); } },
       { icon: 'receipt_long', label: c.gid ? `Linked to ${(S.groups.find(g => g.id === c.gid) || {}).name}` : 'Link to a group (expense cards)', fn: () => setTimeout(() => pickGroup('Link this chat to…', g => { c.gid = g.id; save(); render(); say(`New ${g.name} expenses will post here`); })) },
       ...(c.gid ? [{ icon: c.postExpenses ? 'toggle_on' : 'toggle_off', label: c.postExpenses ? 'Post new expenses here: on' : 'Post new expenses here: off', fn: () => { c.postExpenses = !c.postExpenses; save(); } }] : []),
+      ...(Object.keys(S.blocked || {}).length ? [{ icon: 'visibility', label: `People you hid (${Object.keys(S.blocked).length})`, fn: () => setTimeout(() => { sheet = { title: 'People you hid', opts: Object.keys(S.blocked).map(d => ({ icon: 'visibility', label: `Show ${S.blocked[d]} again`, fn: () => { delete S.blocked[d]; save(); render(); } })) }; render(); }) }] : []),
       { icon: 'search', label: 'Search this chat', fn: () => { convQuery = { c: c.id, q: '' }; setTimeout(() => document.getElementById('cfind')?.focus(), 30); } },
       { icon: 'drive_file_rename_outline', label: 'Rename chat', fn: () => setTimeout(() => renameModal(c)) },
       { icon: 'logout', label: 'Leave chat on this device', danger: true, fn: () => { const i = S.chats.indexOf(c); S.chats.splice(i, 1); const cur = CONN[c.id]; if (cur && cur.ws) { cur.ws.onclose = null; cur.ws.close(); } delete CONN[c.id]; save(); setTimeout(() => { go({ v: 'chat' }); say(`Left ${c.name}`); }); } }] };

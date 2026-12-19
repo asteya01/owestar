@@ -19,7 +19,7 @@
 3. **Website on Cloudflare Pages:** Workers & Pages → Create → Pages → drag and drop the site zip. Then put the
    pages.dev (or own-domain) address into the apps and the site, and rebuild.
 4. **GitHub:** push everything to the public repo `asteya01/owestar`.
-5. **Contact email:** replace the placeholder hello@owestar.app.
+5. **Contact email:** `python3 desk/tools/set_email.py you@yourdomain.com` then `bash desk/tools/rebuild_all.sh`. Full ordered plan: `docs/APP-STORE-STEPS.md`.
 6. **Sign-in providers (optional):** a Google OAuth client (free); Apple needs a paid Apple Developer account.
    Use the official button art.
 7. **Go live with real money:** once Stripe verifies the business, run deploy.sh again with `sk_live_…`.

@@ -33,7 +33,7 @@ Option 2 is the fastest way to a first release. Tell Claude Code "hide the upgra
 - **Name:** Owestar
 - **Subtitle (iOS, 30 chars):** Everyone square, every time
 - **Short description (Play, 80 chars):** Split trips, rent and dinners with friends. See who owes what.
-- **Keywords (iOS, 100 chars):** split bills,expenses,roommates,trip,group,venmo,paypal,settle up,receipt scanner,tally
+- **Keywords (iOS, 100 chars):** see docs/APP-STORE-LISTING.md (no brand names: Apple rejects other companies' trademarks)
 - **Category:** Finance (iOS) / Finance (Play)
 - **Privacy policy URL:** https://owestar.asteya.workers.dev/privacy.html
 - **Support URL:** https://owestar.asteya.workers.dev/

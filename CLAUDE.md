@@ -343,3 +343,12 @@ Open `Owestar.code-workspace` in VS Code. Guides: `README-VSCODE.md`, `docs/EDIT
 - Store: `desk/store/STORES.md` now has the keyword-first App Store search plan.
 - Tests: `wow2_test.py` (20), `sbchat_test.py` (17, fake Realtime + mocked REST), `auth_test.py` (22). In settings tests read `document.body.textContent` (content-visibility hides offscreen text from `inner_text`).
 - Honest status: chat, MFA and mail are tested against mocks only. Not yet run against a real Supabase project or real Brevo.
+
+## v1.6.6: store preparation, Vibes fix, dock pin
+- **Vibes** only dress the Quiet look. Picking one now switches Look to Quiet (with Undo) so it never silently does nothing (it did for "Match device", the default on Linux).
+- **Pin to dock for the web app** (`wow2.js` `wowDockOpen`): steps per OS plus a downloadable `owestar.desktop` launcher (opens `--app=<site>/app/` in Chrome/Edge). The desktop app keeps its own one-click pin.
+- `desk/app/storeprep.js` (after sbchat.js): paywall footer (renewal terms, Terms, Privacy, Restore), Settings rows (Report a problem with version info, Privacy policy and terms, Rate Owestar only in store builds with `OWESTAR_STORE_URL`). Stripe wording is hidden in store builds (`pro.js`).
+- **Chat moderation** (Apple guideline 1.2): message menu has Report this message (mailto with the text the person chooses to send) and Hide <name> on this device (`S.blocked[devId]`, filtered in `chatScreen`; chat menu "People you hid" restores them).
+- `config.js` has `OWESTAR_EMAIL` and `OWESTAR_STORE_URL`. One-command helpers: `desk/tools/set_email.py you@x.com` (replaces the placeholder everywhere), `desk/tools/rebuild_all.sh` (every build + the site zip), `desk/tools/store_check.py` (fails if a store build shows Stripe/checkout wording, shows buy buttons, or lacks paywall terms/privacy/support), `desk/tools/store_shots.py` (captioned screenshots at store sizes, plain ones in `plain/`), `desk/tools/store_video.py` (`out/store-preview.mp4`, 886x1920).
+- Docs: `docs/APP-STORE-LISTING.md` (every field, privacy answers, review notes) and `docs/APP-STORE-STEPS.md` (the owner's ordered steps). Privacy policy gained 3c (optional cloud account, email reminders), 3d (reporting and hiding) and a `#delete` anchor; have a lawyer read it.
+- Tests: `store_prep_test.py` (9), `wow2_test.py` (22).

@@ -1,0 +1,35 @@
+"""Store preparation: report and hide a person in chat, paywall terms, settings links, store-build rules."""
+from playwright.sync_api import sync_playwright
+res = []
+def check(n, c): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto('http://localhost:8765/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(600)
+    pg.click('[data-a=startempty]'); pg.evaluate("S.settings.notify.asked=true;S.settings.chatName='Me';modal=null;save()")
+    cid = pg.evaluate("""(async()=>{const c=await newChat({name:'Trip',kind:'group',server:'wss://127.0.0.1:1'});
+      c.msgs.push({id:'m_bad',dev:'dev_other',ts:Date.now(),p:{k:'text',text:'rude message'}},{id:'m_ok',dev:S.devId,mine:true,ts:Date.now()+1,p:{k:'text',text:'my own words'}});
+      c.devNames=c.devNames||{};c.devNames['dev_other']='Troll';save();go({v:'chat',c:c.id});return c.id})()""")
+    pg.wait_for_timeout(700)
+    t = pg.evaluate("document.getElementById('app').textContent")
+    check('both messages show first', 'rude message' in t and 'my own words' in t)
+    pg.evaluate("chatClick&&0"); pg.evaluate("sheet=null")
+    labels = pg.evaluate("(()=>{const c=S.chats[0];const t={dataset:{id:'m_bad'}};try{healthClick&&0}catch(e){} const r=(typeof chatClick==='function')?chatClick('msgmenu',t):null;return (sheet&&sheet.opts||[]).map(o=>o.label)})()")
+    check('menu offers Report and Hide', any('Report' in l for l in labels) and any(l.startswith('Hide ') for l in labels))
+    pg.evaluate("sheet.opts.find(o=>o.label.startsWith('Hide ')).fn();sheet=null"); pg.wait_for_timeout(500)
+    t = pg.evaluate("document.getElementById('app').textContent")
+    check('hidden person disappears, own messages stay', 'rude message' not in t and 'my own words' in t)
+    pg.evaluate("S.chats[0].muted=false;sheet=null;chatClick('chatmenu',{dataset:{}})")
+    check('chat menu lists "People you hid"', pg.evaluate("sheet.opts.some(o=>/People you hid/.test(o.label))"))
+    pg.evaluate("sheet.opts.find(o=>/People you hid/.test(o.label)).fn()"); pg.wait_for_timeout(200)
+    pg.evaluate("sheet.opts[0].fn();sheet=null"); pg.wait_for_timeout(500)
+    check('showing them again restores the message', 'rude message' in pg.evaluate("document.getElementById('app').textContent"))
+    pg.evaluate("go({v:'settings'})"); pg.wait_for_timeout(500)
+    st = pg.evaluate("document.body.textContent")
+    check('settings: Report a problem + Privacy policy and terms', 'Report a problem' in st and 'Privacy policy and terms' in st)
+    check('settings: no Rate row on the web', 'Rate Owestar' not in st)
+    pg.evaluate("go({v:'pro'})"); pg.wait_for_timeout(500)
+    check('paywall has Terms, Privacy and Restore', all(pg.locator(f'.spfoot [data-a={a}]').count() == 1 for a in ('spterms', 'spprivacy', 'qolrestore')))
+    check('no page errors', not errs); print(errs[:2])
+    b.close()
+print(sum(res), '/', len(res)); raise SystemExit(0 if all(res) else 1)
