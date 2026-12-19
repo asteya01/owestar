@@ -9,7 +9,7 @@ module.exports = function build(platform) {
   const common = {
     name: perms.app.name,
     slug: ios ? 'owestar' : 'owestar-android',
-    version: '1.6.3',
+    version: '1.6.4',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',

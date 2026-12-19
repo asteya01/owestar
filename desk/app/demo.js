@@ -81,7 +81,8 @@ function demoPaint() {
     <div class="demo-card ${end ? 'end' : ''}">${end ? `
       <div class="demo-star">${owMark(64, true)}</div><h3>Now make it yours</h3>
       <p>The demo friends, groups and subscriptions go away. Next, a short checklist: your name, your first group, the people you split with, your rent and subscriptions, and when you want reminders.</p>
-      <div class="demo-acts"><button class="gbtn" data-d="again">${ms('replay', 18)} Watch again</button><button class="gbtn pro" data-d="mine">Start mine ${ms('arrow_forward', 18)}</button></div>` : `
+      <div class="demo-acts"><button class="gbtn" data-d="again">${ms('replay', 18)} Watch again</button><button class="gbtn pro" data-d="mine">Start mine ${ms('arrow_forward', 18)}</button></div>
+      <button class="gbtn demo-import" data-d="import">${ms('swap_horiz', 18)} Import from Splitwise</button>` : `
       <div class="demo-dots">${DEMO_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}<span>${i + 1} of ${n}</span></div>
       <h3>${s.h}</h3><p>${s.p}</p>
       <div class="demo-acts"><button class="gbtn ghost" data-d="back" ${i ? '' : 'disabled'} aria-label="Back">${ms('arrow_back', 18)}</button><span class="grow"></span><button class="gbtn pro" data-d="next">${i === n - 1 ? 'Finish' : 'Next'} ${ms('arrow_forward', 18)}</button></div>`}
@@ -130,6 +131,7 @@ function demoClick(e) {
   else if (d === 'back') demoGo(DEMO.step - 1);
   else if (d === 'again') demoGo(0);
   else if (d === 'mine' || d === 'skip') demoEnd(true);
+  else if (d === 'import') { demoEnd(true); setTimeout(() => { if (typeof wowImportOpen === 'function') wowImportOpen(); }, 450); }
 }
 // A big, hard-to-miss way in: a banner at the top of Home (and of Premium) until you've watched the demo once,
 // and a Demo button in the top bar on every screen until then.

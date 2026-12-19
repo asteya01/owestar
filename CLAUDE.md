@@ -326,3 +326,11 @@ Open `Owestar.code-workspace` in VS Code. Guides: `README-VSCODE.md`, `docs/EDIT
 - **Owestar Island hover is iPhone 15 Pro only** (`?island=1` → `window.__FRAME`): island.js `frameHover()`. Rest on the island: peek, then open; leave: closes; click pins it. Class is `owf` (NOT `frame`: styles.css already has a scanner `.frame` with a 999px dim shadow that once greyed the whole app).
 - `native_pre.js` applies safe-area insets in the browser phone window too (header no longer sits under the status bar).
 - Test: `desk/test/phone_frame_test.py` (9 checks; needs Expo web on :8081).
+
+## v1.6.4: the "switch from Splitwise" release (wow.js)
+- `desk/app/wow.js` (after juice.js) holds the headline features; its buttons use `data-w="…"` (handled by one capture-phase click handler). Home has three new tiles (Import Splitwise, See the magic, Badges); the quick-action grid is 3 columns.
+- **Splitwise importer** (`wowImportOpen`, multi-file drop zone, "Try it with a sample trip"), also the last button of the demo finale (`data-d="import"`). **See the magic** (before/after payment graph), **Badges** (12, streak, toast waits until no other toast is showing), **Who carries the group** (Insights card), **Recap picture** (1080×1350 canvas, Save/Share).
+- **Vibes** (`VIBES`, class `vibe-<id>` on `#app`, picker at the top of Appearance) and **Liquid glass** (`lg` class on quiet screens, `S.settings.liquid`; styles in the LIQUID GLASS block of quiet.css; floating capsule tab bar; scroll gradient fade via `--ft/--fb` mask on `.body`).
+- **In-app dropdowns**: native `<select>` popups are replaced by a themed `.wsel` list inside `#app`/`#saver`, so they stay inside the phone.
+- Cancel/Continue rows (`.mft`) are full width on phones. Website: the "Everyone's square." overlay now uses the real mark (`#ow-mark`), not the old asterisk.
+- Test: `desk/test/wow_test.py` (20 checks).

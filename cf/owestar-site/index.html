@@ -635,9 +635,7 @@ details{margin-bottom:8px}
 .tsq{align-self:flex-start;margin-top:auto}
 .tsquare{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#FCFBFAf5;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;padding:24px}
 .tsquare.on{opacity:1;pointer-events:auto}
-.tsquare svg{width:84px;height:84px}
-.tsquare path{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30}
-.tsquare.on path{animation:tsd .45s var(--spring) forwards}.tsquare.on path:nth-child(2){animation-delay:.1s}.tsquare.on path:nth-child(3){animation-delay:.2s}
+.tsquare svg{width:124px;height:95px;opacity:0;transform:scale(.6) rotate(-12deg)}.tsquare.on svg{animation:tspop .7s var(--spring) forwards}@keyframes tspop{to{opacity:1;transform:none}}
 @keyframes tsd{to{stroke-dashoffset:0}}
 .tsquare b{font-size:30px;font-weight:900;letter-spacing:-.045em}.tsquare span{color:var(--ink2)}
 .tsquare>*:not(svg){opacity:0;transform:translateY(8px);transition:opacity .3s .35s,transform .3s .35s var(--ease)}.tsquare.on>*{opacity:1;transform:none}
@@ -921,7 +919,7 @@ details summary{transition:color .15s}details[open] summary{color:var(--accent)}
         <div class="trows" id="trows"></div>
         <div class="tsum" id="tsum"></div>
         <button class="btn ink tsq" id="tsq" type="button">Settle up</button>
-        <div class="tsquare" id="tsquare" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18" pathLength="30"/><path d="M4.2 7.5l15.6 9" pathLength="30"/><path d="M4.2 16.5l15.6-9" pathLength="30"/></svg><b>Everyone’s square.</b><span>That’s Owestar. Now do it for real.</span><a class="btn ink" href="app/">Open Owestar</a></div>
+        <div class="tsquare" id="tsquare" aria-hidden="true"><svg class="tmk owlive" aria-hidden="true"><use href="#ow-mark"/></svg><b>Everyone’s square.</b><span>That’s Owestar. Now do it for real.</span><a class="btn ink" href="app/">Open Owestar</a></div>
       </div>
     </div>
   </div>

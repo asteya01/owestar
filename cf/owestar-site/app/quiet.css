@@ -251,6 +251,9 @@
 .seg.inline{flex-wrap:wrap;max-width:100%}.seg.inline button{flex:0 0 auto;white-space:nowrap;padding:0 12px}
 .screen:not(.wide) .mft{flex-wrap:wrap;gap:8px}
 .screen:not(.wide) .mft .hints{display:none}
+.screen:not(.wide) .mft>.grow{display:none}
+.screen:not(.wide) .mft .gbtn:not(.pro){flex:1 1 100%;text-align:center;justify-content:center}
+.screen:not(.wide) .mft .gbtn.evdel~.gbtn:not(.pro){flex:1 1 0}
 .screen:not(.wide) .mft .gbtn{flex:1 1 auto}
 .screen:not(.wide) .mft .gbtn.pro{flex:1 1 100%;min-height:44px}
 /* the phone home bar: brand on the left, a few quiet actions on the right */
@@ -1073,3 +1076,67 @@ html.store [data-a=probuy],html.store [data-a=proupgrade],html.store [data-a=pro
 /* the screen never draws a layer it does not need */
 .quiet .blob{contain:strict}
 @media (prefers-reduced-motion:reduce){.quiet :is(.gbtn,.qa,.tile,.chip,.opt):active{scale:1}.quiet :is(.qa,.tile):hover{translate:none}}
+
+.demo-card.end .demo-import{width:100%;margin-top:8px;justify-content:center;text-align:center}
+
+/* ===== LIQUID GLASS (wow layer, on by default; Settings > Vibe > Liquid glass) =====
+   Translucent surfaces with a specular rim, ambient colour behind them, a floating capsule tab bar,
+   glass sheets and toasts. Blur is only used where content scrolls underneath (bars, sheets), so it stays smooth. */
+.screen.quiet.lg{
+  --lg-fill:color-mix(in srgb,var(--s1) 66%,transparent);
+  --lg-bar:color-mix(in srgb,var(--s1) 54%,transparent);
+  --lg-rim:linear-gradient(140deg,light-dark(#fff,rgba(255,255,255,.38)) 0%,light-dark(rgba(255,255,255,.28),rgba(255,255,255,.05)) 36%,light-dark(rgba(255,255,255,.2),rgba(255,255,255,.03)) 64%,light-dark(rgba(255,255,255,.9),rgba(255,255,255,.24)) 100%);
+  --lg-hi:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16)),inset 0 -1px 0 light-dark(rgba(80,60,170,.07),rgba(0,0,0,.4));
+  --lg-sh:var(--lg-hi),0 14px 32px -18px light-dark(rgba(70,50,170,.34),rgba(0,0,0,.75));
+  background:
+    radial-gradient(72% 34% at 0% -4%,color-mix(in srgb,var(--vg1,var(--p)) light-dark(30%,34%),transparent),transparent 72%),
+    radial-gradient(60% 30% at 104% 4%,color-mix(in srgb,var(--vg2,#4DA8FE) light-dark(26%,30%),transparent),transparent 72%),
+    radial-gradient(90% 36% at 50% 114%,color-mix(in srgb,var(--vg1,var(--p)) light-dark(20%,24%),transparent),transparent 72%),
+    var(--bg);
+}
+#app[class*="vibe-"]:not(.lg){background:radial-gradient(90% 40% at 8% -6%,color-mix(in srgb,var(--vg1) 24%,transparent),transparent 70%),radial-gradient(80% 36% at 104% 0,color-mix(in srgb,var(--vg2) 20%,transparent),transparent 72%),var(--bg)}
+.screen.quiet.lg .body{background:transparent}
+/* surfaces */
+.screen.quiet.lg :is(.card,.stat,.qa,.gcard,.setgroup,.lookcard){border:1px solid transparent;background:linear-gradient(var(--lg-fill),var(--lg-fill)) padding-box,var(--lg-rim) border-box;box-shadow:var(--lg-sh)}
+.screen.quiet.lg .card.flush .lrow+.lrow{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.screen.quiet.lg .qacts .qa{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 8%,var(--lg-fill)),var(--lg-fill)) padding-box,var(--lg-rim) border-box}
+.screen.quiet.lg .qacts .qa .ms{filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--p) 40%,transparent))}
+.screen.quiet.lg .field,.screen.quiet.lg input.field{background:color-mix(in srgb,var(--s1) 70%,transparent);border-color:color-mix(in srgb,var(--line2) 80%,transparent);box-shadow:inset 0 1px 2px light-dark(rgba(40,30,90,.06),rgba(0,0,0,.4))}
+/* buttons: glossy primary, glass secondary */
+.screen.quiet.lg .gbtn.pro,.screen.quiet.lg .fab{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 80%,#fff) 0%,var(--p) 55%,color-mix(in srgb,var(--p) 86%,#000) 100%);color:#fff;border:1px solid color-mix(in srgb,var(--p) 70%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.18),0 10px 24px -10px var(--p)}
+.screen.quiet.lg .gbtn:not(.pro):not(.ghost):not(.lnk){background:linear-gradient(var(--lg-fill),var(--lg-fill)) padding-box,var(--lg-rim) border-box;border:1px solid transparent;box-shadow:var(--lg-hi)}
+.screen.quiet.lg .icon{background:transparent}
+.screen.quiet.lg .icon:hover{background:color-mix(in srgb,var(--p) 10%,transparent)}
+.screen.quiet.lg .chip[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 78%,#fff),var(--p));color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px -8px var(--p)}
+/* bars: glass once content slides beneath */
+.screen.quiet.lg .bar.lifted,.screen.quiet.lg.scrolled .bar{background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line2) 70%,transparent)}
+/* the floating capsule tab bar */
+.screen.quiet.lg:not(.wide) .tabs{left:14px;right:14px;bottom:calc(12px + var(--sab,0px));border-radius:34px;padding:6px;border:1px solid transparent;background:linear-gradient(var(--lg-bar),var(--lg-bar)) padding-box,var(--lg-rim) border-box;backdrop-filter:blur(28px) saturate(200%);-webkit-backdrop-filter:blur(28px) saturate(200%);box-shadow:var(--lg-hi),0 24px 44px -22px light-dark(rgba(60,40,150,.5),#000)}
+.screen.quiet.lg:not(.wide) .tabs button{border-radius:26px;color:var(--t2)}
+.screen.quiet.lg:not(.wide) .tabs button[aria-pressed=true]{color:var(--p-ink);background:linear-gradient(180deg,color-mix(in srgb,var(--p) 18%,transparent),color-mix(in srgb,var(--p) 8%,transparent));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.2)),0 8px 18px -10px var(--p)}
+.screen.quiet.lg:not(.wide) .tabs button[aria-pressed=true] .ms{color:var(--p)}
+.plat-and .screen.quiet.lg:not(.wide) .tabs{border-top:1px solid transparent}
+.screen.quiet.lg:not(.wide) .body{padding-bottom:calc(104px + var(--sab,0px))}
+.screen.quiet.lg:not(.wide) .fab,.screen.quiet.lg:not(.wide) .sadd{margin-bottom:calc(84px + var(--sab,0px))}
+/* sheets, dialogs, menus, toasts */
+.screen.quiet.lg .sheet,.screen.quiet.lg .modal{backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);background:light-dark(rgba(30,20,70,.22),rgba(0,0,0,.5))}
+.screen.quiet.lg :is(.mpanel,.sheet .panel){border:1px solid transparent;background:linear-gradient(color-mix(in srgb,var(--s1) 78%,transparent),color-mix(in srgb,var(--s1) 78%,transparent)) padding-box,var(--lg-rim) border-box;backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);box-shadow:var(--lg-hi),0 40px 80px -30px rgba(10,6,40,.6)}
+.screen.quiet.lg .toast{background:light-dark(rgba(24,20,40,.78),rgba(246,244,252,.84));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid light-dark(rgba(255,255,255,.14),rgba(255,255,255,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 36px -16px rgba(0,0,0,.6);border-radius:22px}
+.wsel{backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+/* hero polish */
+.screen.quiet.lg .qhero{filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--p) 22%,transparent))}
+.screen.quiet.lg .tile,.screen.quiet.lg .av{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px -4px color-mix(in srgb,var(--c,var(--p)) 55%,transparent)}
+@media (prefers-reduced-transparency:reduce){.screen.quiet.lg{--lg-fill:var(--s1);--lg-bar:var(--s1)}.screen.quiet.lg :is(.tabs,.mpanel,.sheet .panel,.toast,.bar.lifted){backdrop-filter:none}}
+
+/* gradient fade: content melts into the bars as you scroll (top edge appears once you leave the top) */
+@property --ft{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fb{syntax:"<length>";inherits:false;initial-value:0px}
+.screen.quiet.lg:not(.wide) .body{--ft:0px;--fb:92px;transition:--ft .35s var(--settle,ease);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
+.screen.quiet.lg.scrolled:not(.wide) .body{--ft:38px}
+.screen.quiet.lg.wide .body{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%)}
+@media (prefers-reduced-motion:reduce){.screen.quiet.lg:not(.wide) .body{transition:none}}
+.screen.quiet.lg .bar{background:transparent;border-bottom-color:transparent;box-shadow:none}
+.screen.quiet.lg .bar.lifted,.screen.quiet.lg.scrolled .bar{background:color-mix(in srgb,var(--bg) 58%,transparent)}
+
+.quiet .qacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:900px){.quiet .qacts{grid-template-columns:repeat(3,minmax(0,1fr));max-width:640px}}
