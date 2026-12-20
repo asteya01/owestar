@@ -16,12 +16,12 @@ async def main():
       ok(await A.evaluate("localStorage.getItem('owestar.app.v1')===null || !JSON.parse(localStorage.getItem('owestar.app.v1')).groups.length"),f'[{tag}] the demo data is never saved')
       await A.screenshot(path=f'/tmp/t/demo-{tag}0.png')
       routes=[]
-      for i in range(6):
+      for i in range(7):
         routes.append(await A.evaluate("route.v")); spot=await A.evaluate("getComputedStyle(document.querySelector('.demo-spot')).opacity")
         if tag=='d' or i in (1,2,4): await A.screenshot(path=f'/tmp/t/demo-{tag}{i}.png')
         if spot!='1': print('  (no spotlight on step',i,routes[-1],')')
         await A.click('.demo-card [data-d=next]'); await A.wait_for_timeout(650)
-      ok(routes==['home','group','group','owe','rent','total'],f'[{tag}] the demo walks through home, a group, quick add, settling, bills and insights {routes}')
+      ok(routes==['home','group','group','owe','rent','total','friends'],f'[{tag}] the demo walks through home, a group, quick add, settling, bills and insights {routes}')
       ok('Now make it yours' in await A.text_content('.demo-card'),f'[{tag}] it ends by handing over'); await A.screenshot(path=f'/tmp/t/demo-{tag}end.png')
       await A.click('.demo-card [data-d=mine]'); await A.wait_for_timeout(700)
       ok(not await A.evaluate("DEMO.on") and await A.evaluate("S.groups.length===0 && S.friends.length===0 && !S.demoMode && S.welcomed"),f'[{tag}] after the demo the made-up data is gone')

@@ -83,9 +83,9 @@ function bdRoulette() {
   const gs = S.groups.filter(g => g.members.length > 1); if (!gs.length) { say('Make a group first, then Owestar can pick who pays.'); return; }
   window.bdRl = window.bdRl || { gid: gs[0].id, res: null };
   wowOpen(() => { const R = window.bdRl, g = gs.find(x => x.id === R.gid) || gs[0];
-    return `${wowHead('shuffle', 'Who pays?')}<div class="mbd" style="text-align:center"><div class="bd-chips">${gs.map(x => `<button class="chip" data-b="rlg" data-g="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('')}</div>
+    return wowModal('Who pays?', `${wowHead('shuffle', 'Who pays?')}<div class="mbd" style="text-align:center"><div class="bd-chips">${gs.map(x => `<button class="chip" data-b="rlg" data-g="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('')}</div>
       <div class="bd-slot" id="bd-spin">${R.res ? esc(R.res.name) : '?'}</div><div class="muted" style="min-height:44px;margin:6px 0 12px">${R.res ? esc(R.res.why) : 'Everyone has a chance, but whoever has covered the least has the best odds.'}</div>
-      <button class="gbtn pro" data-b="spin" style="min-height:46px;width:100%">${ms('shuffle', 18)} ${R.res ? 'Spin again' : 'Spin'}</button></div>`; });
+      <button class="gbtn pro" data-b="spin" style="min-height:46px;width:100%">${ms('shuffle', 18)} ${R.res ? 'Spin again' : 'Spin'}</button></div>`, 420); });
 }
 function bdSpin() {
   const R = window.bdRl, g = S.groups.find(x => x.id === R.gid); if (!g) return; const paid = {}, due = {};
@@ -104,10 +104,10 @@ function bdNudge(name) {
   if (!cand.length) { say('Add a friend first, then you can nudge them.'); return; }
   window.bdNg = { who: (cand.find(c => c.f.name === name) || owing[0] || cand[0]).f.name, tone: 'gentle', txt: '' };
   wowOpen(() => { const N = window.bdNg, c = cand.find(x => x.f.name === N.who) || cand[0], amt = c.v ? formatMoney(c.v, c.cur) : 'what we split', g = S.groups.find(g => g.members.some(m => m.name.toLowerCase() === c.f.name.toLowerCase())), txt = N.txt || bdTone(N.tone, c.f.name, amt, g ? g.name : 'our group');
-    return `${wowHead('campaign', 'Nudge writer')}<div class="mbd"><div class="bd-chips">${cand.map(x => `<button class="chip" data-b="ngw" data-n="${esc(x.f.name)}" aria-pressed="${x.f.name === c.f.name}">${esc(x.f.name)}</button>`).join('')}</div>
+    return wowModal('Nudge writer', `${wowHead('campaign', 'Nudge writer')}<div class="mbd"><div class="bd-chips">${cand.map(x => `<button class="chip" data-b="ngw" data-n="${esc(x.f.name)}" aria-pressed="${x.f.name === c.f.name}">${esc(x.f.name)}</button>`).join('')}</div>
       <div class="bd-chips">${BD_TONES.map(t => `<button class="chip" data-b="ngt" data-t="${t[0]}" aria-pressed="${N.tone === t[0]}">${!t[2] || isPro() ? '' : ms('lock', 12)} ${t[1]}</button>`).join('')}</div>
       <textarea id="bd-msg" class="field" rows="5" style="width:100%;margin-top:8px">${esc(txt)}</textarea>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="gbtn pro" data-b="ngcopy" style="flex:1;min-height:44px">${ms('content_copy', 16)} Copy</button><button class="gbtn" data-b="ngshare" style="flex:1;min-height:44px">${ms('ios_share', 16)} Share</button></div></div>`; });
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="gbtn pro" data-b="ngcopy" style="flex:1;min-height:44px">${ms('content_copy', 16)} Copy</button><button class="gbtn" data-b="ngshare" style="flex:1;min-height:44px">${ms('ios_share', 16)} Share</button></div></div>`, 440); });
 }
 window.addEventListener('click', e => {
   const hb = e.target.closest && e.target.closest('[data-w=board]'); if (hb) { e.preventDefault(); e.stopImmediatePropagation(); modal = null; go({ v: 'board' }); return; }

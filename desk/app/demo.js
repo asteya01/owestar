@@ -33,6 +33,8 @@ const DEMO_STEPS = [
     p: 'Rent on the 1st, Internet on the 15th, a shared subscription on the 3rd. Owestar adds them each month and nudges people before they’re due.', notes: true },
   { r: { v: 'total' }, t: '.stats, .body .card', h: 'See where it all goes',
     p: 'Insights by category and month. With Max, your whole year becomes a Year in review to share.' },
+  { r: { v: 'friends' }, t: '.lk-card, .body .card', h: 'Add friends. Lock things together.',
+    p: 'Add one friend or a whole group. Then lock adding expenses, edits or payments with them. A lock only starts when everyone says yes.' },
 ];
 
 function demoStart(first) {
@@ -82,6 +84,7 @@ function demoPaint() {
       <div class="demo-star">${owMark(64, true)}</div><h3>Now make it yours</h3>
       <p>The demo friends, groups and subscriptions go away. Next, a short checklist: your name, your first group, the people you split with, your rent and subscriptions, and when you want reminders.</p>
       <div class="demo-acts"><button class="gbtn" data-d="again">${ms('replay', 18)} Watch again</button><button class="gbtn pro" data-d="mine">Start mine ${ms('arrow_forward', 18)}</button></div>
+      <button class="gbtn demo-import" data-d="friends">${ms('person_add', 18)} Add friends</button>
       <button class="gbtn demo-import" data-d="import">${ms('swap_horiz', 18)} Import from Splitwise</button>` : `
       <div class="demo-dots">${DEMO_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}<span>${i + 1} of ${n}</span></div>
       <h3>${s.h}</h3><p>${s.p}</p>
@@ -131,6 +134,7 @@ function demoClick(e) {
   else if (d === 'back') demoGo(DEMO.step - 1);
   else if (d === 'again') demoGo(0);
   else if (d === 'mine' || d === 'skip') demoEnd(true);
+  else if (d === 'friends') { demoEnd(true); setTimeout(() => { go({ v: 'friends' }); setTimeout(() => { if (typeof afOpen === 'function') afOpen(); }, 350); }, 450); }
   else if (d === 'import') { demoEnd(true); setTimeout(() => { if (typeof wowImportOpen === 'function') wowImportOpen(); }, 450); }
 }
 // A big, hard-to-miss way in: a banner at the top of Home (and of Premium) until you've watched the demo once,

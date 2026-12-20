@@ -10,7 +10,7 @@ with sync_playwright() as p:
     A.add_init_script("window.__REAL_START=true"); A.goto('http://localhost:8765/index.html'); A.evaluate("localStorage.clear()"); A.reload(); A.wait_for_timeout(600)
     A.click('.welcome [data-a=start]'); A.wait_for_timeout(900)
     worst=0; cardok=True; pillok=True
-    for i in range(6):
+    for i in range(7):
       A.wait_for_timeout(1300)
       d=A.evaluate("""()=>{const s=document.querySelector('.demo-spot'),t=demoTarget(),c=document.querySelector('.demo-card').getBoundingClientRect(),pl=document.querySelector('.demo-pill').getBoundingClientRect();
         if(!s||!t) return null; const sr=s.getBoundingClientRect(), tr=t.getBoundingClientRect();
@@ -19,7 +19,7 @@ with sync_playwright() as p:
         worst=max(worst, d['dx'], d['dy'], 0 if d['big'] else d['dw'])
         cl,cr,cb,W,H=d['card']; cardok&=abs((cl+cr)/2-W/2)<2 and cb<=H+1 and cl>=0 and cr<=W
         pl,pr,W2=d['pill']; pillok&=abs((pl+pr)/2-W2/2)<2
-      A.click('.demo-card [data-d=next]') if i<5 else None
+      A.click('.demo-card [data-d=next]') if i<6 else None
     ok(worst<2,f'[{tag}] the spotlight sits on its target on every step (worst offset {worst:.1f}px)')
     ok(cardok,f'[{tag}] the coach card is centred and fully on screen'); ok(pillok,f'[{tag}] the demo pill is centred')
     A.screenshot(path=f'/tmp/t/democ-{tag}.png')

@@ -195,7 +195,9 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
 
 // ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
-const WOW_VER = '1.6.9', WOW_NEW = [
+const WOW_VER = '1.7.0', WOW_NEW = [
+  ['lock', 'Locks, with everyone’s OK', 'Lock adding expenses, edits or payments with a friend. It only starts when everyone says yes. Find it in Friends.'],
+  ['person_add', 'Add friends your way', 'One person, a couple, or a whole group at once. Paste names or pick from contacts.'],
   ['emoji_events', 'The Leaderboard is here', 'A real section with levels, weekly quests and a streak. Rank friends and whole groups.'],
   ['shuffle', 'Who pays?', 'A fair spin that favours whoever has covered the least.'],
   ['campaign', 'Nudge writer', 'The right words for asking for money back, in five tones.'],
@@ -206,7 +208,7 @@ const WOW_VER = '1.6.9', WOW_NEW = [
 ];
 const wowStats = () => { let ex = 0, pay = 0; S.groups.forEach(g => g.expenses.forEach(e => e.settle ? pay++ : ex++)); return { ex, pay, groups: S.groups.length, friends: (S.friends || []).length }; };
 function wowNewBody() {
-  return `${wowHead('auto_awesome', 'New in Owestar ' + WOW_VER)}<div class="mbd"><div class="wn-list">${WOW_NEW.map(([i, t, d]) => `<div class="wn-row"><span class="wn-ic">${ms(i, 20)}</span><div><b>${esc(t)}</b><div class="faint">${esc(d)}</div></div></div>`).join('')}</div>
+  return `${wowHead('auto_awesome', 'New in Owestar ' + WOW_VER)}<div class="mbd"><div class="wn-list">${WOW_NEW.slice(0, 6).map(([i, t, d]) => `<div class="wn-row"><span class="wn-ic">${ms(i, 20)}</span><div><b>${esc(t)}</b><div class="faint">${esc(d)}</div></div></div>`).join('')}</div>
     <div class="mft"><span class="grow"></span><button class="gbtn pro" data-w="newok">Nice</button></div></div>`;
 }
 function wowAskBody(why) {
@@ -231,7 +233,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 // the best moment to ask is right after you finish something: when a group lands on square (not more than every 45 days, and not in the demo)
 { const _sq = squareMoment; squareMoment = function () { const r = _sq.apply(this, arguments); try { const s = wowStats(); if (wowLive() && !(navigator.webdriver && !window.__WHATSNEW) && s.ex >= 3 && Date.now() - (S.asked || 0) > 45 * 864e5) setTimeout(() => { if (!modal) wowAsk('square'); }, 4200); } catch (e) { } return r; }; }
 (function () { const s = document.createElement('style'); s.id = 'wow2b-css'; s.textContent = `
-.wn-list{display:grid;gap:14px;margin:4px 0 8px}.wn-row{display:flex;gap:12px;align-items:flex-start}.wn-row b{display:block;margin-bottom:2px}
+.wn-list{display:grid;gap:14px;margin:4px 0 8px;max-height:56vh;overflow:auto}.wn-row{display:flex;gap:12px;align-items:flex-start}.wn-row b{display:block;margin-bottom:2px}
 .wn-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--p,#5E43C8) 14%,transparent);color:var(--p,#5E43C8)}
 .wn-pip{display:flex;justify-content:center;animation:lbbob 2.8s ease-in-out infinite}.col{display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){.wn-pip{animation:none}}`; document.head.appendChild(s); })();
