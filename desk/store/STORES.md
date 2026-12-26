@@ -96,3 +96,9 @@ Description: write it naturally and readable, with the keywords in it (Apple wei
 Screenshots: first three carry the whole pitch. Show (1) one tap settle-up, (2) the Leaderboard and Pip, (3) scan a bill. Look at the top three competitors' screenshots only to see which *values* they lead with, then use Owestar's own look.
 Review prompt: only after a success (the "Tell a friend" card appears after a group lands on square, at most every 45 days). Never when something just failed.
 Update often: a listing whose last update was 30 days ago looks dead. Ship small updates and keep "What's new" honest.
+
+## Privacy answers added in 1.9.0
+- **Audio data**: collected only when the person taps the microphone in Say it; sent to a speech-to-text service to transcribe; not stored; not linked to identity; not used for tracking.
+- **Usage data / analytics**: only if the person says yes; anonymous (no name, no amounts, no text); not linked to identity; not used for tracking.
+- **Purchases**: tracked by RevenueCat with a random plan ID, not a name.
+- Microphone usage text is `permissions.microphone` in `config/permissions.config.json`.

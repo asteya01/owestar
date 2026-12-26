@@ -4,6 +4,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+/app/*
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), interest-cohort=()
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /img/*

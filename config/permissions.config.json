@@ -1,6 +1,10 @@
 {
   "_help": "Edit the text in this file and nothing else. 'why' is shown inside the app before the system asks. 'ios' and 'android' are the exact sentences the App Store and Google Play show and review, so keep them specific: say what the feature does, what is read, and that it stays on the device. Then run: npm run permissions:apply",
-  "app": { "name": "Owestar", "privacyUrl": "https://owestar.asteya.workers.dev/privacy.html", "supportEmail": "hello@owestar.app" },
+  "app": {
+    "name": "Owestar",
+    "privacyUrl": "https://owestar.asteya.workers.dev/privacy.html",
+    "supportEmail": "hello@owestar.app"
+  },
   "permissions": {
     "camera": {
       "title": "Camera",
@@ -10,6 +14,15 @@
       "ios": "Owestar uses the camera when you tap Scan a bill, so you can photograph a receipt and have the total and items read for you. Photos are processed on your device and are not uploaded or stored on our servers.",
       "android": "Owestar uses the camera when you tap Scan a bill to photograph a receipt and read its total. The photo is processed on your device and never leaves it.",
       "ifDenied": "You can still type any expense by hand."
+    },
+    "microphone": {
+      "title": "Microphone",
+      "icon": "mic",
+      "required": false,
+      "why": "Say an expense out loud, like \"Dinner 45 with Sam, I paid\". Audio is sent for transcription only when you tap the mic, and is not kept.",
+      "ios": "Owestar uses the microphone only while you hold or tap the mic button in Say it, so you can speak an expense instead of typing it. The short recording is sent to a speech-to-text service to turn it into words, and it is not stored by Owestar or kept by the service.",
+      "android": "Owestar uses the microphone only while you tap the mic button in Say it, so you can speak an expense instead of typing it. The short recording is sent to a speech-to-text service to turn it into words and is not stored.",
+      "ifDenied": "You can still type every expense."
     },
     "photos": {
       "title": "Photos",
@@ -58,7 +71,12 @@
     }
   },
   "dataSafety": {
-    "collected": ["Email address (only if you sign in)", "Purchase status (plan)"],
+    "collected": [
+      "Email address (only if you sign in)",
+      "Purchase status (plan)",
+      "Voice recordings, only when you tap the mic (not stored)",
+      "Anonymous app usage, only if you say yes"
+    ],
     "sold": false,
     "shared": false,
     "encryptedInTransit": true,

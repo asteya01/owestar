@@ -103,3 +103,9 @@ The leaderboard screenshot shows the **placeholder** users. Either leave that on
 
 ## App preview video
 `python3 desk/tools/store_video.py` makes `out/store-preview.mp4` (886x1920, about 23 seconds, no sound). App Store Connect accepts it as the iPhone 6.7" preview. The same footage works on Play as a promo video once you upload it to YouTube.
+
+## Added in 1.9.0: privacy nutrition label
+- Audio Data: collected (only on tap of the mic), purpose App Functionality, not linked to the user, not used for tracking.
+- Product Interaction (usage data): collected only if opted in, purpose Analytics, not linked to the user, not used for tracking.
+- Purchases: purpose App Functionality, linked to a random plan ID.
+- Review note: "Say it" needs the microphone; the first use shows the system prompt. Free accounts get 8 voice entries a month.

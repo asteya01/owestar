@@ -34,6 +34,33 @@ export function describeEvent(ev) {
   }
 }
 
+/** Turns a RevenueCat event (App Store / Google Play) into a notification, or null when it is not worth a buzz. */
+export function describeRC(ev) {
+  if (!ev) return null;
+  const store = ev.store === 'APP_STORE' ? 'App Store' : ev.store === 'PLAY_STORE' ? 'Google Play' : 'a store';
+  const plan = /max/i.test(ev.new_product_id || ev.product_id || '') ? 'Max' : 'Pro';
+  const usd = typeof ev.price === 'number' && ev.price > 0 ? ` ($${ev.price.toFixed(2)})` : '';
+  switch (ev.type) {
+    case 'INITIAL_PURCHASE': return { title: 'New Owestar subscriber', message: ev.period_type === 'TRIAL' ? `Someone started a free trial of ${plan} on ${store}.` : `Someone subscribed to ${plan} on ${store}${usd}.`, priority: 4, tags: ['tada'] };
+    case 'RENEWAL': return usd ? { title: 'Renewal', message: `${plan} renewed on ${store}${usd}.`, priority: 3, tags: ['moneybag'] } : null;
+    case 'PRODUCT_CHANGE': return { title: 'Plan changed', message: `Someone moved to ${plan} on ${store}.`, priority: 3, tags: ['arrows_counterclockwise'] };
+    case 'CANCELLATION': return ev.cancel_reason === 'CUSTOMER_SUPPORT' ? { title: 'Refund issued', message: `A ${plan} purchase on ${store} was refunded.`, priority: 3, tags: ['leftwards_arrow_with_hook'] } : { title: 'Subscription canceled', message: `Someone turned off ${plan} renewal on ${store}.`, priority: 3, tags: ['wave'] };
+    case 'BILLING_ISSUE': return { title: 'Payment problem', message: `A ${plan} renewal on ${store} could not be charged. The store will retry.`, priority: 3, tags: ['warning'] };
+    default: return null;
+  }
+}
+async function push(env, n, click) {
+  const base = (env.NOTIFY_SERVER || 'https://ntfy.sh').replace(/\/+$/, '');
+  const r = await fetch(base, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ topic: env.NOTIFY_TOPIC, title: n.title, message: n.message, priority: n.priority, tags: n.tags, click }),
+    signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
+  return r.ok;
+}
+/** Same as notifyOwner, for RevenueCat events. Never throws. */
+export async function notifyRC(env, ev) {
+  try { if (!env.NOTIFY_TOPIC) return false; const n = describeRC(ev); return n ? await push(env, n, 'https://app.revenuecat.com/') : false; } catch { return false; }
+}
+
 /** Sends one notification. Never throws: a notification problem must never break a payment. */
 export async function notifyOwner(env, ev) {
   try {

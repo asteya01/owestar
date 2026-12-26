@@ -1,0 +1,26 @@
+# OPTIONAL Fly.io config. From the owestar-server folder:
+#   fly launch --no-deploy --copy-config --config fly/fly.toml --dockerfile fly/Dockerfile
+#   fly volumes create owestar_data --size 1 --region iad
+#   fly secrets set STRIPE_SECRET=... AUTH_SECRET=...        (same names as the Cloudflare secrets)
+#   fly deploy --config fly/fly.toml --dockerfile fly/Dockerfile
+# About $8.78 a month for the 1 GB shared machine. Keep ONE machine: the data lives on one volume.
+app = "owestar-server"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[mounts]
+  source = "owestar_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

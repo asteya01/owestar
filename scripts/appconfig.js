@@ -9,7 +9,7 @@ module.exports = function build(platform) {
   const common = {
     name: perms.app.name,
     slug: ios ? 'owestar' : 'owestar-android',
-    version: '1.8.0',
+    version: '1.9.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
@@ -30,7 +30,7 @@ module.exports = function build(platform) {
     bundleIdentifier: 'app.owestar.ios', buildNumber: '1', supportsTablet: true,
     infoPlist: {
       NSCameraUsageDescription: P.camera.ios, NSPhotoLibraryUsageDescription: P.photos.ios, NSContactsUsageDescription: P.contacts.ios,
-      NSFaceIDUsageDescription: P.faceid.ios, ITSAppUsesNonExemptEncryption: false,
+      NSFaceIDUsageDescription: P.faceid.ios, NSMicrophoneUsageDescription: P.microphone.ios, ITSAppUsesNonExemptEncryption: false,
     },
     privacyManifests: { NSPrivacyAccessedAPITypes: [{ NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1'] }] },
   } } };
@@ -38,7 +38,7 @@ module.exports = function build(platform) {
     package: 'app.owestar.android', versionCode: 1,
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#050611' },
     // Only the permissions the app really uses. Each one is explained in config/permissions.config.json.
-    permissions: ['CAMERA', 'POST_NOTIFICATIONS', 'USE_BIOMETRIC', 'USE_FINGERPRINT', 'READ_CONTACTS'],
-    blockedPermissions: ['RECORD_AUDIO', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE'],
+    permissions: ['CAMERA', 'POST_NOTIFICATIONS', 'USE_BIOMETRIC', 'USE_FINGERPRINT', 'READ_CONTACTS', 'RECORD_AUDIO'],
+    blockedPermissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE'],
   } } };
 };

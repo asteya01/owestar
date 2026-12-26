@@ -38,7 +38,7 @@ function Inner() {
     lockOn.current = lock === '1';
     setBoot({ ls, notif: notif === 'granted' ? 'granted' : notif === 'denied' ? 'denied' : 'default', lock: lockOn.current });
     setLocked(lockOn.current);
-    setupChannel(); billing.init('owestar-device').catch(() => {});
+    setupChannel(); billing.init().catch(() => {});     // anonymous until the app tells us the person's Pro ID ('ident'), so customers never share one store identity
     setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 2500);       // never stay on the splash
   })(); }, []);
 
@@ -71,8 +71,10 @@ function Inner() {
       case 'save': {
         try { const uri = (FileSystem.cacheDirectory || '') + String(m.name).replace(/[^\w.\- ]/g, '_'); await FileSystem.writeAsStringAsync(uri, m.b64, { encoding: FileSystem.EncodingType.Base64 }); if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: m.mime || undefined }); } catch { /* the app shows its own message if needed */ }
         break; }
-      case 'buy': reply(m.id, await billing.purchase(m.plan)); break;
-      case 'restore': reply(m.id, await billing.restore()); break;
+      case 'ident': await billing.identify(m.pid); reply(m.id, { ok: true }); break;
+      case 'tier': await billing.identify(m.pid); reply(m.id, await billing.current()); break;
+      case 'buy': await billing.identify(m.pid); reply(m.id, await billing.purchase(m.plan)); break;
+      case 'restore': await billing.identify(m.pid); reply(m.id, await billing.restore()); break;
       case 'manage': Linking.openURL(billing.manageUrl()).catch(() => {}); break;
     }
   }, [reply]);

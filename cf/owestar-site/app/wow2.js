@@ -195,7 +195,9 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   wowEmailRemind(m, to, later).then(() => { S.mailTo = S.mailTo || {}; S.mailTo[String(m.name).toLowerCase()] = to; save(); say(`Reminder emailed to ${m.name}${later ? ' (and again tomorrow)' : ''}`, null, { icon: 'mail' }); }).catch(err => { t.disabled = false; say(err.message); }); }, true);
 
 // ---------------------------------------------------------------- what's new, then (once in a while) "tell a friend"
-const WOW_VER = '1.8.0', WOW_NEW = [
+const WOW_VER = '1.9.0', WOW_NEW = [
+  ['mic', 'Say it', 'Tap the mic and say "Dinner 45 with Sam, I paid". Owestar fills in the expense for you to check.'],
+  ['auto_awesome', 'Read it sharper', 'Receipt looking wrong? One tap re-reads it with a stronger reader. Asks first, every time.'],
   ['texture', 'Materials, rebuilt', 'Crystal glass over a drifting colour mesh, plus Parchment, Aurora, Obsidian and Pulse. Settings > Appearance > Material.'],
   ['lock', 'Locks, with everyone’s OK', 'Lock adding expenses, edits or payments with a friend. It only starts when everyone says yes. Find it in Friends.'],
   ['person_add', 'Add friends your way', 'One person, a couple, or a whole group at once. Paste names or pick from contacts.'],

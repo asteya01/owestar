@@ -13,6 +13,13 @@ const PERMS = {
    "why": "Scan a receipt to add an expense in seconds. The photo is read on your device and is never uploaded.",
    "ifDenied": "You can still type any expense by hand."
   },
+  "microphone": {
+   "title": "Microphone",
+   "icon": "mic",
+   "required": false,
+   "why": "Say an expense out loud, like \"Dinner 45 with Sam, I paid\". Audio is sent for transcription only when you tap the mic, and is not kept.",
+   "ifDenied": "You can still type every expense."
+  },
   "photos": {
    "title": "Photos",
    "icon": "image",

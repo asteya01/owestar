@@ -11,7 +11,12 @@ export interface BillingResult { ok: boolean; tier: Tier; /** when the paid peri
  */
 export interface BillingProvider {
   readonly name: string;
-  init(userId: string): Promise<void>;
+  /** Starts the store connection. Pass the person's Pro ID when known so purchases belong to THEM (never one shared id). */
+  init(userId?: string): Promise<void>;
+  /** Signs the store account in as this Pro ID (RevenueCat logIn). Safe to call again with the same ID. */
+  identify(userId: string): Promise<void>;
+  /** What the store says right now, without opening any store sheet. `configured` is false while no RevenueCat key is set. */
+  current(): Promise<BillingResult & { configured: boolean }>;
   tier(): Promise<Tier>;
   priceLabel(plan: PlanId): Promise<string | null>;
   purchase(plan: PlanId): Promise<BillingResult>;

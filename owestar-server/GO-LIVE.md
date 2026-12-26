@@ -41,3 +41,6 @@ Answer **y** when it asks to set up payments again, and paste the live key. Your
 1. Make a free Brevo account, verify a sender address, create an API key.
 2. In `wrangler.toml` set `MAIL_FROM`, `MAIL_FROM_NAME`, `SUPABASE_URL`, `SUPABASE_ANON` (public key only).
 3. Run `npm run server:mail` (stores the Brevo key as an encrypted Cloudflare secret), then `bash deploy.sh`.
+
+## Extras that help the app earn (optional)
+Voice entry, the sharper receipt reader, store purchases (RevenueCat) and anonymous usage numbers. One command, `npm run server:growth`, then follow `docs/GROWTH-SETUP.md`.

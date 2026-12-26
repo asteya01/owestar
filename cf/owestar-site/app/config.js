@@ -16,3 +16,8 @@ const OWESTAR_SUPABASE = { url: '', anon: '' };
 const OWESTAR_EMAIL = 'hello@owestar.app';
 /* Where the app lives in the stores, for the Rate Owestar row. Filled by the store listing; empty hides the row. */
 const OWESTAR_STORE_URL = '';
+
+/* PostHog product analytics. OPT-IN: each person is asked once and can switch it off in Settings. Both values are PUBLIC by design
+   (the project key starts phc_). Empty key = analytics stays off and nobody is asked. Fill with:
+   python3 desk/tools/set_posthog.py phc_xxxxxxxx [https://us.i.posthog.com or https://eu.i.posthog.com] */
+const OWESTAR_POSTHOG = { key: '', host: 'https://us.i.posthog.com' };
